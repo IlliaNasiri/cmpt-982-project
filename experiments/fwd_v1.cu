@@ -1,7 +1,11 @@
-// Single-head FP32 FlashAttention forward. Build with -DHEAD_DIM=64 or 128.
-#include <torch/extension.h>
-#include <c10/cuda/CUDAStream.h>
-#include <cuda_runtime.h>
+// fwd v1 (historical, benchmark only): first working FP32 FlashAttention forward. Build with -DHEAD_DIM=64 or 128.
+// Exposes forward(Q, K, V) -> O. Superseded by fwd_v2.cu, then by the register-tiled library kernel csrc/fwd.cu (v3).
+//
+// Layout: 4 warps, each owns RPW query rows. S = Q K^T with lane = key (32 keys per tile, one per lane);
+// online softmax with full-warp max/sum reductions every tile; O += P V with lane = output column, each p
+// broadcast from its lane by a shuffle. Q, K, V tiles live in static shared memory (K padded by 1 float).
+// Profile: shared-memory pipe ~90% busy, FMAs only ~1/3 of instructions (about one shared load or shuffle per FMA).
+#include "../csrc/common.cuh"
 
 #ifndef HEAD_DIM
 #define HEAD_DIM 64
@@ -12,10 +16,6 @@ constexpr int RPW = (D <= 64) ? 8 : 4;   // query rows per warp (fewer for D=128
 constexpr int BR  = 4 * RPW;             // query rows per block (4 warps)
 constexpr int BK  = 32;                  // keys per tile (= lanes per warp)
 constexpr int DPL = D / 32;              // output columns owned by each lane
-constexpr unsigned FULL = 0xffffffffu;
-
-__device__ float warp_max(float x) { for (int o = 16; o; o >>= 1) x = fmaxf(x, __shfl_xor_sync(FULL, x, o)); return x; }
-__device__ float warp_sum(float x) { for (int o = 16; o; o >>= 1) x += __shfl_xor_sync(FULL, x, o); return x; }
 
 __global__ void flash_fwd(const float* __restrict__ Q, const float* __restrict__ K,
                           const float* __restrict__ V, float* __restrict__ O, int N) {
@@ -57,15 +57,15 @@ __global__ void flash_fwd(const float* __restrict__ Q, const float* __restrict__
         #pragma unroll
         for (int r = 0; r < RPW; r++) {
             if (j0 + lane >= N) s[r] = -INFINITY;
-            float mn    = fmaxf(m[r], warp_max(s[r]));
+            float mn    = fmaxf(m[r], fa::warp_max(s[r]));
             float p     = __expf(s[r] - mn);
             float alpha = __expf(m[r] - mn);
-            l[r] = l[r] * alpha + warp_sum(p);
+            l[r] = l[r] * alpha + fa::warp_sum(p);
             #pragma unroll
             for (int c = 0; c < DPL; c++) o[r][c] *= alpha;
             #pragma unroll 8
             for (int k = 0; k < BK; k++) {
-                float pk = __shfl_sync(FULL, p, k);
+                float pk = __shfl_sync(fa::FULL, p, k);
                 #pragma unroll
                 for (int c = 0; c < DPL; c++) o[r][c] += pk * Vs[k][lane + 32 * c];
             }
@@ -83,10 +83,8 @@ __global__ void flash_fwd(const float* __restrict__ Q, const float* __restrict__
 }
 
 torch::Tensor forward(torch::Tensor Q, torch::Tensor K, torch::Tensor V) {
-    TORCH_CHECK(Q.is_cuda() && Q.scalar_type() == torch::kFloat32 && Q.is_contiguous(), "Q must be contiguous fp32 CUDA");
-    TORCH_CHECK(K.is_contiguous() && V.is_contiguous(), "K, V must be contiguous");
-    TORCH_CHECK(Q.dim() == 2 && Q.size(1) == D, "expected shape (N, ", D, ")");
     int N = (int)Q.size(0);
+    fa::check_mat(Q, "Q", N, D); fa::check_mat(K, "K", N, D); fa::check_mat(V, "V", N, D);
     auto O = torch::empty_like(Q);
     flash_fwd<<<(N + BR - 1) / BR, 128, 0, c10::cuda::getCurrentCUDAStream()>>>(
         Q.data_ptr<float>(), K.data_ptr<float>(), V.data_ptr<float>(), O.data_ptr<float>(), N);

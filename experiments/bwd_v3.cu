@@ -1,13 +1,25 @@
-// Backward v4 = v3 with ONE kernel instead of two (this is what the FlashAttention-2 paper does).
-//   The dK/dV kernel already computes ds for (my keys x 32 queries). Instead of recomputing it in a second kernel,
-//   it also adds this tile's contribution to dQ with atomicAdd:  dQ[q] += scale * sum_over_my_keys ds[q][key] * K[key].
-//   Cost: dQ must be zeroed first, and the float additions happen in a different order each run (results can differ in the last bits).
-//   Benefit: the S and dP matmuls are done once, not twice (5 matmuls instead of 7), and one less launch.
-//   Compile with -DBWD_BR=64 for 64 key rows per block (d=64 only).
-#include "bwd_common.cuh"
+// Backward v3 = v2 with register tiling (same thread layout as forward v3): each thread computes a TM x 4 block of
+// scores and dP instead of one, so every value read from shared memory is reused TM or 4 times (v2: once).
+//   128 threads:  tx = tid & 7,  ty = tid >> 3.   Each thread owns TM rows (ty*TM + i) and, in the score tiles, 4 columns (tx + 8*j).
+//   One block = BR rows of the "owned" side, streaming 32 columns of the other side per step.
+//   dQ kernel   : owned = query rows,  streamed = keys.     Output tile dQ[TM][D/8] per thread.
+//   dK/dV kernel: owned = key rows,    streamed = queries.  Output tiles dK[TM][D/8] and dV[TM][D/8] per thread.
+// Per tile: (1) scores and dP as TM x 4 register blocks, (2) p, ds in registers, (3) ds (and p) written to a shared
+// array, (4) the output update reads them back, exactly like "O += P V" in the forward kernel.
+// Next step (the library, csrc/bwd.cu): fuse the two kernels, dQ via atomicAdd, so S and dP are computed once.
+// Benchmark-only historical variant (python binding: backward(Q, K, V, O, lse, dO) -> [dQ, dK, dV]); O and lse come
+// from the library forward, Dv = rowdot from csrc/rowdot.cuh. Compile with -DHEAD_DIM=64|128.
+#include "../csrc/common.cuh"
+#include "../csrc/rowdot.cuh"
+
+#ifndef HEAD_DIM
+#define HEAD_DIM 64
+#endif
+constexpr int D = HEAD_DIM;
+using fa::NT; using fa::dot4;
 
 #ifndef BWD_BR
-#define BWD_BR 32                                  // owned rows per block: 32 or 64
+#define BWD_BR 32                                  // owned rows per block: 32 or 64 (64: d=64 only, -DBWD_BR=64)
 #endif
 constexpr int BR = BWD_BR;
 constexpr int BC = 32;                             // streamed columns per step
@@ -73,11 +85,75 @@ __device__ void scores(const float* A, const float* B, const float* X, const flo
     }
 }
 
-__global__ void __launch_bounds__(NT) bwd4_fused(const float* __restrict__ Q, const float* __restrict__ K,
+__global__ void __launch_bounds__(NT) bwd3_dq(const float* __restrict__ Q, const float* __restrict__ K,
+                                              const float* __restrict__ V, const float* __restrict__ dO,
+                                              const float* __restrict__ lse, const float* __restrict__ Dv,
+                                              float* __restrict__ dQ, int N) {
+    extern __shared__ __align__(16) float smem[];
+    float* Qs  = smem;                // [BR][D]
+    float* dOs = Qs + BR * D;         // [BR][D]
+    float* Ks  = dOs + BR * D;        // [BC][KS]
+    float* Vs  = Ks + BC * KS;        // [BC][KS]
+    float* DSs = Vs + BC * KS;        // [BC][PS]   ds, transposed (key-major)
+    const int tid = threadIdx.x, tx = tid & 7, ty = tid >> 3;
+    const int row0 = blockIdx.x * BR;
+    const float scale = rsqrtf((float)D);
+
+    for (int i = tid; i < BR * D / 4; i += NT) {
+        int r = i / (D / 4), c = i % (D / 4);
+        bool ok = row0 + r < N;
+        reinterpret_cast<float4*>(Qs)[i]  = ok ? reinterpret_cast<const float4*>(Q)[(size_t)(row0 + r) * (D / 4) + c]  : make_float4(0.f, 0.f, 0.f, 0.f);
+        reinterpret_cast<float4*>(dOs)[i] = ok ? reinterpret_cast<const float4*>(dO)[(size_t)(row0 + r) * (D / 4) + c] : make_float4(0.f, 0.f, 0.f, 0.f);
+    }
+    float L[TM], Dd[TM], dq[TM][NC * 4];
+    #pragma unroll
+    for (int i = 0; i < TM; i++) {
+        int row = row0 + ty * TM + i;
+        L[i]  = row < N ? lse[row] : 0.f;
+        Dd[i] = row < N ? Dv[row] : 0.f;
+        #pragma unroll
+        for (int c = 0; c < NC * 4; c++) dq[i][c] = 0.f;
+    }
+    for (int j0 = 0; j0 < N; j0 += BC) {
+        for (int i = tid; i < BC * D / 4; i += NT) {
+            int k = i / (D / 4), c = i % (D / 4);
+            bool ok = j0 + k < N;
+            float4 kv = ok ? reinterpret_cast<const float4*>(K)[(size_t)(j0 + k) * (D / 4) + c] : make_float4(0.f, 0.f, 0.f, 0.f);
+            float4 vv = ok ? reinterpret_cast<const float4*>(V)[(size_t)(j0 + k) * (D / 4) + c] : make_float4(0.f, 0.f, 0.f, 0.f);
+            reinterpret_cast<float4*>(Ks + k * KS)[c] = kv;
+            reinterpret_cast<float4*>(Vs + k * KS)[c] = vv;
+        }
+        __syncthreads();
+
+        float s[TM][4], dp[TM][4];
+        scores(Qs, dOs, Ks, Vs, ty, tx, s, dp);               // s = q.k,  dp = dO.v
+        #pragma unroll
+        for (int i = 0; i < TM; i++)
+            #pragma unroll
+            for (int j = 0; j < 4; j++) {
+                float p = (j0 + tx + 8 * j < N) ? __expf(s[i][j] * scale - L[i]) : 0.f;
+                DSs[(tx + 8 * j) * PS + ty * TM + i] = p * (dp[i][j] - Dd[i]);
+            }
+        __syncthreads();
+        accumulate(DSs, Ks, ty, tx, dq);                      // dq += ds K
+        __syncthreads();
+    }
+    #pragma unroll
+    for (int i = 0; i < TM; i++) {
+        int row = row0 + ty * TM + i;
+        if (row < N)
+            #pragma unroll
+            for (int c = 0; c < NC; c++)
+                reinterpret_cast<float4*>(dQ)[(size_t)row * (D / 4) + c * 8 + tx] =
+                    make_float4(scale * dq[i][4 * c], scale * dq[i][4 * c + 1], scale * dq[i][4 * c + 2], scale * dq[i][4 * c + 3]);
+    }
+}
+
+__global__ void __launch_bounds__(NT) bwd3_dkdv(const float* __restrict__ Q, const float* __restrict__ K,
                                                 const float* __restrict__ V, const float* __restrict__ dO,
                                                 const float* __restrict__ lse, const float* __restrict__ Dv,
-                                                float* __restrict__ dQ, float* __restrict__ dK, float* __restrict__ dV, int N) {
-    DYN_SMEM;
+                                                float* __restrict__ dK, float* __restrict__ dV, int N) {
+    extern __shared__ __align__(16) float smem[];
     float* Kown = smem;               // [BR][D]
     float* Vown = Kown + BR * D;      // [BR][D]
     float* Qs   = Vown + BR * D;      // [BC][KS]
@@ -131,20 +207,6 @@ __global__ void __launch_bounds__(NT) bwd4_fused(const float* __restrict__ Q, co
         __syncthreads();
         accumulate(Ps, dOs, ty, tx, dv);                      // dv += p^T dO
         accumulate(DSs, Qs, ty, tx, dk);                      // dk += ds^T Q
-        for (int t = tid; t < BC * D / 4; t += NT) {          // dQ rows of this query tile (float4 columns)
-            int q = t / (D / 4), c = t % (D / 4);
-            if (i0 + q < N) {
-                float4 acc = make_float4(0.f, 0.f, 0.f, 0.f);
-                for (int k = 0; k < BR; k++) {                // sum over my keys
-                    float w = DSs[q * PS + k];
-                    float4 kv = reinterpret_cast<const float4*>(Kown + k * D)[c];
-                    acc.x += w * kv.x; acc.y += w * kv.y; acc.z += w * kv.z; acc.w += w * kv.w;
-                }
-                float* dst = dQ + (size_t)(i0 + q) * D + 4 * c;
-                atomicAdd(dst + 0, scale * acc.x); atomicAdd(dst + 1, scale * acc.y);
-                atomicAdd(dst + 2, scale * acc.z); atomicAdd(dst + 3, scale * acc.w);
-            }
-        }
         __syncthreads();
     }
     #pragma unroll
@@ -161,21 +223,22 @@ __global__ void __launch_bounds__(NT) bwd4_fused(const float* __restrict__ Q, co
     }
 }
 
-#ifndef EMU
 static std::vector<torch::Tensor> run_backward(torch::Tensor Q, torch::Tensor K, torch::Tensor V,
                                                torch::Tensor O, torch::Tensor lse, torch::Tensor dO) {
-    check_inputs(Q, "Q"); check_inputs(K, "K"); check_inputs(V, "V"); check_inputs(O, "O"); check_inputs(dO, "dO");
     int N = (int)Q.size(0);
-    auto Dv = run_rowdot(dO, O);
-    auto dQ = torch::zeros_like(Q);                           // accumulated with atomicAdd, so it must start at 0
-    auto dK = torch::empty_like(Q), dV = torch::empty_like(Q);
-    SET_SMEM(bwd4_fused, SM_DKDV);
-    bwd4_fused<<<(N + BR - 1) / BR, NT, SM_DKDV, c10::cuda::getCurrentCUDAStream()>>>(
-        Q.data_ptr<float>(), K.data_ptr<float>(), V.data_ptr<float>(), dO.data_ptr<float>(), lse.data_ptr<float>(),
-        Dv.data_ptr<float>(), dQ.data_ptr<float>(), dK.data_ptr<float>(), dV.data_ptr<float>(), N);
+    for (auto* t : {&Q, &K, &V, &O, &dO}) fa::check_mat(*t, "Q/K/V/O/dO", N, D);
+    auto Dv = fa::rowdot<D>(dO, O);
+    auto dQ = torch::empty_like(Q), dK = torch::empty_like(Q), dV = torch::empty_like(Q);
+    int grid = (N + BR - 1) / BR;
+    auto stream = c10::cuda::getCurrentCUDAStream();
+    FA_ALLOW_SMEM(bwd3_dkdv, SM_DKDV);
+    bwd3_dkdv<<<grid, NT, SM_DKDV, stream>>>(Q.data_ptr<float>(), K.data_ptr<float>(), V.data_ptr<float>(), dO.data_ptr<float>(),
+                                             lse.data_ptr<float>(), Dv.data_ptr<float>(), dK.data_ptr<float>(), dV.data_ptr<float>(), N);
+    FA_ALLOW_SMEM(bwd3_dq, SM_DQ);
+    bwd3_dq<<<grid, NT, SM_DQ, stream>>>(Q.data_ptr<float>(), K.data_ptr<float>(), V.data_ptr<float>(), dO.data_ptr<float>(),
+                                         lse.data_ptr<float>(), Dv.data_ptr<float>(), dQ.data_ptr<float>(), N);
     C10_CUDA_KERNEL_LAUNCH_CHECK();
     return {dQ, dK, dV};
 }
 
-PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) { m.def("forward", &run_forward); m.def("backward", &run_backward); }
-#endif
+PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) { m.def("backward", &run_backward); }

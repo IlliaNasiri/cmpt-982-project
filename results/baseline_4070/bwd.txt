@@ -1,0 +1,92 @@
+
+===== d = 64 : correctness (max rel. error per gradient: dQ / dK / dV) =====
+/home/illia/miniconda3/lib/python3.13/site-packages/torch/autograd/graph.py:825: UserWarning: Attempting to run cuBLAS, but there was no current CUDA context! Attempting to set the primary context... (Triggered internally at ../aten/src/ATen/cuda/CublasHandlePool.cpp:135.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+N=   255 (ref fp64)  SDPA fp32: 1.6e-06
+    B1 baseline            7.0e-07 6.5e-07 7.2e-07  OK
+    B2 float4+smem ds      5.0e-07 4.8e-07 7.2e-07  OK
+    B3 register tiled      5.0e-07 4.8e-07 7.2e-07  OK
+    B4 fused dQ atomics    4.0e-07 4.8e-07 7.2e-07  OK
+    B3 tiled, 64 rows      5.0e-07 4.8e-07 7.2e-07  OK
+    B4 fused, 64 rows      4.0e-07 4.8e-07 7.2e-07  OK
+N=   257 (ref fp64)  SDPA fp32: 1.7e-06
+    B1 baseline            9.1e-07 7.8e-07 8.8e-07  OK
+    B2 float4+smem ds      5.5e-07 5.4e-07 7.2e-07  OK
+    B3 register tiled      5.5e-07 5.4e-07 7.2e-07  OK
+    B4 fused dQ atomics    6.1e-07 5.4e-07 7.2e-07  OK
+    B3 tiled, 64 rows      5.5e-07 5.4e-07 7.2e-07  OK
+    B4 fused, 64 rows      6.1e-07 5.4e-07 7.2e-07  OK
+N=  1025 (ref fp64)  SDPA fp32: 2.0e-06
+    B1 baseline            1.2e-06 9.7e-07 1.0e-06  OK
+    B2 float4+smem ds      9.0e-07 7.1e-07 9.5e-07  OK
+    B3 register tiled      9.0e-07 7.1e-07 9.5e-07  OK
+    B4 fused dQ atomics    3.8e-07 7.1e-07 9.5e-07  OK
+    B3 tiled, 64 rows      9.0e-07 7.1e-07 9.5e-07  OK
+    B4 fused, 64 rows      3.8e-07 7.1e-07 9.5e-07  OK
+N=  2049 (ref fp64)  SDPA fp32: 2.9e-06
+    B1 baseline            2.6e-06 1.9e-06 1.7e-06  OK
+    B2 float4+smem ds      2.3e-06 1.6e-06 1.6e-06  OK
+    B3 register tiled      2.3e-06 1.6e-06 1.6e-06  OK
+    B4 fused dQ atomics    6.8e-07 1.6e-06 1.6e-06  OK
+    B3 tiled, 64 rows      2.3e-06 1.6e-06 1.6e-06  OK
+    B4 fused, 64 rows      6.5e-07 1.6e-06 1.6e-06  OK
+N=  4097 (ref sdpa)
+    B1 baseline            2.7e-06 3.1e-06 2.9e-06  OK
+    B2 float4+smem ds      2.8e-06 3.0e-06 2.6e-06  OK
+    B3 register tiled      2.8e-06 3.0e-06 2.6e-06  OK
+    B4 fused dQ atomics    2.0e-06 3.0e-06 2.6e-06  OK
+    B3 tiled, 64 rows      2.8e-06 3.0e-06 2.6e-06  OK
+    B4 fused, 64 rows      1.9e-06 3.0e-06 2.6e-06  OK
+N= 16385 (ref sdpa)
+    B1 baseline            6.4e-06 5.9e-06 5.6e-06  OK
+    B2 float4+smem ds      7.1e-06 5.5e-06 5.6e-06  OK
+    B3 register tiled      7.1e-06 5.5e-06 5.6e-06  OK
+    B4 fused dQ atomics    3.8e-06 5.5e-06 5.6e-06  OK
+    B3 tiled, 64 rows      7.1e-06 5.5e-06 5.6e-06  OK
+    B4 fused, 64 rows      3.6e-06 5.5e-06 5.6e-06  OK
+
+===== d = 64 : backward time (ms) and extra memory (MiB) =====
+     N       B1 baseline B2 float4+smem ds B3 register tiled B4 fused dQ atomi B3 tiled, 64 rows B4 fused, 64 rows   SDPA (xformers)      naive (math)
+   256    0.124/    0.2    0.112/    0.2    0.067/    0.2    0.052/    0.2    0.078/    0.2    0.066/    0.2    0.116/    0.3    0.108/    0.8   (time/MiB)
+  1024    0.465/    0.8    0.415/    0.8    0.240/    0.8    0.183/    0.8    0.279/    0.8    0.231/    0.8    0.368/    1.0    0.115/   12.3   (time/MiB)
+  4096    6.308/    3.0    3.913/    3.0    2.462/    3.0    1.993/    3.0    2.167/    3.0    1.802/    3.0    2.687/    5.0    2.993/  193.0   (time/MiB)
+ 16384   92.355/   12.1   62.376/   12.1   39.226/   12.1   31.496/   12.1   34.133/   12.1   28.307/   12.1   41.846/   16.1      nan/    nan   (time/MiB)
+
+===== d = 128 : correctness (max rel. error per gradient: dQ / dK / dV) =====
+N=   255 (ref fp64)  SDPA fp32: 2.1e-06
+    B1 baseline            8.4e-07 9.1e-07 8.1e-07  OK
+    B2 float4+smem ds      7.2e-07 8.1e-07 7.3e-07  OK
+    B3 register tiled      7.2e-07 8.1e-07 7.3e-07  OK
+    B4 fused dQ atomics    7.2e-07 8.1e-07 7.3e-07  OK
+N=   257 (ref fp64)  SDPA fp32: 2.3e-06
+    B1 baseline            8.4e-07 1.0e-06 8.3e-07  OK
+    B2 float4+smem ds      6.4e-07 8.1e-07 9.2e-07  OK
+    B3 register tiled      6.4e-07 8.1e-07 9.2e-07  OK
+    B4 fused dQ atomics    3.6e-07 8.1e-07 9.2e-07  OK
+N=  1025 (ref fp64)  SDPA fp32: 2.0e-06
+    B1 baseline            1.4e-06 2.1e-06 1.7e-06  OK
+    B2 float4+smem ds      1.4e-06 1.5e-06 1.4e-06  OK
+    B3 register tiled      1.4e-06 1.5e-06 1.4e-06  OK
+    B4 fused dQ atomics    1.1e-06 1.5e-06 1.4e-06  OK
+N=  2049 (ref fp64)  SDPA fp32: 2.2e-06
+    B1 baseline            2.5e-06 2.6e-06 1.6e-06  OK
+    B2 float4+smem ds      1.8e-06 2.3e-06 1.3e-06  OK
+    B3 register tiled      1.8e-06 2.3e-06 1.3e-06  OK
+    B4 fused dQ atomics    1.4e-06 2.3e-06 1.3e-06  OK
+N=  4097 (ref sdpa)
+    B1 baseline            3.7e-06 4.1e-06 3.3e-06  OK
+    B2 float4+smem ds      3.6e-06 3.6e-06 2.9e-06  OK
+    B3 register tiled      3.6e-06 3.6e-06 2.9e-06  OK
+    B4 fused dQ atomics    2.2e-06 3.6e-06 2.9e-06  OK
+N= 16385 (ref sdpa)
+    B1 baseline            6.2e-06 6.2e-06 5.6e-06  OK
+    B2 float4+smem ds      5.8e-06 5.4e-06 6.0e-06  OK
+    B3 register tiled      5.8e-06 5.4e-06 6.0e-06  OK
+    B4 fused dQ atomics    3.0e-06 5.4e-06 6.0e-06  OK
+
+===== d = 128 : backward time (ms) and extra memory (MiB) =====
+     N       B1 baseline B2 float4+smem ds B3 register tiled B4 fused dQ atomi   SDPA (xformers)      naive (math)
+   256    0.171/    0.4    0.134/    0.4    0.113/    0.4    0.083/    0.4    0.191/    0.5    0.116/    0.9   (time/MiB)
+  1024    1.004/    1.5    0.993/    1.5    0.425/    1.5    0.312/    1.5    0.656/    2.0    0.179/   12.5   (time/MiB)
+  4096   15.464/    6.0   15.522/    6.0    6.547/    6.0    4.661/    6.0    5.054/    8.0    3.205/  194.0   (time/MiB)
+ 16384  221.798/   24.1  226.735/   24.1   98.141/   24.1   69.465/   24.1   78.862/   32.1      nan/    nan   (time/MiB)

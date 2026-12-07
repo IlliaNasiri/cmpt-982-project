@@ -2,8 +2,17 @@
 //   (1) float4 loads from shared memory for the q.k and dO.v dot products (key tile row stride D+4, conflict-free)
 //   (2) the per-key values ds (and p) are written to a small shared array and read back,
 //       instead of one warp shuffle per (row, key)
-// Everything else (who owns what, loops, math) is identical to bwd1.cu.
-#include "bwd_common.cuh"
+// Everything else (who owns what, loops, math) is identical to bwd_v1.cu.
+// Benchmark-only historical variant (python binding: backward(Q, K, V, O, lse, dO) -> [dQ, dK, dV]); O and lse come
+// from the library forward, Dv = rowdot from csrc/rowdot.cuh. Compile with -DHEAD_DIM=64|128.
+#include "../csrc/common.cuh"
+#include "../csrc/rowdot.cuh"
+
+#ifndef HEAD_DIM
+#define HEAD_DIM 64
+#endif
+constexpr int D = HEAD_DIM;
+using fa::NT; using fa::dot4;
 
 constexpr int RPW = (D <= 64) ? 8 : 4;       // rows a warp owns
 constexpr int BR  = 4 * RPW;
@@ -17,7 +26,7 @@ __global__ void __launch_bounds__(NT) bwd2_dq(const float* __restrict__ Q, const
                                               const float* __restrict__ V, const float* __restrict__ dO,
                                               const float* __restrict__ lse, const float* __restrict__ Dv,
                                               float* __restrict__ dQ, int N) {
-    DYN_SMEM;
+    extern __shared__ __align__(16) float smem[];
     float* Qs  = smem;                // [BR][D]
     float* dOs = Qs + BR * D;         // [BR][D]
     float* Ks  = dOs + BR * D;        // [BT][KS]
@@ -87,7 +96,7 @@ __global__ void __launch_bounds__(NT) bwd2_dkdv(const float* __restrict__ Q, con
                                                 const float* __restrict__ V, const float* __restrict__ dO,
                                                 const float* __restrict__ lse, const float* __restrict__ Dv,
                                                 float* __restrict__ dK, float* __restrict__ dV, int N) {
-    DYN_SMEM;
+    extern __shared__ __align__(16) float smem[];
     float* Kown = smem;               // [BR][D]
     float* Vown = Kown + BR * D;      // [BR][D]
     float* Qs   = Vown + BR * D;      // [BT][KS]
@@ -162,24 +171,22 @@ __global__ void __launch_bounds__(NT) bwd2_dkdv(const float* __restrict__ Q, con
     }
 }
 
-#ifndef EMU
 static std::vector<torch::Tensor> run_backward(torch::Tensor Q, torch::Tensor K, torch::Tensor V,
                                                torch::Tensor O, torch::Tensor lse, torch::Tensor dO) {
-    check_inputs(Q, "Q"); check_inputs(K, "K"); check_inputs(V, "V"); check_inputs(O, "O"); check_inputs(dO, "dO");
     int N = (int)Q.size(0);
-    auto Dv = run_rowdot(dO, O);
+    for (auto* t : {&Q, &K, &V, &O, &dO}) fa::check_mat(*t, "Q/K/V/O/dO", N, D);
+    auto Dv = fa::rowdot<D>(dO, O);
     auto dQ = torch::empty_like(Q), dK = torch::empty_like(Q), dV = torch::empty_like(Q);
     int grid = (N + BR - 1) / BR;
     auto stream = c10::cuda::getCurrentCUDAStream();
-    SET_SMEM(bwd2_dkdv, SM_DKDV);
+    FA_ALLOW_SMEM(bwd2_dkdv, SM_DKDV);
     bwd2_dkdv<<<grid, NT, SM_DKDV, stream>>>(Q.data_ptr<float>(), K.data_ptr<float>(), V.data_ptr<float>(), dO.data_ptr<float>(),
                                              lse.data_ptr<float>(), Dv.data_ptr<float>(), dK.data_ptr<float>(), dV.data_ptr<float>(), N);
-    SET_SMEM(bwd2_dq, SM_DQ);
+    FA_ALLOW_SMEM(bwd2_dq, SM_DQ);
     bwd2_dq<<<grid, NT, SM_DQ, stream>>>(Q.data_ptr<float>(), K.data_ptr<float>(), V.data_ptr<float>(), dO.data_ptr<float>(),
                                          lse.data_ptr<float>(), Dv.data_ptr<float>(), dQ.data_ptr<float>(), N);
     C10_CUDA_KERNEL_LAUNCH_CHECK();
     return {dQ, dK, dV};
 }
 
-PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) { m.def("forward", &run_forward); m.def("backward", &run_backward); }
-#endif
+PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) { m.def("backward", &run_backward); }

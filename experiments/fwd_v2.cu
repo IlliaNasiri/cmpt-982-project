@@ -1,11 +1,11 @@
-// v2 = v1 with three small edits, each aimed at the profile (shared-memory pipe ~90% busy, FMAs only 1/3 of instructions):
+// fwd v2 (historical, benchmark only). Build with -DHEAD_DIM=64 or 128. Exposes forward(Q, K, V) -> O.
+// What changed vs v1, each edit aimed at v1's profile (shared-memory pipe ~90% busy, FMAs only 1/3 of instructions):
 //   1. QK^T: read Q and K from shared memory 4 floats at a time (float4)      -> ~4x fewer load instructions
 //   2. P V : write P to shared memory once, then loop over keys on the OUTSIDE so each V value is loaded
 //            once and reused for all rows (v1 reloaded V per row and used 1 shuffle per row per key)
 //   3. softmax sum: keep a per-lane partial sum and add the lanes up once at the end (v1 did it every tile)
-#include <torch/extension.h>
-#include <c10/cuda/CUDAStream.h>
-#include <cuda_runtime.h>
+// Still ~1 shared load per few FMAs; v3 (csrc/fwd.cu) fixes that with per-thread register tiles of S and O.
+#include "../csrc/common.cuh"
 
 #ifndef HEAD_DIM
 #define HEAD_DIM 64
@@ -17,10 +17,6 @@ constexpr int BR  = 4 * RPW;             // query rows per block (4 warps)
 constexpr int BK  = 32;                  // keys per tile (= lanes per warp)
 constexpr int DPL = D / 32;              // output columns owned by each lane
 constexpr int KS  = D + 4;               // padded K row: keeps float4 loads of K conflict-free
-constexpr unsigned FULL = 0xffffffffu;
-
-__device__ float warp_max(float x) { for (int o = 16; o; o >>= 1) x = fmaxf(x, __shfl_xor_sync(FULL, x, o)); return x; }
-__device__ float warp_sum(float x) { for (int o = 16; o; o >>= 1) x += __shfl_xor_sync(FULL, x, o); return x; }
 
 __global__ void flash_fwd2(const float* __restrict__ Q, const float* __restrict__ K,
                            const float* __restrict__ V, float* __restrict__ O, int N) {
@@ -72,7 +68,7 @@ __global__ void flash_fwd2(const float* __restrict__ Q, const float* __restrict_
         #pragma unroll
         for (int r = 0; r < RPW; r++) {
             if (j0 + lane >= N) s[r] = -INFINITY;
-            float mn    = fmaxf(m[r], warp_max(s[r]));
+            float mn    = fmaxf(m[r], fa::warp_max(s[r]));
             float alpha = __expf(m[r] - mn);
             p[r] = __expf(s[r] - mn);
             l[r] = l[r] * alpha + p[r];                   // Edit 3: per-lane partial sum, no reduction here
@@ -107,7 +103,7 @@ __global__ void flash_fwd2(const float* __restrict__ Q, const float* __restrict_
     }
     #pragma unroll
     for (int r = 0; r < RPW; r++) {
-        float lr = warp_sum(l[r]);                        // finish the row sum once
+        float lr = fa::warp_sum(l[r]);                    // finish the row sum once
         int row = row0 + warp * RPW + r;
         if (row < N)
             #pragma unroll
@@ -116,10 +112,8 @@ __global__ void flash_fwd2(const float* __restrict__ Q, const float* __restrict_
 }
 
 torch::Tensor forward(torch::Tensor Q, torch::Tensor K, torch::Tensor V) {
-    TORCH_CHECK(Q.is_cuda() && Q.scalar_type() == torch::kFloat32 && Q.is_contiguous(), "Q must be contiguous fp32 CUDA");
-    TORCH_CHECK(K.is_contiguous() && V.is_contiguous(), "K, V must be contiguous");
-    TORCH_CHECK(Q.dim() == 2 && Q.size(1) == D, "expected shape (N, ", D, ")");
     int N = (int)Q.size(0);
+    fa::check_mat(Q, "Q", N, D); fa::check_mat(K, "K", N, D); fa::check_mat(V, "V", N, D);
     auto O = torch::empty_like(Q);
     flash_fwd2<<<(N + BR - 1) / BR, 128, 0, c10::cuda::getCurrentCUDAStream()>>>(
         Q.data_ptr<float>(), K.data_ptr<float>(), V.data_ptr<float>(), O.data_ptr<float>(), N);
