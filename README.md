@@ -36,8 +36,7 @@ bash run_all.sh                           # install, test, all benchmarks, plots
 | `csrc/rowdot.cuh` | `D_i = dO_i · O_i`, the precomputed row sum used by softmax backward |
 | `csrc/common.cuh`, `flash_attn.h`, `bindings.cpp` | Shared helpers, host API, Python binding |
 | `flash_attn/` | `attention()` (autograd function), `reference()` (materialized PyTorch), mask builders |
-| `experiments/` | Earlier kernel versions (fwd v1–v2, bwd v1–v3), kept so the benchmarks reproduce the optimisation history |
-| `bench/` | `bench_fwd.py`, `bench_bwd.py`, `bench_sparse.py`, `plot.py`, `profile_one.py` (single launch for Nsight Compute) |
+| `bench/` | `bench_fwd.py`, `bench_bwd.py`, `bench_sparse.py`, `plot.py` |
 | `tests/` | pytest correctness suite |
 | `results/<gpu>/` | Benchmark output: `.txt`, `.json`, `.png` |
 
@@ -52,7 +51,7 @@ logsumexp `lse`.
 **Backward** (`csrc/bwd.cu`). Each CTA owns a block of keys and streams all queries past it. It rebuilds
 `P = exp(S − lse)` one tile at a time, and keeps dK and dV in registers. dQ, which needs a sum over all keys, is
 accumulated with `atomicAdd`. Fusing everything into one kernel computes S and dP once instead of twice. With the
-same block size, that is 1.2× (d = 64) and 1.4× (d = 128) faster than the two-kernel version (`experiments/bwd_v3.cu`).
+same block size, that is 1.2× (d = 64) and 1.4× (d = 128) faster than our earlier two-kernel version.
 
 **Block-sparse.** The mask is defined on 64×64 blocks: `block_mask` is a bool tensor of shape (⌈N/64⌉, ⌈N/64⌉).
 `flash_attn.block_lists` turns it into a CSR list per query block for the forward and a CSC list per key block for
@@ -60,7 +59,7 @@ the backward. The dense and sparse kernels share one loop body, a template flag,
 they visit. Skipped blocks are never loaded, and the dense path compiles to the same code as before.
 Rows that keep no block get O = 0 and zero gradients.
 
-**Optimisation history** (N = 16384, the time ratio is measured on the RTX 4070 Laptop; details in the report):
+**Optimisation history** (N = 16384, RTX 4070 Laptop; earlier versions are described in the report):
 
 | Version | Change | fwd d=64 | fwd d=128 |
 |---|---|---|---|

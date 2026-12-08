@@ -1,6 +1,6 @@
 // Backward preprocessing: Dv[i] = dot(dO[i], O[i]).
 // This is the "small o" trick: sum_j P_ij dP_ij = dO_i . O_i, so ds = p * (dp - Dv[i]) needs no extra pass over keys.
-// One warp per row, 4 rows per 128-thread block. Shared by the library backward and the experiments.
+// One warp per row, 4 rows per 128-thread block.
 #pragma once
 #include "common.cuh"
 
