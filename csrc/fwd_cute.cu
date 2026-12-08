@@ -470,7 +470,31 @@ static void r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, at::Tensor o,
 // Q in registers; d = 128: Bc = 32). Bc = 16/32/64: 4 warps = one mask row per block with that key tile; at
 // d = 64 Bc = 32 beats Bc = 64 on every mask (by 6-23%); at d = 128 Bc = 32 is 5-9% faster than Bc = 16 on the
 // denser masks (all, 50%, causal), Bc = 16 is 4-12% faster at density 0.1 and on a 2-block window (RTX 2000 Ada,
-// N = 16384). Bc = 0 picks the default
+// N = 16384). Bc = 0 picks the default (pick_8warp, else 4 warps with Bc = 32)
+//
+// 8 warps lets each K/V tile serve 128 rows, but a warp idles on the tiles its mask row does not keep, so it only
+// pays when adjacent rows share nearly all their blocks. RTX 2000 Ada, d = 128, 8 vs 4 warps: every block kept
+// 0.93x (N = 8192), 0.95x (16384); random 90% 0.95x / 0.97x, random 75% 0.97x / 1.00x, random 50% 1.04x (16384),
+// causal 0.95x (16384), random 10-25% and 2-block windows 1.03-1.10x. With half as many blocks it also has a
+// longer last wave and no split-KV: 1.03x with every block kept at N = 12288 (5 waves of 96 blocks on 22 SMs vs 9
+// of 192), 1.2x at N = 4096. At d = 64 it never wins (0.99x kept-all to 1.34x). Density cannot tell causal (wins)
+// from random 50% (loses), so the default takes 8 warps only at density >= 3/4 and when its waves do not round up
+// worse than 4 warps' (with ~5% to spare)
+static bool pick_8warp(int N, int D, int n_kept)
+{
+    static int sms = 0;
+    if (!sms)
+    {
+        int dev = 0;
+        CUDA_CHECK(cudaGetDevice(&dev));
+        CUDA_CHECK(cudaDeviceGetAttribute(&sms, cudaDevAttrMultiProcessorCount, dev));
+    }
+    int rows = cdiv(N, MASK_BLOCK), pairs = cdiv(rows, 2);
+    // at d = 128 both configs fit one block per SM (68.6 KB of shared memory), so waves = blocks / SMs
+    return D == 128 && pairs >= 2 * sms && 4LL * n_kept >= 3LL * rows * rows &&
+           0.95f * 2 * cdiv(pairs, sms) <= cdiv(rows, sms);
+}
+
 static void sparse_r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, const at::Tensor& q_ptr,
                                 const at::Tensor& q_idx, at::Tensor o, at::Tensor L, int Bc, int hf)
 {
@@ -479,7 +503,7 @@ static void sparse_r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, const 
     int n = q_idx.size(0);
     int D = q.size(1);
     if (Bc == 0)
-        Bc = 32;
+        Bc = pick_8warp(q.size(0), D, n) ? -1 : 32;
     if (Bc == -1)
     {
         if (D == 64)
