@@ -1,0 +1,58 @@
+GPU: NVIDIA GeForce RTX 4070 Laptop GPU  torch 2.5.1+cu124
+
+== d = 64: forward time (ms) ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256            0.058            0.029            0.034            0.050            0.028
+  1024            0.216            0.099            0.109            0.167            0.061
+  4096            2.354            0.850            0.532            0.876            1.784
+ 16384           28.632           11.135            8.392           13.149           28.529
+
+== d = 64: TFLOPS ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256             0.29             0.58             0.50             0.33             0.61
+  1024             1.24             2.70             2.47             1.61             4.43
+  4096             1.82             5.05             8.07             4.90             2.41
+ 16384             2.40             6.17             8.19             5.23             2.41
+
+== d = 64: extra memory (MiB) ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256                0                0                0                0                1
+  1024                0                0                0                0                8
+  4096                1                1                1                1              129
+ 16384                4                4                4                4             2052
+
+== d = 64: max abs error (ground truth: fp64 for N <= 4096, else SDPA fp32) ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256          3.6e-07          2.4e-07          2.4e-07          6.3e-07          1.8e-07
+  1024          3.3e-07          2.5e-07          2.5e-07          5.5e-07          2.0e-07
+  4096          3.5e-07          2.9e-07          2.8e-07          3.0e-07          1.6e-07
+ 16384          3.8e-07          4.4e-07          4.4e-07          0.0e+00          1.4e-07
+
+== d = 128: forward time (ms) ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256            0.056            0.038            0.044            0.065            0.027
+  1024            0.295            0.164            0.153            0.226            0.083
+  4096            4.509            2.514            1.396            1.520            1.888
+ 16384           57.131           32.642           22.054           24.122           30.603
+
+== d = 128: TFLOPS ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256             0.60             0.88             0.77             0.51             1.25
+  1024             1.82             3.28             3.52             2.38             6.47
+  4096             1.91             3.42             6.15             5.65             4.55
+ 16384             2.41             4.21             6.23             5.70             4.49
+
+== d = 128: extra memory (MiB) ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256                0                0                0                0                1
+  1024                0                0                1                0                8
+  4096                2                2                2                2              130
+ 16384                8                8                8                8             2056
+
+== d = 128: max abs error (ground truth: fp64 for N <= 4096, else SDPA fp32) ==
+     N           fwd_v1           fwd_v2          library             sdpa         explicit
+   256          5.2e-07          3.0e-07          2.7e-07          9.8e-07          3.3e-07
+  1024          3.6e-07          3.7e-07          3.9e-07          6.6e-07          4.0e-07
+  4096          3.3e-07          3.0e-07          3.0e-07          2.1e-07          1.4e-07
+ 16384          4.7e-07          4.6e-07          4.5e-07          0.0e+00          1.9e-07
+wrote /home/illia/Documents/SFU/courses/2. Fall 2026/CMPT 982/project/Project Final Submission/results/nvidia_geforce_rtx_4070_laptop_gpu/fwd.json
