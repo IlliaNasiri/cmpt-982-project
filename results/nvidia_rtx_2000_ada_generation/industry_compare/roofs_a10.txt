@@ -1,0 +1,10 @@
+0
+NVIDIA RTX 2000 Ada Generation
+warps/block= 4: TF32  28.00, FP16 (f32 acc)  56.01, BF16 (f32 acc)  56.00, FFMA  13.17 TFLOP/s
+warps/block= 8: TF32  28.03, FP16 (f32 acc)  56.04, BF16 (f32 acc)  56.04, FFMA  13.35 TFLOP/s
+NVIDIA RTX 2000 Ada Generation: L2 24 MB
+copy     2 MiB ->     4 MiB moved:   585.1 GB/s (L2-resident)
+copy     4 MiB ->     8 MiB moved:   755.5 GB/s (L2-resident)
+copy     8 MiB ->    16 MiB moved:   954.1 GB/s (L2-resident)
+copy   512 MiB ->  1024 MiB moved:   206.5 GB/s (DRAM)
+copy  1024 MiB ->  2048 MiB moved:   206.5 GB/s (DRAM)

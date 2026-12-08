@@ -92,3 +92,33 @@ struct DefaultGemmType<
 
 So "faster than PyTorch SDPA in FP32" means faster than PyTorch's 3xTF32 tensor-core kernel at the same accuracy,
 and it says nothing about FlashAttention-2, which needs FP16/BF16 inputs.
+
+## FlexAttention and other FP32 options (Dec 7, secb1013-d10)
+
+`bench/industry_compare.py` times our kernels against what an FP32 attention workflow would use in practice, forward
+and forward + backward, each with its error against float64 and its peak memory. Results:
+`results/nvidia_rtx_2000_ada_generation/industry_compare/SUMMARY.md` (tables) and `roofline.png`.
+
+```bash
+python -I bench/industry_compare.py results/<gpu>/industry_compare     # ~5 min; needs Triton (FlexAttention)
+python3 bench/summarize_industry.py results/<gpu>/industry_compare
+```
+
+FlexAttention (`torch.compile(flex_attention)`, FP32 inputs, default compile mode), N = 16384, d = 64 / 128:
+
+| Case | FlexAttention / ours, forward | FlexAttention / ours, forward + backward | Error ours / Flex (rel. L2) |
+|---|---|---|---|
+| Dense | 3.7× / 44× slower | 6.7× / 15× slower | 7e-7 to 1e-6 / 2.3e-6 |
+| Same 64 × 64 block masks (causal, random 10%, 2-block window) | 3.7–3.9× / 23–26× slower | 4.9–6.8× / 9.5–11.5× slower | ≤ 1.1e-6 / ≤ 3e-6 |
+
+Both kernels skip the masked blocks (FlexAttention's times fall with density too), so the block-sparse rows compare
+two block-skipping kernels, unlike SDPA with a boolean mask. Caveats: FlexAttention was compiled in default mode (no
+max-autotune), and its FP32 d = 128 path is clearly not tuned on this GPU (835 ms dense forward), so read these as
+"FlexAttention in FP32 as shipped". Every (shape, grad mode, mask) is its own compiled graph; the script raises
+dynamo's recompile limit (past the default of 8 it silently falls back to an unfused version that materializes the
+full N × N scores) and turns that fallback into an error. None occurred in this run.
+
+The same run also has PyTorch SDPA in FP32 (default 3xTF32 kernel; ours 1.69× / 1.19× faster forward, 1.66× / 1.25×
+forward + backward), strict FP32 and TF32 cuBLAS attention, casts to BF16 / FP16 with FlashAttention-2 and cuDNN (about
+5× faster than ours at 4,000× the error), and the G2 throughput sweep from N = 4K to 64K. The run used the script with
+the repo path as an explicit first argument; it now defaults to this repo.

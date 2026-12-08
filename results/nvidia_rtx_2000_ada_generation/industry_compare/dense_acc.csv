@@ -1,0 +1,73 @@
+pass,d,N,variant,rel_l2_worst,nonfinite
+fwd,64,4096,ours: K5_CuTe (3xTF32 tensor cores),6.11e-07,0
+fwd+bwd,64,4096,ours: K5_CuTe (3xTF32 tensor cores),7.26e-07,0
+fwd,64,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",9.13e-07,0
+fwd+bwd,64,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",1.20e-06,0
+fwd,64,4096,"SDPA MATH, strict FP32 (cuBLAS)",5.71e-07,0
+fwd+bwd,64,4096,"SDPA MATH, strict FP32 (cuBLAS)",5.88e-07,0
+fwd,64,4096,"SDPA MATH, TF32 matmuls on",4.42e-04,0
+fwd+bwd,64,4096,"SDPA MATH, TF32 matmuls on",3.29e-04,0
+fwd,64,4096,FlexAttention FP32 (torch.compile),1.21e-06,0
+fwd+bwd,64,4096,FlexAttention FP32 (torch.compile),1.26e-06,0
+fwd,64,4096,cast BF16 + SDPA default,3.86e-03,0
+fwd+bwd,64,4096,cast BF16 + SDPA default,4.59e-03,0
+fwd,64,4096,cast BF16 + FlashAttention-2,3.86e-03,0
+fwd+bwd,64,4096,cast BF16 + FlashAttention-2,4.59e-03,0
+fwd,64,4096,cast FP16 + FlashAttention-2,4.84e-04,0
+fwd+bwd,64,4096,cast FP16 + FlashAttention-2,5.73e-04,0
+fwd,64,4096,cast BF16 + cuDNN attention,3.86e-03,0
+fwd+bwd,64,4096,cast BF16 + cuDNN attention,4.59e-03,0
+fwd,64,16384,ours: K5_CuTe (3xTF32 tensor cores),7.42e-07,0
+fwd+bwd,64,16384,ours: K5_CuTe (3xTF32 tensor cores),8.62e-07,0
+fwd,64,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",1.04e-06,0
+fwd+bwd,64,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",1.32e-06,0
+fwd,64,16384,"SDPA MATH, strict FP32 (cuBLAS)",5.28e-07,0
+fwd+bwd,64,16384,"SDPA MATH, strict FP32 (cuBLAS)",1.08e-06,0
+fwd,64,16384,"SDPA MATH, TF32 matmuls on",4.27e-04,0
+fwd+bwd,64,16384,"SDPA MATH, TF32 matmuls on",3.23e-04,0
+fwd,64,16384,FlexAttention FP32 (torch.compile),2.33e-06,0
+fwd+bwd,64,16384,FlexAttention FP32 (torch.compile),2.40e-06,0
+fwd,64,16384,cast BF16 + SDPA default,3.76e-03,0
+fwd+bwd,64,16384,cast BF16 + SDPA default,4.57e-03,0
+fwd,64,16384,cast BF16 + FlashAttention-2,3.76e-03,0
+fwd+bwd,64,16384,cast BF16 + FlashAttention-2,4.57e-03,0
+fwd,64,16384,cast FP16 + FlashAttention-2,4.73e-04,0
+fwd+bwd,64,16384,cast FP16 + FlashAttention-2,5.72e-04,0
+fwd,64,16384,cast BF16 + cuDNN attention,3.77e-03,0
+fwd+bwd,64,16384,cast BF16 + cuDNN attention,4.57e-03,0
+fwd,128,4096,ours: K5_CuTe (3xTF32 tensor cores),8.20e-07,0
+fwd+bwd,128,4096,ours: K5_CuTe (3xTF32 tensor cores),9.50e-07,0
+fwd,128,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",9.47e-07,0
+fwd+bwd,128,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",1.24e-06,0
+fwd,128,4096,"SDPA MATH, strict FP32 (cuBLAS)",7.88e-07,0
+fwd+bwd,128,4096,"SDPA MATH, strict FP32 (cuBLAS)",8.22e-07,0
+fwd,128,4096,"SDPA MATH, TF32 matmuls on",4.27e-04,0
+fwd+bwd,128,4096,"SDPA MATH, TF32 matmuls on",3.05e-04,0
+fwd,128,4096,FlexAttention FP32 (torch.compile),1.25e-06,0
+fwd+bwd,128,4096,FlexAttention FP32 (torch.compile),1.30e-06,0
+fwd,128,4096,cast BF16 + SDPA default,3.82e-03,0
+fwd+bwd,128,4096,cast BF16 + SDPA default,4.49e-03,0
+fwd,128,4096,cast BF16 + FlashAttention-2,3.82e-03,0
+fwd+bwd,128,4096,cast BF16 + FlashAttention-2,4.49e-03,0
+fwd,128,4096,cast FP16 + FlashAttention-2,4.68e-04,0
+fwd+bwd,128,4096,cast FP16 + FlashAttention-2,5.62e-04,0
+fwd,128,4096,cast BF16 + cuDNN attention,3.82e-03,0
+fwd+bwd,128,4096,cast BF16 + cuDNN attention,4.49e-03,0
+fwd,128,16384,ours: K5_CuTe (3xTF32 tensor cores),9.58e-07,0
+fwd+bwd,128,16384,ours: K5_CuTe (3xTF32 tensor cores),1.10e-06,0
+fwd,128,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",1.06e-06,0
+fwd+bwd,128,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",1.37e-06,0
+fwd,128,16384,"SDPA MATH, strict FP32 (cuBLAS)",6.03e-07,0
+fwd+bwd,128,16384,"SDPA MATH, strict FP32 (cuBLAS)",1.13e-06,0
+fwd,128,16384,"SDPA MATH, TF32 matmuls on",4.22e-04,0
+fwd+bwd,128,16384,"SDPA MATH, TF32 matmuls on",3.06e-04,0
+fwd,128,16384,FlexAttention FP32 (torch.compile),2.35e-06,0
+fwd+bwd,128,16384,FlexAttention FP32 (torch.compile),2.40e-06,0
+fwd,128,16384,cast BF16 + SDPA default,3.76e-03,0
+fwd+bwd,128,16384,cast BF16 + SDPA default,4.49e-03,0
+fwd,128,16384,cast BF16 + FlashAttention-2,3.76e-03,0
+fwd+bwd,128,16384,cast BF16 + FlashAttention-2,4.49e-03,0
+fwd,128,16384,cast FP16 + FlashAttention-2,4.69e-04,0
+fwd+bwd,128,16384,cast FP16 + FlashAttention-2,5.62e-04,0
+fwd,128,16384,cast BF16 + cuDNN attention,3.76e-03,0
+fwd+bwd,128,16384,cast BF16 + cuDNN attention,4.49e-03,0

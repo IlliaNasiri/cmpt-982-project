@@ -1,0 +1,73 @@
+pass,d,N,variant,peak_mib
+fwd,64,4096,ours: K5_CuTe (3xTF32 tensor cores),3.1
+fwd+bwd,64,4096,ours: K5_CuTe (3xTF32 tensor cores),4.0
+fwd,64,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",1.0
+fwd+bwd,64,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",6.0
+fwd,64,4096,"SDPA MATH, strict FP32 (cuBLAS)",145.0
+fwd+bwd,64,4096,"SDPA MATH, strict FP32 (cuBLAS)",260.0
+fwd,64,4096,"SDPA MATH, TF32 matmuls on",145.0
+fwd+bwd,64,4096,"SDPA MATH, TF32 matmuls on",260.0
+fwd,64,4096,FlexAttention FP32 (torch.compile),1.0
+fwd+bwd,64,4096,FlexAttention FP32 (torch.compile),5.0
+fwd,64,4096,cast BF16 + SDPA default,3.0
+fwd+bwd,64,4096,cast BF16 + SDPA default,6.0
+fwd,64,4096,cast BF16 + FlashAttention-2,3.0
+fwd+bwd,64,4096,cast BF16 + FlashAttention-2,6.0
+fwd,64,4096,cast FP16 + FlashAttention-2,3.0
+fwd+bwd,64,4096,cast FP16 + FlashAttention-2,6.0
+fwd,64,4096,cast BF16 + cuDNN attention,3.0
+fwd+bwd,64,4096,cast BF16 + cuDNN attention,7.0
+fwd,64,16384,ours: K5_CuTe (3xTF32 tensor cores),4.1
+fwd+bwd,64,16384,ours: K5_CuTe (3xTF32 tensor cores),16.1
+fwd,64,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",4.0
+fwd+bwd,64,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",24.1
+fwd,64,16384,"SDPA MATH, strict FP32 (cuBLAS)",2308.0
+fwd+bwd,64,16384,"SDPA MATH, strict FP32 (cuBLAS)",4112.0
+fwd,64,16384,"SDPA MATH, TF32 matmuls on",2308.0
+fwd+bwd,64,16384,"SDPA MATH, TF32 matmuls on",4112.0
+fwd,64,16384,FlexAttention FP32 (torch.compile),4.1
+fwd+bwd,64,16384,FlexAttention FP32 (torch.compile),20.1
+fwd,64,16384,cast BF16 + SDPA default,12.0
+fwd+bwd,64,16384,cast BF16 + SDPA default,24.1
+fwd,64,16384,cast BF16 + FlashAttention-2,12.0
+fwd+bwd,64,16384,cast BF16 + FlashAttention-2,24.1
+fwd,64,16384,cast FP16 + FlashAttention-2,12.0
+fwd+bwd,64,16384,cast FP16 + FlashAttention-2,24.1
+fwd,64,16384,cast BF16 + cuDNN attention,12.0
+fwd+bwd,64,16384,cast BF16 + cuDNN attention,28.1
+fwd,128,4096,ours: K5_CuTe (3xTF32 tensor cores),6.1
+fwd+bwd,128,4096,ours: K5_CuTe (3xTF32 tensor cores),8.0
+fwd,128,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",2.0
+fwd+bwd,128,4096,"SDPA FP32 default (mem-efficient, 3xTF32)",12.0
+fwd,128,4096,"SDPA MATH, strict FP32 (cuBLAS)",146.0
+fwd+bwd,128,4096,"SDPA MATH, strict FP32 (cuBLAS)",264.0
+fwd,128,4096,"SDPA MATH, TF32 matmuls on",146.0
+fwd+bwd,128,4096,"SDPA MATH, TF32 matmuls on",264.0
+fwd,128,4096,FlexAttention FP32 (torch.compile),2.0
+fwd+bwd,128,4096,FlexAttention FP32 (torch.compile),10.0
+fwd,128,4096,cast BF16 + SDPA default,6.0
+fwd+bwd,128,4096,cast BF16 + SDPA default,12.0
+fwd,128,4096,cast BF16 + FlashAttention-2,6.0
+fwd+bwd,128,4096,cast BF16 + FlashAttention-2,12.0
+fwd,128,4096,cast FP16 + FlashAttention-2,6.0
+fwd+bwd,128,4096,cast FP16 + FlashAttention-2,12.0
+fwd,128,4096,cast BF16 + cuDNN attention,6.0
+fwd+bwd,128,4096,cast BF16 + cuDNN attention,14.0
+fwd,128,16384,ours: K5_CuTe (3xTF32 tensor cores),8.1
+fwd+bwd,128,16384,ours: K5_CuTe (3xTF32 tensor cores),32.1
+fwd,128,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",8.0
+fwd+bwd,128,16384,"SDPA FP32 default (mem-efficient, 3xTF32)",48.1
+fwd,128,16384,"SDPA MATH, strict FP32 (cuBLAS)",2312.0
+fwd+bwd,128,16384,"SDPA MATH, strict FP32 (cuBLAS)",4128.0
+fwd,128,16384,"SDPA MATH, TF32 matmuls on",2312.0
+fwd+bwd,128,16384,"SDPA MATH, TF32 matmuls on",4128.0
+fwd,128,16384,FlexAttention FP32 (torch.compile),8.1
+fwd+bwd,128,16384,FlexAttention FP32 (torch.compile),40.1
+fwd,128,16384,cast BF16 + SDPA default,24.0
+fwd+bwd,128,16384,cast BF16 + SDPA default,48.1
+fwd,128,16384,cast BF16 + FlashAttention-2,24.0
+fwd+bwd,128,16384,cast BF16 + FlashAttention-2,48.1
+fwd,128,16384,cast FP16 + FlashAttention-2,24.0
+fwd+bwd,128,16384,cast FP16 + FlashAttention-2,48.1
+fwd,128,16384,cast BF16 + cuDNN attention,24.0
+fwd+bwd,128,16384,cast BF16 + cuDNN attention,56.1

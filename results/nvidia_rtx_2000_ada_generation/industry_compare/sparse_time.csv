@@ -1,0 +1,73 @@
+round,pass,d,N,mask,density,variant,ms
+0,fwd,64,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),4.1907
+0,fwd+bwd,64,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),17.4735
+0,fwd,64,16384,causal,0.5020,"FlexAttention FP32, same block mask",16.3594
+0,fwd+bwd,64,16384,causal,0.5020,"FlexAttention FP32, same block mask",118.9381
+0,fwd,64,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),0.9293
+0,fwd+bwd,64,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),3.4734
+0,fwd,64,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",3.3311
+0,fwd+bwd,64,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",24.6021
+0,fwd,64,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.1137
+0,fwd+bwd,64,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.6088
+0,fwd,64,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",0.4266
+0,fwd+bwd,64,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",2.9757
+1,fwd,64,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),4.2195
+1,fwd+bwd,64,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),17.6031
+1,fwd,64,16384,causal,0.5020,"FlexAttention FP32, same block mask",16.4449
+1,fwd+bwd,64,16384,causal,0.5020,"FlexAttention FP32, same block mask",118.9878
+1,fwd,64,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),0.9390
+1,fwd+bwd,64,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),3.7309
+1,fwd,64,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",3.4156
+1,fwd+bwd,64,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",24.4869
+1,fwd,64,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.1128
+1,fwd+bwd,64,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.5928
+1,fwd,64,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",0.4235
+1,fwd+bwd,64,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",2.9593
+2,fwd,64,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),4.4794
+2,fwd+bwd,64,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),17.7367
+2,fwd,64,16384,causal,0.5020,"FlexAttention FP32, same block mask",16.4398
+2,fwd+bwd,64,16384,causal,0.5020,"FlexAttention FP32, same block mask",118.9217
+2,fwd,64,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),0.9272
+2,fwd+bwd,64,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),3.7796
+2,fwd,64,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",3.4929
+2,fwd+bwd,64,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",24.4715
+2,fwd,64,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.1135
+2,fwd+bwd,64,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.6077
+2,fwd,64,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",0.4244
+2,fwd+bwd,64,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",2.9583
+0,fwd,128,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),10.7474
+0,fwd+bwd,128,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),41.9994
+0,fwd,128,16384,causal,0.5020,"FlexAttention FP32, same block mask",280.5555
+0,fwd+bwd,128,16384,causal,0.5020,"FlexAttention FP32, same block mask",485.8163
+0,fwd,128,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),2.2103
+0,fwd+bwd,128,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),9.9624
+0,fwd,128,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",57.1884
+0,fwd+bwd,128,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",100.7687
+0,fwd,128,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.2877
+0,fwd+bwd,128,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),1.2396
+0,fwd,128,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",6.5562
+0,fwd+bwd,128,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",11.7576
+1,fwd,128,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),10.5764
+1,fwd+bwd,128,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),42.1417
+1,fwd,128,16384,causal,0.5020,"FlexAttention FP32, same block mask",280.2048
+1,fwd+bwd,128,16384,causal,0.5020,"FlexAttention FP32, same block mask",485.9059
+1,fwd,128,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),2.1944
+1,fwd+bwd,128,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),9.9594
+1,fwd,128,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",57.3373
+1,fwd+bwd,128,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",101.0160
+1,fwd,128,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.2888
+1,fwd+bwd,128,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),1.2308
+1,fwd,128,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",6.6161
+1,fwd+bwd,128,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",11.6890
+2,fwd,128,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),10.7827
+2,fwd+bwd,128,16384,causal,0.5020,ours: sparse K5_CuTe (+ bwd_cute),42.1811
+2,fwd,128,16384,causal,0.5020,"FlexAttention FP32, same block mask",281.3865
+2,fwd+bwd,128,16384,causal,0.5020,"FlexAttention FP32, same block mask",486.8582
+2,fwd,128,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),2.1892
+2,fwd+bwd,128,16384,random 10%,0.1031,ours: sparse K5_CuTe (+ bwd_cute),9.9717
+2,fwd,128,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",57.3020
+2,fwd+bwd,128,16384,random 10%,0.1031,"FlexAttention FP32, same block mask",100.4969
+2,fwd,128,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),0.2888
+2,fwd+bwd,128,16384,sliding window 2,0.0117,ours: sparse K5_CuTe (+ bwd_cute),1.2283
+2,fwd,128,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",6.5418
+2,fwd+bwd,128,16384,sliding window 2,0.0117,"FlexAttention FP32, same block mask",11.6859

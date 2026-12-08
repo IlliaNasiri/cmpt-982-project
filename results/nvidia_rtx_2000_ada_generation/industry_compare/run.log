@@ -1,0 +1,12 @@
+22:22:55 GPU NVIDIA RTX 2000 Ada Generation, 22 SMs, L2 24 MB, torch 2.14.1+cu130
+22:22:55 DRAM copy bandwidth 206.5 GB/s
+22:23:04 G2 round 0 done
+22:23:11 G2 round 1 done
+22:23:18 G2 round 2 done
+22:23:30 dense d=64 N=4096 done
+22:23:57 dense d=64 N=16384 done
+22:24:10 dense d=128 N=4096 done
+22:25:49 dense d=128 N=16384 done
+22:26:02 sparse d=64 N=16384 done
+22:26:58 sparse d=128 N=16384 done
+22:26:58 ALL DONE
