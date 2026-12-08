@@ -35,9 +35,10 @@ struct Smem
     using KV = Layout<Shape<Int<BR>, Int<D>>, Stride<Int<KS>, _1>>;                         // (key, d)
     using Kt = Layout<Shape<_64, Int<BR>, Int<D / 64>>, Stride<_1, Int<KS>, _64>>;            // (d, key, group)
     using Qt = Layout<Shape<Int<BC>, Int<D>, Int<NBUF>>, Stride<Int<KS>, _1, Int<TILE>>>;    // (query, d, buf)
-    using QtT = Layout<Shape<_32, Int<BC>, Int<D / 32>, Int<NBUF>>, Stride<_1, Int<KS>, _32, Int<TILE>>>;  // (d, query, group, buf)
+    // (d, query, group, buf): B operand of dV += P dO and dK += dS Q, 32 output columns per group
+    using QtT = Layout<Shape<_32, Int<BC>, Int<D / 32>, Int<NBUF>>, Stride<_1, Int<KS>, _32, Int<TILE>>>;
     using dS = Layout<Shape<Int<BC>, Int<BR>>, Stride<Int<SS>, _1>>;                          // (query, key)
-    using dSc = Layout<Shape<Int<BR>, Int<BC>>, Stride<_1, Int<SS>>>;                         // the same as (key, query)
+    using dSc = Layout<Shape<Int<BR>, Int<BC>>, Stride<_1, Int<SS>>>;                         // same, as (key, query)
     static constexpr int OWN = (VG ? 1 : 2) * BR * KS;  // K, and V unless it is read from global
     static constexpr int floats = OWN + NBUF * TILE + BC * SS;
     static constexpr size_t bytes = floats * sizeof(float);

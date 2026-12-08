@@ -33,7 +33,8 @@ def test_dense(N, d):
 
 @pytest.mark.parametrize("d", [64, 128])
 @pytest.mark.parametrize("N", [1, 63, 65, 257, 1025])
-@pytest.mark.parametrize("kind", ["all_ones", "random0.1", "random0.5", "window", "empty_query_block", "unused_key_block"])
+@pytest.mark.parametrize("kind", ["all_ones", "random0.1", "random0.5", "window",
+                                  "empty_query_block", "unused_key_block"])
 def test_sparse(N, d, kind):
     check(N, d, kind)
 
