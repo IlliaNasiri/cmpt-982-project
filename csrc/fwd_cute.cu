@@ -161,7 +161,6 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
     int qblk = SPARSE && heavy_first ? gridDim.x - 1 - blockIdx.x : blockIdx.x;
     int row0 = qblk * ROWS;
 
-
     auto rowmajor = make_stride(Int<D>{}, _1{});
     Tensor gQ = local_tile(make_tensor(make_gmem_ptr(Q), make_shape(N, Int<D>{}), rowmajor),
                            Shape<Int<ROWS>, Int<D>>{}, make_coord(qblk, 0));  // (ROWS, D)
