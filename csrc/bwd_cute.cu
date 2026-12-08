@@ -26,7 +26,7 @@ using PermK = Layout<Shape<_4, _2>, Stride<_2, _1>>;
 using Mma = decltype(make_tiled_mma(SM80_16x8x8_F32TF32TF32F32_TN{}, Layout<Shape<Int<WARPS>, _1, _1>>{},
                                     Tile<Int<BR>, _8, PermK>{}));
 
-template <int D, int BC, int NBUF>
+template <int D, int BC, int NBUF, bool VG>
 struct Smem
 {
     static constexpr int KS = D + 8;               // row stride of K, V, Q, dO
@@ -38,7 +38,8 @@ struct Smem
     using QtT = Layout<Shape<_32, Int<BC>, Int<D / 32>, Int<NBUF>>, Stride<_1, Int<KS>, _32, Int<TILE>>>;  // (d, query, group, buf)
     using dS = Layout<Shape<Int<BC>, Int<BR>>, Stride<Int<SS>, _1>>;                          // (query, key)
     using dSc = Layout<Shape<Int<BR>, Int<BC>>, Stride<_1, Int<SS>>>;                         // the same as (key, query)
-    static constexpr int floats = 2 * BR * KS + NBUF * TILE + BC * SS;
+    static constexpr int OWN = (VG ? 1 : 2) * BR * KS;  // K, and V unless it is read from global
+    static constexpr int floats = OWN + NBUF * TILE + BC * SS;
     static constexpr size_t bytes = floats * sizeof(float);
 };
 
@@ -104,12 +105,13 @@ CUTE_DEVICE auto as_a(T&& acc)
     return make_tensor(acc.data(), make_layout(make_layout(get<0, 1>(l), get<0, 0>(l)), get<1>(l), get<2>(l)));
 }
 
-template <int D, int BC, int NBUF, bool SPARSE>
+// VG: V's fragments are read from global (L1) every tile instead of smem, which frees smem for a second block per SM
+template <int D, int BC, int NBUF, bool VG, bool SPARSE>
 __global__ void __launch_bounds__(THREADS)
 bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO, const float* L, const float* Dv,
                  const int* k_ptr, const int* k_idx, float* dQ, float* dK, float* dV, int N, float scale)
 {
-    using S = Smem<D, BC, NBUF>;
+    using S = Smem<D, BC, NBUF, VG>;
     constexpr int KS = S::KS, PER = MASK_BLOCK / BC;
     extern __shared__ __align__(16) float smem[];
     const float sl2 = scale * 1.4426950408889634f;
@@ -125,7 +127,7 @@ bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO
     Tensor gV = local_tile(make_tensor(make_gmem_ptr(V), make_shape(N, Int<D>{}), rowmajor),
                            Shape<Int<BR>, Int<D>>{}, make_coord(blockIdx.x, 0));
 
-    float* tiles = smem + 2 * BR * KS;
+    float* tiles = smem + S::OWN;
     float* sdS_p = tiles + NBUF * S::TILE;
     Tensor sK = make_tensor(make_smem_ptr(smem), typename S::KV{});
     Tensor sV = make_tensor(make_smem_ptr(smem + BR * KS), typename S::KV{});
@@ -151,7 +153,8 @@ bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO
         {
             bool ok = key0 + get<0>(tKc(0, m, 0)) < N;
             copy(gcopy.with(ok), tKgK(_, m, _), tKsK(_, m, _));
-            copy(gcopy.with(ok), tKgV(_, m, _), tKsV(_, m, _));
+            if (!VG)
+                copy(gcopy.with(ok), tKgV(_, m, _), tKsV(_, m, _));
         }
     }
     Tensor tQgQ = tcopy.partition_S(gQ);
@@ -181,6 +184,8 @@ bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO
     auto tmma = mma.get_thread_slice(threadIdx.x);
     Tensor tSsK = tmma.partition_A(sK);    // (MMA, 1, D/8)
     Tensor tSsV = tmma.partition_A(sV);
+    Tensor tSgV = tmma.partition_A(gV);
+    Tensor tScV = tmma.partition_A(make_identity_tensor(Shape<Int<BR>, Int<D>>{}));
     Tensor tSsQ = tmma.partition_B(sQ);    // (MMA, BC/8, D/8, buf)
     Tensor tSsO = tmma.partition_B(sdO);
     Tensor tSc = tmma.partition_C(make_identity_tensor(Shape<Int<BR>, Int<BC>>{}));  // (key, query)
@@ -236,7 +241,25 @@ bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO
             for (int k = 0; k < D / 8; ++k)
             {
                 mma_smem(bs, ss, tSsK(_, _, k), tSsQ(_, _, k, buf));
-                mma_smem(bp, sp, tSsV(_, _, k), tSsO(_, _, k, buf));
+                if constexpr (VG)
+                {
+                    // a row's two values are neighbours (PermK): one 64-bit load; rows past N read as zero
+                    Tensor a = make_fragment_like<float>(tSgV(_, _, 0));
+                    CUTE_UNROLL
+                    for (int r = 0; r < 2; ++r)
+                    {
+                        float2 x = make_float2(0.0f, 0.0f);
+                        if (key0 + get<0>(tScV(make_coord(r, 0), 0, k)) < N)
+                            x = __ldg(reinterpret_cast<const float2*>(&tSgV(make_coord(r, 0), 0, k)));
+                        a(make_coord(r, 0), 0) = x.x;
+                        a(make_coord(r, 1), 0) = x.y;
+                    }
+                    Tensor ah = make_fragment_like<tfloat32_t>(a), al = make_fragment_like<tfloat32_t>(a);
+                    split(a, ah, al);
+                    mma_reg(bp, sp, ah, al, tSsO(_, _, k, buf));
+                }
+                else
+                    mma_smem(bp, sp, tSsV(_, _, k), tSsO(_, _, k, buf));
             }
             CUTE_UNROLL
             for (int i = 0; i < size(s); ++i)
@@ -334,14 +357,14 @@ bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO
         }
 }
 
-template <int D, int BC, int NBUF, bool SPARSE>
+template <int D, int BC, int NBUF, bool VG, bool SPARSE>
 void launch(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const at::Tensor& lse,
             const at::Tensor& dout, const at::Tensor& Dv, const int* k_ptr, const int* k_idx, at::Tensor& dq,
             at::Tensor& dk, at::Tensor& dv)
 {
     const int N = (int)q.size(0);
-    auto kernel = bwd_r3tcb_kernel<D, BC, NBUF, SPARSE>;
-    constexpr int smem = (int)Smem<D, BC, NBUF>::bytes;
+    auto kernel = bwd_r3tcb_kernel<D, BC, NBUF, VG, SPARSE>;
+    constexpr int smem = (int)Smem<D, BC, NBUF, VG>::bytes;
     FA_ALLOW_SMEM(kernel, smem);
     kernel<<<cdiv(N, BR), THREADS, smem, cur_stream()>>>(
         q.data_ptr<float>(), k.data_ptr<float>(), v.data_ptr<float>(), dout.data_ptr<float>(), lse.data_ptr<float>(),
@@ -350,15 +373,16 @@ void launch(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const
     CUDA_CHECK(cudaGetLastError());
 }
 
-// d = 64: 32-query tiles, double-buffered. d = 128: 16-query tiles, one buffer (the 99 KB of smem run out)
+// d = 64: 32-query tiles, V from global: 46 KB of smem, two blocks per SM (RTX 2000 Ada, N = 16384: 25.5 ms vs
+// 27.0 ms with V in smem and double-buffered tiles, JIT build; 26.6 ms in the full build). d = 128: 16-query tiles, one buffer (99 KB of smem per block)
 template <int D, bool SPARSE>
 void run(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const at::Tensor& lse, const at::Tensor& dout,
          const at::Tensor& Dv, const int* k_ptr, const int* k_idx, at::Tensor& dq, at::Tensor& dk, at::Tensor& dv)
 {
     if constexpr (D == 64)
-        launch<64, 32, 2, SPARSE>(q, k, v, lse, dout, Dv, k_ptr, k_idx, dq, dk, dv);
+        launch<64, 32, 1, true, SPARSE>(q, k, v, lse, dout, Dv, k_ptr, k_idx, dq, dk, dv);
     else
-        launch<128, 16, 1, SPARSE>(q, k, v, lse, dout, Dv, k_ptr, k_idx, dq, dk, dv);
+        launch<128, 16, 1, false, SPARSE>(q, k, v, lse, dout, Dv, k_ptr, k_idx, dq, dk, dv);
 }
 }  // namespace r3tcb
 
