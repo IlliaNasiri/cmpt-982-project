@@ -287,36 +287,31 @@ bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO
             tdSs(i) = dp(i);
         }
 
-        // dV += P dO, dK += dS Q, 32 output columns at a time
-        Tensor pa = as_a(s), da = as_a(dp);
-        Tensor ph = make_fragment_like<tfloat32_t>(pa), pl = make_fragment_like<tfloat32_t>(pa);
-        Tensor dh = make_fragment_like<tfloat32_t>(da), dl = make_fragment_like<tfloat32_t>(da);
-        split(pa, ph, pl);
-        split(da, dh, dl);
-        CUTE_UNROLL
-        for (int h = 0; h < D / 32; ++h)
+        // dV += P dO, then dK += dS Q, 32 output columns at a time (one product at a time keeps d = 128 in registers)
+        auto product = [&](auto& total, auto& acc, auto const& tB)
         {
-            Tensor bv = partition_fragment_C(mma, Shape<Int<BR>, _32>{});  // (MMA, 1, 4)
-            Tensor sv = make_fragment_like(bv), bk = make_fragment_like(bv), sk = make_fragment_like(bv);
-            clear(bv);
-            clear(sv);
-            clear(bk);
-            clear(sk);
+            Tensor a = as_a(acc);
+            Tensor ah = make_fragment_like<tfloat32_t>(a), al = make_fragment_like<tfloat32_t>(a);
+            split(a, ah, al);
             CUTE_UNROLL
-            for (int k = 0; k < BC / 8; ++k)
+            for (int h = 0; h < D / 32; ++h)
             {
-                mma_reg(bv, sv, ph(_, _, k), pl(_, _, k), tGsO(_, _, k, h, buf));
-                mma_reg(bk, sk, dh(_, _, k), dl(_, _, k), tGsQ(_, _, k, h, buf));
-            }
-            CUTE_UNROLL
-            for (int u = 0; u < 4; ++u)
+                Tensor big = partition_fragment_C(mma, Shape<Int<BR>, _32>{});  // (MMA, 1, 4)
+                Tensor small = make_fragment_like(big);
+                clear(big);
+                clear(small);
                 CUTE_UNROLL
-                for (int i = 0; i < size<0>(dv); ++i)
-                {
-                    dv(i, 0, 4 * h + u) += bv(i, 0, u) + sv(i, 0, u);
-                    dk(i, 0, 4 * h + u) += bk(i, 0, u) + sk(i, 0, u);
-                }
-        }
+                for (int k = 0; k < BC / 8; ++k)
+                    mma_reg(big, small, ah(_, _, k), al(_, _, k), tB(_, _, k, h, buf));
+                CUTE_UNROLL
+                for (int u = 0; u < 4; ++u)
+                    CUTE_UNROLL
+                    for (int i = 0; i < size<0>(total); ++i)
+                        total(i, 0, 4 * h + u) += big(i, 0, u) + small(i, 0, u);
+            }
+        };
+        product(dv, s, tGsO);
+        product(dk, dp, tGsQ);
         __syncthreads();  // dS^T complete
 
         // dQ^T = K^T dS^T, 64 rows of d at a time, added to dQ (other key blocks add theirs)
@@ -373,8 +368,11 @@ void launch(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const
     CUDA_CHECK(cudaGetLastError());
 }
 
-// d = 64: 32-query tiles, V from global: 46 KB of smem, two blocks per SM (RTX 2000 Ada, N = 16384: 25.5 ms vs
-// 27.0 ms with V in smem and double-buffered tiles, JIT build; 26.6 ms in the full build). d = 128: 16-query tiles, one buffer (99 KB of smem per block)
+// d = 64: 32-query tiles, V from global: 46 KB of smem, two blocks per SM. d = 128: 16-query tiles, one buffer.
+// RTX 2000 Ada, N = 16384, these were the best of the variants tried (within ~1 ms of each other at d = 64): double-
+// buffered tiles, 64-query tiles, 8- or 16-query tiles at d = 128, K also from global, and Q/dO/dS split once into
+// hi/lo planes in smem (slower: twice the smem reads). For scale: 5 products to fwd_cute's 2, and d = 64 takes ~3x
+// fwd_cute.s time (d = 128: ~3.4x).
 template <int D, bool SPARSE>
 void run(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const at::Tensor& lse, const at::Tensor& dout,
          const at::Tensor& Dv, const int* k_ptr, const int* k_idx, at::Tensor& dq, at::Tensor& dk, at::Tensor& dv)
