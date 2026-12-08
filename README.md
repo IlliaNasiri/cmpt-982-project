@@ -2,10 +2,15 @@
 
 CMPT 479/982 course project: Alyas Nasiri, Ankush Singh.
 
-We wrote FP32 FlashAttention forward and backward kernels from scratch in CUDA, for one attention head with
-head dim d = 64 or 128. The same kernels also handle **block-sparse** attention.
-They are packaged as a PyTorch extension with autograd support.
-Nothing of size N × N is ever stored, so extra memory grows with N, not N².
+FlashAttention forward and backward kernels written from scratch in CUDA, for one attention head with head dim
+d = 64 or 128, FP32 inputs and outputs. The same kernels also handle **block-sparse** attention (64 × 64 blocks).
+They are packaged as a PyTorch extension with autograd support. Nothing of size N × N is ever stored, so extra
+memory grows with N, not N².
+
+The library default runs on tensor cores with **3xTF32**: each FP32 value is split into a TF32 high and low part and
+each product is computed as three tensor-core products, which keeps FP32 accuracy and range. On an RTX 2000 Ada,
+forward + backward is **1.67× (d = 64) and 1.25× (d = 128) faster than PyTorch's FP32
+`scaled_dot_product_attention`**, at lower error against a float64 reference (N = 16384).
 
 ```python
 import torch
@@ -14,136 +19,150 @@ from flash_attn import attention, sliding_window_mask
 q, k, v = (torch.randn(4096, 64, device="cuda", requires_grad=True) for _ in range(3))
 o = attention(q, k, v)                                   # dense
 o = attention(q, k, v, sliding_window_mask(4096, 2))     # block-sparse: 64x64 blocks within ±2 of the diagonal
-o.sum().backward()                                       # dQ, dK, dV from our backward kernel
+o.sum().backward()                                       # dQ, dK, dV
+o = attention(q, k, v, forward="v4", backward="v4")      # the CUDA-core kernels instead of the tensor-core ones
 ```
 
 ## Install, test, benchmark
 
-Requirements: an NVIDIA GPU, CUDA toolkit (nvcc), and PyTorch ≥ 2.1 built for the same CUDA version.
+Requirements: an NVIDIA GPU with compute capability 8.0 or newer (tensor-core TF32), the CUDA toolkit (nvcc), and
+PyTorch ≥ 2.1 built for the same CUDA version.
 
 ```bash
-git submodule update --init third_party/cutlass   # CUTLASS v4.8.1 headers for fwd_cute.cu (or clone with --recursive)
-pip install -e . --no-build-isolation     # builds flash_attn._C
-python -m pytest tests -q                 # fwd + bwd vs fp64 reference, dense and sparse, both forwards
-bash run_all.sh                           # install, test, all benchmarks, plots -> results/<gpu>/
+git clone --recursive <this repo>                 # or: git submodule update --init third_party/cutlass
+pip install -e . --no-build-isolation             # builds flash_attn._C (CUTLASS v4.8.1 headers for the CuTe kernels)
+python -m pytest tests -q                         # 400 tests: forward and backward against float64, dense and sparse
+python -I bench/report_bench.py results/<gpu>/report      # every number in the report (about 15 min)
+python3 bench/summarize_report.py results/<gpu>/report    # tables -> SUMMARY.md, plus bench/plot_report.py for figures
 ```
+
+`bench/README_report.md` describes each benchmark, the timing protocol and how to reproduce every result below.
 
 ## Layout
 
 | Path | What it is |
 |---|---|
-| `csrc/fwd_cute.cu` | **Forward, library default (K5_CuTe)**: tensor cores with 3xTF32 (FP32 accuracy and range), written with CuTe; dense or block-sparse; `attention(..., forward="v4")` selects fwd_v4 instead |
-| `csrc/util.cuh` | Helpers for `fwd_cute.cu`, `fwd_k4_ablate.cu`, `naive.cu`: checks, block-sparse tile walk, split-KV |
-| `csrc/fwd_k4_ablate.cu` | K4 → K5_CuTe ablation builds of the tensor-core forward, one optimization per compile switch (benchmark-only) |
+| `csrc/fwd_cute.cu` | **Forward, library default (K5_CuTe)**: 3xTF32 tensor cores, written with CuTe; dense or block-sparse |
+| `csrc/bwd_cute.cu` | **Backward, library default (B5)**: 3xTF32 tensor cores, written with CuTe; dense or block-sparse |
+| `csrc/fwd_v4.cu`, `csrc/bwd_v4.cu` | Forward and backward v4: FP32 CUDA cores, register-tiled; `forward="v4"` / `backward="v4"` |
+| `csrc/fwd_v1..v3.cu`, `csrc/bwd_v1..v3.cu` | Earlier versions of each pass (benchmark-only; the optimization ladders below) |
+| `csrc/fwd_k4_ablate.cu` | K4 → K5_CuTe ablation builds, one optimization per compile switch (benchmark-only) |
 | `csrc/naive.cu` | Materialized baseline: S = QKᵀ stored N × N, softmax, P·V (benchmark-only) |
-| `csrc/fwd_v4.cu` | **Forward v4**: register-tiled, online softmax, `template <int D, bool SPARSE>`, saves logsumexp |
-| `csrc/bwd_cute.cu` | **Backward, library default (B5, bwd_cute)**: tensor cores with 3xTF32, written with CuTe; dense or block-sparse; `attention(..., backward="v4")` selects bwd_v4 instead |
-| `csrc/bwd_v4.cu` | **Backward v4**: one fused kernel per key block (FA2-style), dQ via `atomicAdd`, same template |
-| `csrc/fwd_v1..v3.cu`, `csrc/bwd_v1..v3.cu` | Earlier versions v1–v3 of each pass (benchmark-only; see the history tables below) |
-| `csrc/rowdot.cuh` | `D_i = dO_i · O_i`, the precomputed row sum used by softmax backward |
-| `csrc/common.cuh`, `flash_attn.h`, `bindings.cpp` | Shared helpers, host API, Python binding |
+| `csrc/util.cuh`, `csrc/common.cuh`, `csrc/rowdot.cuh` | Shared helpers: input checks, block-sparse tile walk, split-KV, `D = rowsum(dO ∘ O)` |
+| `csrc/flash_attn.h`, `csrc/bindings.cpp` | Host API and Python binding |
 | `flash_attn/` | `attention()` (autograd function), `reference()` (materialized PyTorch), mask builders |
-| `bench/` | `bench_fwd.py`, `bench_bwd.py`, `bench_sparse.py`, `plot.py` |
+| `bench/` | `report_bench.py` (the report's measurements), `sparse_flex_sweep.py` (FlexAttention baseline), `industry_compare.py` (other FP32 options and the roofline sweep), `sdpa_backend_check.py` (what PyTorch's FP32 SDPA runs), summaries and plots |
 | `tests/` | pytest correctness suite |
-| `results/<gpu>/` | Benchmark output: `.txt`, `.json`, `.png` |
+| `results/nvidia_rtx_2000_ada_generation/` | All results on the RTX 2000 Ada: `report/SUMMARY.md` (main tables), `report/plots/`, a replicate on a second card, `sparse_flex/`, `industry_compare/` |
+| `third_party/cutlass` | CUTLASS v4.8.1 (submodule; CuTe headers) |
 
 ## How it works
 
-**Forward** (`csrc/fwd_v4.cu`). Each CTA of 128 threads keeps one tile of Q in shared memory: 64 rows at d = 64,
-32 rows at d = 128. It streams K and V through shared memory, 32 keys at a time. Each thread holds a 4×4
-(or 2×4) tile of scores and a slice of the output in registers. Every 128-bit shared-memory load therefore feeds
-many FMAs. The softmax is computed online, with a running max and sum per row. The kernel writes O and the row
-logsumexp `lse`.
+**Forward, K5_CuTe** (`csrc/fwd_cute.cu`). Each CTA of 8 warps owns 128 query rows and streams K and V tiles through
+shared memory with `cp.async` double buffering, so the next tile loads while the current one is computed. Both
+products, S = QKᵀ and O += PV, are tensor-core MMAs (16×8×8, TF32) with the 3xTF32 split; P stays in registers and
+feeds the second MMA directly. Each tile's P·V product goes into a fresh accumulator that is then added in FP32,
+because the tensor core truncates as it accumulates. At d = 64, Q stays in registers. For short sequences the keys
+are split over extra CTAs (split-KV) and the pieces are merged exactly afterwards.
 
-**Backward** (`csrc/bwd_v4.cu`). Each CTA owns a block of keys and streams all queries past it. It rebuilds
-`P = exp(S − lse)` one tile at a time, and keeps dK and dV in registers. dQ, which needs a sum over all keys, is
-accumulated with `atomicAdd`. Fusing everything into one kernel computes S and dP once instead of twice. With the
-same block size, that is 1.2× (d = 64) and 1.4× (d = 128) faster than the two-kernel version (bwd v3).
+**Backward, B5** (`csrc/bwd_cute.cu`). The FlashAttention-2 schedule of bwd v4 on tensor cores: each CTA owns a
+block of keys, streams query tiles past it, rebuilds `P = exp(S − lse)` per tile from the forward's logsumexp, and
+keeps dK and dV in FP32 registers. All five products (S, dP, dV, dK, dQ) are 3xTF32 MMAs; dQ is added with
+`atomicAdd`.
+
+**Forward v4** (`csrc/fwd_v4.cu`). Each CTA of 128 threads keeps one tile of Q in shared memory: 64 rows at d = 64,
+32 rows at d = 128. It streams K and V through shared memory, 32 keys at a time. Each thread holds a 4×4 (or 2×4)
+tile of scores and a slice of the output in registers, so every 128-bit shared-memory load feeds many FMAs. The
+softmax is computed online, with a running max and sum per row.
+
+**Backward v4** (`csrc/bwd_v4.cu`). One fused kernel per key block: it rebuilds P tile by tile, keeps dK and dV in
+registers and accumulates dQ with `atomicAdd`. Computing S and dP once instead of twice makes it 1.2× (d = 64) and
+1.4× (d = 128) faster than the two-kernel version (bwd v3).
 
 **Block-sparse.** The mask is defined on 64×64 blocks: `block_mask` is a bool tensor of shape (⌈N/64⌉, ⌈N/64⌉).
-`flash_attn.block_lists` turns it into a CSR list per query block for the forward and a CSC list per key block for
-the backward. The dense and sparse kernels share one loop body, a template flag, and differ only in which tiles
-they visit. Skipped blocks are never loaded, and the dense path compiles to the same code as before.
-Rows that keep no block get O = 0 and zero gradients.
+`flash_attn.block_lists` turns it into a CSR list per query block (forward) and a CSC list per key block
+(backward). The kernels visit only the kept blocks; skipped blocks are never loaded. Rows that keep no block get
+O = 0 and zero gradients. In the sparse forward a CTA covers one 64-row mask row (or two, with 8 warps, for
+near-dense masks at d = 128); the key-tile size is picked from the work per row, and the query blocks with the most
+kept blocks are launched first.
 
-**Optimisation history** (N = 16384, the time ratio is measured on the RTX 4070 Laptop; details in the report):
+## Results (RTX 2000 Ada, N = 16384)
 
-| Version | Change | fwd d=64 | fwd d=128 |
+FP32 inputs and outputs, batch 1, one head. Median of 3 interleaved rounds of CUDA-event timings after warm-up, all
+kernels in one process on the same inputs; a second RTX 2000 Ada agrees within 1–2%. Errors are relative L2 against
+a float64 reference. Full tables, every N and the memory columns: `results/nvidia_rtx_2000_ada_generation/report/SUMMARY.md`.
+
+**Forward ladder** (ms, d = 64 / 128):
+
+| Kernel | Change | d = 64 | d = 128 |
 |---|---|---|---|
-| fwd v1 | warp owns 8 rows, lane = key, shuffles to broadcast P | 28.6 ms | 57.1 ms |
-| fwd v2 | float4 shared loads, P staged in smem, deferred row-sum | 11.1 ms | 32.6 ms |
-| fwd v3 | register tiling: each thread owns a TM×4 score tile | 8.4 ms | 22.1 ms |
-| **fwd v4 (library)** | v3 templated on d, saves lse, block-sparse support | **8.4 ms** | **22.1 ms** |
+| naive | S stored N × N (1 GB extra memory) | 72.7 | 132.0 |
+| K1 (fwd v1) | warp owns 8 rows, lane = key, shuffles to broadcast P | 44.7 | 90.7 |
+| K2 (fwd v2) | float4 shared loads, padded rows, P staged in shared memory | 18.5 | 52.8 |
+| K3 (fwd v3) | register tiling, 4×4 score tile per thread (64 rows per CTA) | 12.7 | 29.8 |
+| K4 | tensor cores with 3xTF32 (CuTe), simple loads | 10.4 | 21.3 |
+| K4 + overlap | cp.async double buffering | 9.6 | 18.5 |
+| **K5_CuTe** | + Q in registers (d = 64), split-KV for short inputs | **8.96** | **18.4** |
+| PyTorch SDPA FP32 | memory-efficient kernel, also 3xTF32 | 14.8 | 21.8 |
 
-| Version | Change | bwd d=64 | bwd d=128 |
+K5_CuTe is 1.66× / 1.18× faster than SDPA at relative error 7.4e-7 / 9.6e-7 (SDPA: 1.0e-6 / 1.1e-6).
+
+**Backward ladder** (ms, forward outside the timer):
+
+| Kernel | Change | d = 64 | d = 128 |
 |---|---|---|---|
-| bwd v1 | two kernels (dQ; dK/dV), warp-per-rows layout | 92.3 ms | 221.8 ms |
-| bwd v2 | float4 loads, ds staged in smem | 61.8 ms | 226.4 ms |
-| bwd v3 | register tiling (same layout as forward) | 39.1 ms | 98.2 ms |
-| **bwd v4 (library)** | one fused kernel, dQ via atomics | **28.1 ms** | **69.4 ms** |
+| bwd v1 | two kernels (dQ; dK/dV), warp per rows | 145.5 | 348.9 |
+| bwd v2 | float4 loads, dS staged in shared memory | 91.2 | 361.8 |
+| bwd v3 | register tiling | 61.1 | 154.9 |
+| bwd v4 | one fused kernel, dQ via atomics | 42.1 | 123.2 |
+| **B5 (bwd_cute)** | the same schedule on tensor cores, 3xTF32 | **26.3** | **65.6** |
+| PyTorch SDPA FP32 | backward | 44.4 | 83.4 |
 
-## Results
+**Forward + backward** (the library default, K5_CuTe + B5): 35.3 / 84.8 ms against 59.2 / 106.0 ms for SDPA,
+1.67× / 1.25× faster, with relative error 8.6e-7 / 1.1e-6 (SDPA 1.3e-6 / 1.4e-6).
 
-All inputs and outputs are FP32, with batch 1 and one head. Times are the median of CUDA-event timings, after warm-up.
-Memory is the extra GPU memory a call allocates on top of its inputs.
-"SDPA" is `torch.nn.functional.scaled_dot_product_attention`. With FP32 inputs PyTorch uses its memory-efficient
-kernel, because its FlashAttention backend only supports FP16 and BF16.
-"explicit" is `softmax(QKᵀ/√d) V` with cuBLAS matmuls, which stores the N × N matrices.
+**Block-sparse, against FlexAttention** (ms, forward / forward + backward, d = 64; FlexAttention = `torch.compile(flex_attention)`
+in FP32 with the same 64 × 64 block masks, default compile mode):
 
-### Dense, N = 16384
+| Mask (blocks kept) | Ours | FlexAttention | Ours, d = 128 | FlexAttention, d = 128 |
+|---|---|---|---|---|
+| all blocks (100%) | 8.71 / 34.5 | 32.6 / 239 | 20.9 / 89.1 | 591 / 998 |
+| random 50% | 4.59 / 17.5 | 16.6 / 120 | 11.0 / 43.7 | 298 / 503 |
+| causal (50%) | 4.24 / 16.9 | 17.2 / 121 | 10.8 / 42.4 | 304 / 510 |
+| random 25% | 2.19 / 8.72 | 8.31 / 60.1 | 5.94 / 22.9 | 149 / 251 |
+| random 10% | 0.93 / 3.58 | 3.60 / 24.9 | 2.21 / 9.78 | 62.1 / 104 |
+| sliding window (1.2%) | 0.11 / 0.60 | 0.46 / 3.03 | 0.29 / 1.23 | 7.01 / 11.9 |
 
-| GPU | Pass | d | ours | SDPA | explicit |
-|---|---|---|---|---|---|
-| RTX 4070 Laptop | fwd | 64 | **8.4 ms**, 4 MiB | 13.1 ms, 4 MiB | 28.5 ms, 2052 MiB |
-| RTX 4070 Laptop | fwd | 128 | **22.1 ms**, 8 MiB | 24.1 ms, 8 MiB | 30.6 ms, 2056 MiB |
-| RTX 4070 Laptop | bwd | 64 | **28.1 ms**, 12 MiB | 41.6 ms, 20 MiB | skipped (> 8 GB) |
-| RTX 4070 Laptop | bwd | 128 | **69.4 ms**, 24 MiB | 78.8 ms, 40 MiB | skipped (> 8 GB) |
-| RTX 2000 Ada | fwd | 64 | _TBD_ | _TBD_ | _TBD_ |
-| RTX 2000 Ada | fwd | 128 | _TBD_ | _TBD_ | _TBD_ |
-| RTX 2000 Ada | bwd | 64 | _TBD_ | _TBD_ | _TBD_ |
-| RTX 2000 Ada | bwd | 128 | _TBD_ | _TBD_ | _TBD_ |
+Both kernels skip masked blocks and time falls with the fraction kept. FlexAttention's FP32 path at d = 128 is not
+tuned on this GPU, so read the right half as "FlexAttention in FP32 as shipped". PyTorch SDPA with a boolean mask
+computes every block (about 24 / 32 ms forward whatever the mask) and allocates about 1 GB extra at N = 16384.
+More: every N in `results/nvidia_rtx_2000_ada_generation/sparse_flex/` and the report summary.
 
-On the RTX 4070 Laptop our kernels beat SDPA for N ≥ 4096 in both passes; at d = 64 the forward reaches
-8.2 TFLOP/s. PyTorch's explicit cuBLAS path is faster at small N (≤ 1024, and for the d = 128 backward up to N = 4096), where it
-still fits in memory: our grid has too few CTAs to fill the GPU, and cuBLAS uses the FP32 units more efficiently. The maximum error is under 5e-7 in the forward and under 1e-5 (relative) in the backward, compared
-with an fp64 reference.
+**Roofline.** The forward is compute-bound: even with no cache reuse its intensity (64 FLOP/byte) is past the
+3xTF32 ridge point (45 FLOP/byte), and it runs at 77–81% of the 3xTF32 roof from N = 8K to 64K
+(`results/nvidia_rtx_2000_ada_generation/industry_compare/roofline.png`). DRAM traffic is bounded, not measured:
+Nsight Compute is admin-only on the lab PCs.
 
-| | RTX 4070 Laptop | RTX 2000 Ada |
-|---|---|---|
-| Forward time vs N | ![](results/nvidia_geforce_rtx_4070_laptop_gpu/fwd_time.png) | _TBD_ |
-| Backward time vs N | ![](results/nvidia_geforce_rtx_4070_laptop_gpu/bwd_time.png) | _TBD_ |
-| Extra memory vs N | ![](results/nvidia_geforce_rtx_4070_laptop_gpu/memory.png) | _TBD_ |
+**What "PyTorch SDPA in FP32" is.** On this GPU it runs PyTorch's memory-efficient CUTLASS kernel with 3xTF32 tensor
+cores, not FP32 CUDA cores and not FlashAttention-2 (which needs FP16/BF16): `bench/sdpa_backend_check.py`.
 
-### Block-sparse, N = 16384
-
-| GPU | Mask (block density) | fwd d=64 | fwd+bwd d=64 | fwd d=128 | fwd+bwd d=128 |
-|---|---|---|---|---|---|
-| RTX 4070 Laptop | dense kernel (1.0) | 8.4 ms | 36.6 ms | 22.1 ms | 92.1 ms |
-| RTX 4070 Laptop | random (0.50) | 4.2 ms | 18.2 ms | 11.3 ms | 49.0 ms |
-| RTX 4070 Laptop | random (0.25) | 2.2 ms | 9.0 ms | 5.6 ms | 24.5 ms |
-| RTX 4070 Laptop | random (0.10) | 1.0 ms | 3.8 ms | 2.4 ms | 10.2 ms |
-| RTX 4070 Laptop | sliding window (0.095) | 0.95 ms | 3.5 ms | 2.2 ms | 9.4 ms |
-| RTX 4070 Laptop | SDPA + bool mask (any) | 22.1 ms | 65.7 ms | 34.9 ms | 115.5 ms |
-| RTX 2000 Ada | _TBD_ | | | | |
-
-Runtime scales almost linearly with the fraction of kept blocks. SDPA cannot skip work from a mask: it gets
-*slower* with a mask than without one, and the dense N × N boolean mask costs 1.25 GiB. The sparse timings
-include building the block lists from the mask, a `nonzero` call with a host sync, which dominates at small N.
-
-![](results/nvidia_geforce_rtx_4070_laptop_gpu/sparse.png)
+Earlier development numbers from an RTX 4070 Laptop GPU are in `results/nvidia_geforce_rtx_4070_laptop_gpu/`.
 
 ## Limitations
 
-- FP32 CUDA cores only: no tensor cores, no FP16/BF16, no dropout, no causal mask at element level.
-  A causal mask is possible at block level, but the diagonal blocks would need element masking.
-- One head with inputs of shape (N, d). Batches and heads need a Python loop.
+- FP32 inputs only: no FP16/BF16 input mode (casting to BF16 and running FlashAttention-2 is about 5× faster than our
+  kernels on this GPU, at about 4,000× the error), no dropout, no element-level masks inside a block.
+- One head with inputs of shape (N, d), d = 64 or 128. Batches and heads need a Python loop.
 - At d = 128 only one CTA fits per SM, limited by shared memory.
-- Sparse mode with every block kept is 2% (fwd) / 9% (bwd) slower than the dense path at d = 128, a
-  code-generation effect. Dense calls use the dense instance, so they are unaffected.
-- Backward results are not bitwise deterministic, because the `atomicAdd` order varies between runs (differences ~1e-7).
+- Sparse forward at d = 128 runs 15–20% below the ideal speedup (time ∝ blocks kept); at d = 64 it is at the ideal.
+- Backward results are not bitwise deterministic, because the `atomicAdd` order varies between runs
+  (differences ~1e-7).
 
 ## References
 
 1. T. Dao, D. Y. Fu, S. Ermon, A. Rudra, C. Ré. *FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness.* NeurIPS 2022.
 2. T. Dao. *FlashAttention-2: Faster Attention with Better Parallelism and Work Partitioning.* ICLR 2024.
-3. A. Timashov. *Deriving the FlashAttention Backward Pass*, 2026. timashov.ai/blog/2026/attention-backward
+3. H. Ootomo, R. Yokota. *Recovering single precision accuracy from Tensor Cores while surpassing the FP32 theoretical peak performance.* IJHPCA 2022 (3xTF32).
+4. NVIDIA CUTLASS and CuTe, v4.8.1. github.com/NVIDIA/cutlass
+5. PyTorch FlexAttention. pytorch.org/blog/flexattention
+6. A. Timashov. *Deriving the FlashAttention Backward Pass*, 2026. timashov.ai/blog/2026/attention-backward

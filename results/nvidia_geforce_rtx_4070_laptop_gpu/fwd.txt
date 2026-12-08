@@ -55,4 +55,4 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU  torch 2.5.1+cu124
   1024          3.6e-07          3.7e-07          3.9e-07          3.9e-07          6.6e-07          4.0e-07
   4096          3.3e-07          3.0e-07          3.0e-07          3.0e-07          2.1e-07          1.4e-07
  16384          4.7e-07          4.6e-07          4.5e-07          4.5e-07          0.0e+00          1.9e-07
-wrote /home/illia/Documents/SFU/courses/2. Fall 2026/CMPT 982/project/Project Final Submission/results/nvidia_geforce_rtx_4070_laptop_gpu/fwd.json
+wrote results/nvidia_geforce_rtx_4070_laptop_gpu/fwd.json

@@ -49,7 +49,7 @@ K4_BUILDS = [("K4 (CuTe base)", "base", ["NO_PAD", "SYNC_LOAD", "NO_QREG", "NO_S
 
 
 class masks:
-    """block masks (T x T bool, T = ceil(N / 64)), the same builders as the course repo's fa/masks.py"""
+    """block masks (T x T bool, T = ceil(N / 64)); random masks use a fixed CPU seed, so every run sees the same mask"""
     @staticmethod
     def all_kept(N, device="cuda"):
         T = (N + 63) // 64

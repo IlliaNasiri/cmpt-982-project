@@ -24,7 +24,7 @@ def med(d, name, keys, val="ms"):
 
 
 def resolve(names, present):
-    """kernel names may differ between runs (final_bench vs report_bench): match by prefix"""
+    """kernel names differ slightly between benchmark scripts: match by prefix"""
     out = []
     for n in names:
         hit = [p for p in present if p == n] or [p for p in present if p.startswith(n)]

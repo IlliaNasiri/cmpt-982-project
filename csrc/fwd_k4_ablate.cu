@@ -2,7 +2,7 @@
 #define K4NS k4ns_default
 #endif
 // Benchmark-only: K4 -> K5_CuTe ablation builds of the dense tensor-core forward (fwd_cute.cu), compiled once
-// per set of switches (bench/final_bench.py). Each switch turns one optimization off:
+// per set of switches (bench/report_bench.py). Each switch turns one optimization off:
 //   NO_PAD (K, V row strides D), SYNC_LOAD (no prefetch: load tile, wait, compute), NO_QREG (Q from L1 at d = 64),
 //   NO_SPLITKV (one split), ONE_PRODUCT (only big += hi*hi: 1xTF32, not FP32-accurate)
 // K4 = NO_PAD SYNC_LOAD NO_QREG NO_SPLITKV. With no switch the output is bit-identical to fwd_cute (dense).

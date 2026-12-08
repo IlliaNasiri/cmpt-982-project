@@ -1,4 +1,4 @@
-// K5_CuTe (course repo name "r3tc"): tensor-core FlashAttention forward written with CuTe, the tensor/layout
+// K5_CuTe: tensor-core FlashAttention forward written with CuTe, the tensor/layout
 // library inside CUTLASS that FlashAttention-2/3 are written in. 3xTF32 (FP32 accuracy and range): every FP32
 // value is split into a TF32 big and small part and each product is big*big + big*small + small*big. The tiles,
 // the cp.async copies and the tensor-core MMAs are CuTe objects. Optimizations on top of K4 (fwd_k4_ablate.cu
@@ -468,9 +468,9 @@ static void r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, at::Tensor o,
 // block-sparse forward. Bc = -1: 8 warps = two mask rows per block, with the dense tile configs (d = 64: Bc = 64,
 // Q in registers; d = 128: Bc = 32). Bc = 16/32/64: 4 warps = one mask row per block with that key tile.
 // Bc = 0 picks the default: 8 warps when pick_8warp says so, else 4 warps with the key tile from the work per row:
-// d = 64: Bc = 32 (beats Bc = 64 on every mask of the Dec 7 sweep, by 6-23%). d = 128: Bc = 16 when the mask rows
+// d = 64: Bc = 32 (beats Bc = 64 on every mask of the bc_sweep in bench/report_bench.py, by 6-23%). d = 128: Bc = 16 when the mask rows
 // keep at most 96 blocks on average, else Bc = 32. Short CTAs gain more from Bc = 16's two CTAs per SM (34 KB of
-// shared memory instead of 69 KB); long ones from Bc = 32's fewer, larger tiles. Dec 7 check (N = 4096, 8192, 16384,
+// shared memory instead of 69 KB); long ones from Bc = 32's fewer, larger tiles. Check (N = 4096, 8192, 16384,
 // six masks): Bc = 16 is 3-12% faster up to 64 kept blocks per row, Bc = 32 is 2-8% faster from 128 on; the one
 // miss is a 2-block window at N = 4096 (Bc = 32 is 6% faster on a 0.08 ms call). The two rules never overlap:
 // pick_8warp needs at least 3/4 of all blocks kept.

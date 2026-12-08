@@ -1,7 +1,6 @@
 // Helpers for the tensor-core forward (fwd_cute.cu), its ablation builds (fwd_k4_ablate.cu) and the naive baseline
-// (naive.cu), copied unchanged from the course repo's common.cuh and r3x forward (fwd_e9_r3x.cuh): input checks,
-// CUDA_CHECK, cdiv, the current stream, the block-sparse key-tile walk (KeyTiles / key_tiles) and split-KV
-// (r3x_pick_splits, r3x_combine_kernel).
+// (naive.cu): input checks, CUDA_CHECK, cdiv, the current stream, the block-sparse key-tile walk (KeyTiles /
+// key_tiles) and split-KV (r3x_pick_splits, r3x_combine_kernel).
 #pragma once
 
 #include <torch/extension.h>

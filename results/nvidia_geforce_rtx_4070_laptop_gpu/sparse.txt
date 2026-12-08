@@ -112,4 +112,4 @@ GPU: NVIDIA GeForce RTX 4070 Laptop GPU  torch 2.5.1+cu124
  128  16384   window    0.095 library_fwd_bwd     9.314       32
  128  16384   window    0.095     sdpa_fwd    34.873     1280
  128  16384   window    0.095 sdpa_fwd_bwd   115.869     1280
-wrote /home/illia/Documents/SFU/courses/2. Fall 2026/CMPT 982/project/Project Final Submission/results/nvidia_geforce_rtx_4070_laptop_gpu/sparse.json
+wrote results/nvidia_geforce_rtx_4070_laptop_gpu/sparse.json
