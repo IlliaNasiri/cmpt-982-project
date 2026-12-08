@@ -33,8 +33,7 @@ bash run_all.sh                           # install, test, all benchmarks, plots
 |---|---|
 | `csrc/fwd.cu` | Forward kernel: register-tiled, online softmax, `template <int D, bool SPARSE>`, saves logsumexp |
 | `csrc/bwd.cu` | Backward kernel: one fused kernel per key block (FA2-style), dQ via `atomicAdd`, same template |
-| `csrc/rowdot.cuh` | `D_i = dO_i · O_i`, the precomputed row sum used by softmax backward |
-| `csrc/common.cuh`, `flash_attn.h`, `bindings.cpp` | Shared helpers, host API, Python binding |
+| `csrc/common.cuh`, `csrc/bindings.cpp` | Shared helpers; host API and Python binding |
 | `flash_attn/` | `attention()` (autograd function), `reference()` (materialized PyTorch), mask builders |
 | `bench/` | `bench_fwd.py`, `bench_bwd.py`, `bench_sparse.py`, `plot.py` |
 | `tests/` | pytest correctness suite |

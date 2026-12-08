@@ -15,7 +15,6 @@
 // counter t = 0..n_tiles-1 that differs only in how t maps to the key offset j0, so the dense instance compiles
 // to the old v3 kernel (same registers, same time). The loop shape matters: a sparse loop starting at a
 // loaded t_begin, or with a skip branch, was 5-12% slower at d=128 than this one (~2-3%).
-#include "flash_attn.h"
 #include "common.cuh"
 
 namespace {

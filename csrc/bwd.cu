@@ -1,6 +1,6 @@
 // Library backward: one fused kernel per key block (FlashAttention-2 style), dense or block-sparse.
 //
-// Math (scale c = 1/sqrt(d), lse and O saved by the forward, Dv[i] = dO_i . O_i from rowdot.cuh):
+// Math (scale c = 1/sqrt(d), lse and O saved by the forward, Dv[i] = dO_i . O_i from rowdot_kernel):
 //   p = exp(c q.k - lse_q),  dp = dO_q . v,  ds = p (dp - Dv_q)
 //   dV_k += p dO_q,   dK_k += c ds q,   dQ_q += c ds k
 // Each block owns BR key rows (K, V in shared memory, dK, dV in registers) and streams the queries in tiles of 32.
@@ -16,9 +16,36 @@
 // each 64-query mask block is two 32-query tiles. Skipped query tiles are never loaded. A key block kept by nobody
 // runs no iteration and writes dK = dV = 0; a query row kept by nobody is never touched, so its dQ stays 0
 // (and its lse = -inf is never read, so no exp(+inf) can occur).
-#include "flash_attn.h"
 #include "common.cuh"
-#include "rowdot.cuh"
+
+// Backward preprocessing: Dv[i] = dot(dO[i], O[i]).
+// This is the "small o" trick: sum_j P_ij dP_ij = dO_i . O_i, so ds = p * (dp - Dv[i]) needs no extra pass over keys.
+// One warp per row, 4 rows per 128-thread block.
+namespace fa {
+
+template <int D>
+__global__ void __launch_bounds__(NT) rowdot_kernel(const float* __restrict__ dO, const float* __restrict__ O,
+                                                    float* __restrict__ Dv, int N) {
+    const int lane = threadIdx.x & 31, row = blockIdx.x * 4 + (threadIdx.x >> 5);
+    float acc = 0.f;
+    if (row < N)
+        for (int d = lane; d < D; d += 32) acc += dO[(size_t)row * D + d] * O[(size_t)row * D + d];
+    acc = warp_sum(acc);
+    if (row < N && lane == 0) Dv[row] = acc;
+}
+
+template <int D>
+at::Tensor rowdot(const at::Tensor& dO, const at::Tensor& O) {
+    const int N = (int)O.size(0);
+    auto Dv = at::empty({N}, O.options());
+    rowdot_kernel<D><<<(N + 3) / 4, NT, 0, c10::cuda::getCurrentCUDAStream()>>>(
+        dO.data_ptr<float>(), O.data_ptr<float>(), Dv.data_ptr<float>(), N);
+    C10_CUDA_KERNEL_LAUNCH_CHECK();
+    return Dv;
+}
+
+}  // namespace fa
+
 
 namespace {
 
