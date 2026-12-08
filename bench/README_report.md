@@ -37,3 +37,55 @@ element masks are built outside the timed region (their cost is in `sparse_list_
 - `results/nvidia_rtx_2000_ada_generation/report_replicate_d07/`: the same script at the same time on a second
   RTX 2000 Ada (secb1013-d07). Every time at N = 16384 is 0.96–1.09× the d10 value (median 0.987), and every ratio
   in the tables (× SDPA, ablation steps, heaviest-first gain) agrees to within about 1%.
+
+## Appendix: what "PyTorch SDPA in FP32" runs
+
+Every comparison in the report is against `torch.nn.functional.scaled_dot_product_attention` (SDPA) with FP32
+inputs. On our GPU that is **not** FP32 CUDA-core math and **not** FlashAttention-2: it is PyTorch's
+memory-efficient attention kernel (from xFormers, built on CUTLASS), whose matrix products run on **TF32 tensor
+cores with the 3xTF32 error correction** (each FP32 value split into a TF32 big and small part, three products per
+multiply-add). That is the same numerics as our K5_CuTe forward and `bwd_cute`, so the comparison is like for like.
+
+Reproduce (any CUDA GPU with PyTorch; `cuobjdump` from the CUDA toolkit for section 4), about 1 minute:
+
+```bash
+python -I bench/sdpa_backend_check.py            # writes results/<gpu>/sdpa_backend_check.md
+```
+
+What it shows on the RTX 2000 Ada (`results/nvidia_rtx_2000_ada_generation/sdpa_backend_check.md`, torch
+2.14.1+cu130):
+
+1. PyTorch's FP32 matmul TF32 switch is **off** (`allow_tf32 = False`, precision `'highest'`), so the TF32 below is
+   SDPA's own choice, not a global setting.
+2. The FlashAttention and cuDNN backends **refuse FP32** inputs (they run FP16 only); the memory-efficient and math
+   backends accept FP32, and the default picks memory-efficient.
+3. torch.profiler: FP32 SDPA launches `fmha_cutlassF_f32_aligned_64x64_rf_sm80` (forward, d = 64),
+   `fmha_cutlassF_f32_aligned_64x128_rf_sm80` (forward, d = 128) and `fmha_cutlassB_f32_aligned_64x64_k{64,128}_sm80`
+   (backward).
+4. SASS (cuobjdump): those kernels contain 192 (forward) and 480 (backward) `HMMA.1688.F32.TF32` instructions, the
+   sm_80+ TF32 tensor-core MMA. PyTorch ships them for sm_80/86/90 only; an sm_89 GPU runs the sm_86 code. For
+   comparison: our K5_CuTe forward and `bwd_cute` also use `HMMA.1688.F32.TF32`; `fwd_v4`/`bwd_v4` use none (FFMA only).
+5. Accuracy against float64 (relative L2, N = 4096, d = 64 / 128): default SDPA 9.1e-7 / 9.5e-7, the same level as
+   plain FP32 (cuBLAS FP32 5.7e-7 / 7.9e-7) and our 3xTF32 K5_CuTe (6.1e-7 / 8.2e-7), and far from a single TF32
+   product (cuBLAS with TF32 on: 4.4e-4 / 4.3e-4). Tensor cores (4.) with FP32-level error (5.) means 3xTF32.
+
+The source line behind it, PyTorch `aten/src/ATen/native/transformers/cuda/mem_eff_attention/gemm_kernel_utils.h`
+(CUTLASS's `OpMultiplyAddFastF32` is its 3xTF32 "fast FP32" operator):
+
+```cpp
+// Specialization for tensorcores with f32
+template <typename ArchTag>
+struct DefaultGemmType<
+    ArchTag,
+    float,
+    typename cutlass::platform::enable_if<
+        ArchTag::kMinComputeCapability >= 80>::type> {
+  ...
+  using OpClass = cutlass::arch::OpClassTensorOp;
+  using InstructionShape = cutlass::gemm::GemmShape<16, 8, 8>;
+  using Operator = cutlass::arch::OpMultiplyAddFastF32;
+};
+```
+
+So "faster than PyTorch SDPA in FP32" means faster than PyTorch's 3xTF32 tensor-core kernel at the same accuracy,
+and it says nothing about FlashAttention-2, which needs FP16/BF16 inputs.
