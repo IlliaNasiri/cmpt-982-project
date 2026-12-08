@@ -342,6 +342,25 @@ Dense references (dense-forward section of the same run; its rounds agree to ~1%
 | causal | 50.2% | 2.0× | 70.719 | 42.776 | 78.514 | 119.3 | sparse K5_CuTe fwd + v4 sparse bwd: 3.0e-06; sparse K5_CuTe fwd + bwd_cute: 1.1e-06; v4 sparse fwd + bwd: 3.0e-06; PyTorch SDPA + mask fwd + bwd: 1.2e-06 | sparse K5_CuTe fwd + v4 sparse bwd: 32; sparse K5_CuTe fwd + bwd_cute: 32; v4 sparse fwd + bwd: 32; PyTorch SDPA + mask fwd + bwd: 1072.1 |
 | sliding window 2 | 1.2% | 85.5× | 2.075 | 1.326 | 2.274 | 118.2 | sparse K5_CuTe fwd + v4 sparse bwd: 6.4e-07; sparse K5_CuTe fwd + bwd_cute: 8.2e-07; v4 sparse fwd + bwd: 4.2e-07; PyTorch SDPA + mask fwd + bwd: 1.1e-06 | sparse K5_CuTe fwd + v4 sparse bwd: 32; sparse K5_CuTe fwd + bwd_cute: 32; v4 sparse fwd + bwd: 32; PyTorch SDPA + mask fwd + bwd: 1072.1 |
 
+## Block-sparse baseline: FlexAttention with the same 64 × 64 block masks
+
+FlexAttention (`torch.compile(flex_attention)`, FP32, default compile mode) skips masked blocks too, so it is the block-sparse baseline. Ours = sparse K5_CuTe forward, + bwd_cute backward. From `../industry_compare/` (same machine and evening, its own run: compare the ratios, not absolute times across sections).
+
+| pass | d | N | mask | kept | ours ms | FlexAttention ms | FlexAttention / ours | rel. L2 error, ours / Flex |
+|---|---|---|---|---|---|---|---|---|
+| fwd | 64 | 16384 | causal | 50.2% | 4.220 | 16.440 | 3.90× | 5.16e-07 / 9.76e-07 |
+| fwd | 64 | 16384 | random 10% | 10.3% | 0.929 | 3.416 | 3.68× | 5.34e-07 / 7.91e-07 |
+| fwd | 64 | 16384 | sliding window 2 | 1.2% | 0.114 | 0.424 | 3.74× | 4.62e-07 / 3.73e-07 |
+| fwd | 128 | 16384 | causal | 50.2% | 10.747 | 280.555 | 26.10× | 7.80e-07 / 1.03e-06 |
+| fwd | 128 | 16384 | random 10% | 10.3% | 2.194 | 57.302 | 26.11× | 7.82e-07 / 8.40e-07 |
+| fwd | 128 | 16384 | sliding window 2 | 1.2% | 0.289 | 6.556 | 22.70× | 6.73e-07 / 4.54e-07 |
+| fwd+bwd | 64 | 16384 | causal | 50.2% | 17.603 | 118.938 | 6.76× | 8.00e-07 / 2.99e-06 |
+| fwd+bwd | 64 | 16384 | random 10% | 10.3% | 3.731 | 24.487 | 6.56× | 7.17e-07 / 8.78e-07 |
+| fwd+bwd | 64 | 16384 | sliding window 2 | 1.2% | 0.608 | 2.959 | 4.87× | 6.15e-07 / 4.59e-07 |
+| fwd+bwd | 128 | 16384 | causal | 50.2% | 42.142 | 485.906 | 11.53× | 1.10e-06 / 2.99e-06 |
+| fwd+bwd | 128 | 16384 | random 10% | 10.3% | 9.962 | 100.769 | 10.11× | 9.42e-07 / 9.28e-07 |
+| fwd+bwd | 128 | 16384 | sliding window 2 | 1.2% | 1.231 | 11.689 | 9.50× | 8.25e-07 / 5.40e-07 |
+
 **Input range, sparse forward, V × 1e6 (N = 4096, random 25%)**
 
 | d | Kernel | rel. L2 | non-finite |

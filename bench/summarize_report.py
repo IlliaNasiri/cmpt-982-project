@@ -176,6 +176,30 @@ for sec, (tname, pas) in enumerate((("sparse_fwd_time.csv", "fwd"), ("sparse_bwd
                 mm = "; ".join(f"{k.split(' (')[0]}: {f(SM[(pas, d, N, m, k)], 0)}" for k in K if (pas, d, N, m, k) in SM)
                 w(f"| {m} | {100 * de:.1f}% | {1 / de:.1f}× | " + " | ".join(cells) + extra + f" | {errs} | {mm} |")
             w("")
+# ---------------- block-sparse baseline: FlexAttention with the same 64 x 64 block masks (industry_compare run)
+FX = os.path.join(os.path.dirname(os.path.normpath(OUT)), "industry_compare")
+if os.path.exists(os.path.join(FX, "sparse_time.csv")):
+    ft = defaultdict(list)
+    for r in csv.DictReader(open(os.path.join(FX, "sparse_time.csv"))):
+        ft[(r["pass"], r["d"], r["N"], r["mask"], r["variant"])].append(float(r["ms"]))
+    ft = {k: statistics.median(v) for k, v in ft.items()}
+    fa = {(r["pass"], r["d"], r["N"], r["mask"], r["variant"]): r["rel_l2_worst"]
+          for r in csv.DictReader(open(os.path.join(FX, "sparse_acc.csv")))}
+    fd = {(r["N"], r["mask"]): float(r["density"]) for r in csv.DictReader(open(os.path.join(FX, "sparse_time.csv")))}
+    ours, fl = "ours: sparse K5_CuTe (+ bwd_cute)", "FlexAttention FP32, same block mask"
+    w("## Block-sparse baseline: FlexAttention with the same 64 × 64 block masks\n")
+    w("FlexAttention (`torch.compile(flex_attention)`, FP32, default compile mode) skips masked blocks too, so it is the "
+      "block-sparse baseline. Ours = sparse K5_CuTe forward, + bwd_cute backward. From `../industry_compare/` (same "
+      "machine and evening, its own run: compare the ratios, not absolute times across sections).\n")
+    w("| pass | d | N | mask | kept | ours ms | FlexAttention ms | FlexAttention / ours | rel. L2 error, ours / Flex |")
+    w("|---|---|---|---|---|---|---|---|---|")
+    for (pas, d, N, m, v), t in sorted(ft.items(), key=lambda x: (x[0][0], int(x[0][1]), x[0][3])):
+        if v != ours:
+            continue
+        tf = ft.get((pas, d, N, m, fl))
+        w(f"| {pas} | {d} | {N} | {m} | {100 * fd[(N, m)]:.1f}% | {t:.3f} | {tf:.3f} | {tf / t:.2f}× | "
+          f"{fa.get((pas, d, N, m, ours), '–')} / {fa.get((pas, d, N, m, fl), '–')} |")
+    w("")
 rr = [r for r in rows("sparse_acc.csv") if r["case"] == "v_x1e6"]
 if rr:
     w("**Input range, sparse forward, V × 1e6 (N = 4096, random 25%)**\n")
