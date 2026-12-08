@@ -62,17 +62,30 @@ CUTE_DEVICE void split(TF const& f, TH&& hi, TL&& lo)
         tf32_split(f(i), hi(i), lo(i));
 }
 
-template <class AccB, class AccS, class AH, class AL, class BH, class BL>
+// FRESH: the big product of this k-step goes to a zeroed accumulator and is added to big in FP32 (the tensor core
+// truncates as it accumulates). Used for dP: ds = p (dp - Dv) cancels, and with a running big accumulator dK and dQ
+// at N = 1 (exactly 0) came out ~4x less accurate than bwd_v4's (with it: on par; costs ~4% at d = 128)
+template <bool FRESH = false, class AccB, class AccS, class AH, class AL, class BH, class BL>
 CUTE_DEVICE void gemm_3x(AccB& big, AccS& small, AH const& ah, AL const& al, BH const& bh, BL const& bl)
 {
     Mma mma;
     gemm(mma, small, al, bh, small);
-    gemm(mma, big, ah, bh, big);
+    if constexpr (FRESH)
+    {
+        Tensor f = make_fragment_like(big);
+        clear(f);
+        gemm(mma, f, ah, bh, f);
+        CUTE_UNROLL
+        for (int i = 0; i < size(f); ++i)
+            big(i) += f(i);
+    }
+    else
+        gemm(mma, big, ah, bh, big);
     gemm(mma, small, ah, bl, small);
 }
 
 // big/small += A B with both operands read from shared memory
-template <class AccB, class AccS, class TA, class TB>
+template <bool FRESH = false, class AccB, class AccS, class TA, class TB>
 CUTE_DEVICE void mma_smem(AccB& big, AccS& small, TA const& sa, TB const& sb)
 {
     Tensor a = make_fragment_like<float>(sa);
@@ -83,18 +96,18 @@ CUTE_DEVICE void mma_smem(AccB& big, AccS& small, TA const& sa, TB const& sb)
     copy(sb, b);
     Tensor bh = make_fragment_like<tfloat32_t>(b), bl = make_fragment_like<tfloat32_t>(b);
     split(b, bh, bl);
-    gemm_3x(big, small, ah, al, bh, bl);
+    gemm_3x<FRESH>(big, small, ah, al, bh, bl);
 }
 
 // big/small += A B with A already split in registers and B read from shared memory
-template <class AccB, class AccS, class AH, class AL, class TB>
+template <bool FRESH = false, class AccB, class AccS, class AH, class AL, class TB>
 CUTE_DEVICE void mma_reg(AccB& big, AccS& small, AH const& ah, AL const& al, TB const& sb)
 {
     Tensor b = make_fragment_like<float>(sb);
     copy(sb, b);
     Tensor bh = make_fragment_like<tfloat32_t>(b), bl = make_fragment_like<tfloat32_t>(b);
     split(b, bh, bl);
-    gemm_3x(big, small, ah, al, bh, bl);
+    gemm_3x<FRESH>(big, small, ah, al, bh, bl);
 }
 
 // an accumulator's registers in the A operand's value order: swap the two value modes
@@ -256,10 +269,10 @@ bwd_r3tcb_kernel(const float* Q, const float* K, const float* V, const float* dO
                     }
                     Tensor ah = make_fragment_like<tfloat32_t>(a), al = make_fragment_like<tfloat32_t>(a);
                     split(a, ah, al);
-                    mma_reg(bp, sp, ah, al, tSsO(_, _, k, buf));
+                    mma_reg<true>(bp, sp, ah, al, tSsO(_, _, k, buf));
                 }
                 else
-                    mma_smem(bp, sp, tSsV(_, _, k), tSsO(_, _, k, buf));
+                    mma_smem<true>(bp, sp, tSsV(_, _, k), tSsO(_, _, k, buf));
             }
             CUTE_UNROLL
             for (int i = 0; i < size(s); ++i)
@@ -372,7 +385,7 @@ void launch(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const
 // RTX 2000 Ada, N = 16384, these were the best of the variants tried (within ~1 ms of each other at d = 64): double-
 // buffered tiles, 64-query tiles, 8- or 16-query tiles at d = 128, K also from global, and Q/dO/dS split once into
 // hi/lo planes in smem (slower: twice the smem reads). For scale: 5 products to fwd_cute's 2, and d = 64 takes ~3x
-// fwd_cute.s time (d = 128: ~3.4x).
+// fwd_cute's time (d = 128: ~3.5x).
 template <int D, bool SPARSE>
 void run(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v, const at::Tensor& lse, const at::Tensor& dout,
          const at::Tensor& Dv, const int* k_ptr, const int* k_idx, at::Tensor& dq, at::Tensor& dk, at::Tensor& dv)
