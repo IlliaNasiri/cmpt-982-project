@@ -1,0 +1,49 @@
+pass,d,N,mask,variant,rel_l2_worst
+fwd,64,4096,all blocks,ours: sparse K5_CuTe (+ bwd_cute),5.49e-07
+fwd+bwd,64,4096,all blocks,ours: sparse K5_CuTe (+ bwd_cute),7.23e-07
+fwd,64,4096,all blocks,"FlexAttention FP32, same block mask",1.21e-06
+fwd+bwd,64,4096,all blocks,"FlexAttention FP32, same block mask",1.26e-06
+fwd,64,4096,random 50%,ours: sparse K5_CuTe (+ bwd_cute),5.24e-07
+fwd+bwd,64,4096,random 50%,ours: sparse K5_CuTe (+ bwd_cute),6.92e-07
+fwd,64,4096,random 50%,"FlexAttention FP32, same block mask",8.76e-07
+fwd+bwd,64,4096,random 50%,"FlexAttention FP32, same block mask",9.60e-07
+fwd,64,4096,random 25%,ours: sparse K5_CuTe (+ bwd_cute),5.03e-07
+fwd+bwd,64,4096,random 25%,ours: sparse K5_CuTe (+ bwd_cute),6.62e-07
+fwd,64,4096,random 25%,"FlexAttention FP32, same block mask",6.45e-07
+fwd+bwd,64,4096,random 25%,"FlexAttention FP32, same block mask",7.44e-07
+fwd,64,4096,random 10%,ours: sparse K5_CuTe (+ bwd_cute),4.82e-07
+fwd+bwd,64,4096,random 10%,ours: sparse K5_CuTe (+ bwd_cute),6.50e-07
+fwd,64,4096,random 10%,"FlexAttention FP32, same block mask",4.71e-07
+fwd+bwd,64,4096,random 10%,"FlexAttention FP32, same block mask",5.96e-07
+fwd,64,4096,causal,ours: sparse K5_CuTe (+ bwd_cute),4.70e-07
+fwd+bwd,64,4096,causal,ours: sparse K5_CuTe (+ bwd_cute),6.28e-07
+fwd,64,4096,causal,"FlexAttention FP32, same block mask",6.10e-07
+fwd+bwd,64,4096,causal,"FlexAttention FP32, same block mask",1.50e-06
+fwd,64,4096,sliding window 2,ours: sparse K5_CuTe (+ bwd_cute),4.54e-07
+fwd+bwd,64,4096,sliding window 2,ours: sparse K5_CuTe (+ bwd_cute),6.04e-07
+fwd,64,4096,sliding window 2,"FlexAttention FP32, same block mask",3.65e-07
+fwd+bwd,64,4096,sliding window 2,"FlexAttention FP32, same block mask",4.61e-07
+fwd,128,4096,all blocks,ours: sparse K5_CuTe (+ bwd_cute),8.02e-07
+fwd+bwd,128,4096,all blocks,ours: sparse K5_CuTe (+ bwd_cute),9.56e-07
+fwd,128,4096,all blocks,"FlexAttention FP32, same block mask",1.25e-06
+fwd+bwd,128,4096,all blocks,"FlexAttention FP32, same block mask",1.30e-06
+fwd,128,4096,random 50%,ours: sparse K5_CuTe (+ bwd_cute),7.68e-07
+fwd+bwd,128,4096,random 50%,ours: sparse K5_CuTe (+ bwd_cute),9.47e-07
+fwd,128,4096,random 50%,"FlexAttention FP32, same block mask",9.25e-07
+fwd+bwd,128,4096,random 50%,"FlexAttention FP32, same block mask",1.01e-06
+fwd,128,4096,random 25%,ours: sparse K5_CuTe (+ bwd_cute),7.37e-07
+fwd+bwd,128,4096,random 25%,ours: sparse K5_CuTe (+ bwd_cute),9.29e-07
+fwd,128,4096,random 25%,"FlexAttention FP32, same block mask",7.09e-07
+fwd+bwd,128,4096,random 25%,"FlexAttention FP32, same block mask",8.12e-07
+fwd,128,4096,random 10%,ours: sparse K5_CuTe (+ bwd_cute),7.08e-07
+fwd+bwd,128,4096,random 10%,ours: sparse K5_CuTe (+ bwd_cute),8.67e-07
+fwd,128,4096,random 10%,"FlexAttention FP32, same block mask",5.53e-07
+fwd+bwd,128,4096,random 10%,"FlexAttention FP32, same block mask",6.69e-07
+fwd,128,4096,causal,ours: sparse K5_CuTe (+ bwd_cute),7.07e-07
+fwd+bwd,128,4096,causal,ours: sparse K5_CuTe (+ bwd_cute),8.46e-07
+fwd,128,4096,causal,"FlexAttention FP32, same block mask",6.66e-07
+fwd+bwd,128,4096,causal,"FlexAttention FP32, same block mask",1.53e-06
+fwd,128,4096,sliding window 2,ours: sparse K5_CuTe (+ bwd_cute),6.70e-07
+fwd+bwd,128,4096,sliding window 2,ours: sparse K5_CuTe (+ bwd_cute),8.03e-07
+fwd,128,4096,sliding window 2,"FlexAttention FP32, same block mask",4.55e-07
+fwd+bwd,128,4096,sliding window 2,"FlexAttention FP32, same block mask",5.46e-07

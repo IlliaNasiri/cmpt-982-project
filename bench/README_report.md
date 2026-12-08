@@ -122,3 +122,18 @@ The same run also has PyTorch SDPA in FP32 (default 3xTF32 kernel; ours 1.69× /
 forward + backward), strict FP32 and TF32 cuBLAS attention, casts to BF16 / FP16 with FlashAttention-2 and cuDNN (about
 5× faster than ours at 4,000× the error), and the G2 throughput sweep from N = 4K to 64K. The run used the script with
 the repo path as an explicit first argument; it now defaults to this repo.
+
+### Block-sparse baseline sweep (FlexAttention on every mask)
+
+`bench/sparse_flex_sweep.py` times FlexAttention FP32 with the same 64 × 64 block masks next to ours (sparse K5_CuTe
+forward + bwd_cute backward) on every mask of the report (all blocks, random 50 / 25 / 10 %, causal, sliding window),
+N = 4096 / 8192 / 16384, d = 64 / 128, forward and forward + backward, in one paired run on secb1013-d10 (Dec 7,
+23:28; error against float64 at N = 4096). Results: `results/nvidia_rtx_2000_ada_generation/sparse_flex/`; the table
+is in the report's `SUMMARY.md` ("Block-sparse baseline"). FlexAttention / ours: forward 3.1–4.5× (d = 64) and
+21–32× (d = 128); forward + backward 3.2–7.5× (d = 64) and 6.5–12.1× (d = 128); errors at the same level
+(ours ≤ 9.6e-7, FlexAttention ≤ 1.5e-6). Same caveat as above: FlexAttention in FP32 as shipped, default compile mode.
+
+```bash
+python -I bench/sparse_flex_sweep.py results/<gpu>/sparse_flex      # ~5 min
+python3 bench/summarize_report.py results/<gpu>/report              # picks up ../sparse_flex
+```

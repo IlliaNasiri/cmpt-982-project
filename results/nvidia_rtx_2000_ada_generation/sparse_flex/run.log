@@ -1,0 +1,8 @@
+23:28:03 GPU NVIDIA RTX 2000 Ada Generation, torch 2.14.1+cu130
+23:28:33 d=64 N=4096 done
+23:28:44 d=64 N=8192 done
+23:29:09 d=64 N=16384 done
+23:29:42 d=128 N=4096 done
+23:30:16 d=128 N=8192 done
+23:32:30 d=128 N=16384 done
+23:32:30 ALL DONE
