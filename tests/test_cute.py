@@ -8,7 +8,7 @@ from flash_attn.masks import block_lists, expand_mask, num_blocks
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
 
 FWD_TOL = 1e-4
-BC = {64: [0, 32, 64], 128: [0, 32, 16]}   # 0 = default (32)
+BC = {64: [0, 32, 64], 128: [0, 32, 16]}   # 0 = picked from the mask (see sparse_r3tc_forward)
 
 
 def inputs(N, d, seed=0):
@@ -92,3 +92,13 @@ def test_heavy_first_only_changes_the_launch_order(d):
         a = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0, True)
         b = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0, False)
         assert torch.equal(a[0], b[0]) and torch.equal(a[1], b[1])
+
+
+@pytest.mark.parametrize("N, kind, expect", [(4096, "window", 16), (8192, "causal", 16), (8192, "all", 32), (1000, "causal", 16)])
+def test_default_tile_follows_the_work_per_row(N, kind, expect):
+    # d = 128, Bc = 0: Bc = 16 when mask rows keep <= 96 blocks on average, else 32 (same kernel, same bits)
+    q, k, v = inputs(N, 128)
+    mask = torch.ones(num_blocks(N), num_blocks(N), dtype=torch.bool, device="cuda") if kind == "all" else MASKS[kind](N)
+    q_ptr, q_idx, _, _ = block_lists(mask)
+    a, b = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0), _C.fwd_cute(q, k, v, q_ptr, q_idx, expect)
+    assert torch.equal(a[0], b[0]) and torch.equal(a[1], b[1])
