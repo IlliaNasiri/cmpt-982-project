@@ -8,7 +8,7 @@ from flash_attn.masks import block_lists, expand_mask, num_blocks
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
 
 FWD_TOL = 1e-4
-BC = {64: [0, -1, 32, 64], 128: [0, -1, 32, 16]}   # 0 = default, -1 = 8 warps (two mask rows per block)
+BC = {64: [0, -1, 32, 64], 128: [0, -1, 32, 16]}   # 0 = default (see sparse_r3tc_forward), -1 = 8 warps
 
 
 def inputs(N, d, seed=0):
@@ -165,3 +165,15 @@ def test_8warp_heavy_first_bit_identical(d, N):
         a = _C.fwd_cute(q, k, v, q_ptr, q_idx, -1, True)
         b = _C.fwd_cute(q, k, v, q_ptr, q_idx, -1, False)
         assert torch.equal(a[0], b[0]) and torch.equal(a[1], b[1])
+
+
+@pytest.mark.parametrize("N, kind, expect", [(4096, "window", 16), (8192, "causal", 16), (16384, "causal", 32),
+                                             (8192, "all", -1), (1000, "causal", 16)])
+def test_default_tile_follows_the_work_per_row(N, kind, expect):
+    # d = 128, Bc = 0: 8 warps (-1) for near-dense masks when pick_8warp allows, else 4 warps with Bc = 16 when mask
+    # rows keep <= 96 blocks on average and Bc = 32 otherwise (the default runs the same kernel: same bits)
+    q, k, v = inputs(N, 128)
+    mask = torch.ones(num_blocks(N), num_blocks(N), dtype=torch.bool, device="cuda") if kind == "all" else MASKS[kind](N)
+    q_ptr, q_idx, _, _ = block_lists(mask)
+    a, b = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0), _C.fwd_cute(q, k, v, q_ptr, q_idx, expect)
+    assert torch.equal(a[0], b[0]) and torch.equal(a[1], b[1])

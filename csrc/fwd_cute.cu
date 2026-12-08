@@ -466,10 +466,14 @@ static void r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, at::Tensor o,
 }
 
 // block-sparse forward. Bc = -1: 8 warps = two mask rows per block, with the dense tile configs (d = 64: Bc = 64,
-// Q in registers; d = 128: Bc = 32). Bc = 16/32/64: 4 warps = one mask row per block with that key tile; at
-// d = 64 Bc = 32 beats Bc = 64 on every mask (by 6-23%); at d = 128 Bc = 32 is 5-9% faster than Bc = 16 on the
-// denser masks (all, 50%, causal), Bc = 16 is 4-12% faster at density 0.1 and on a 2-block window (RTX 2000 Ada,
-// N = 16384). Bc = 0 picks the default (pick_8warp, else 4 warps with Bc = 32)
+// Q in registers; d = 128: Bc = 32). Bc = 16/32/64: 4 warps = one mask row per block with that key tile.
+// Bc = 0 picks the default: 8 warps when pick_8warp says so, else 4 warps with the key tile from the work per row:
+// d = 64: Bc = 32 (beats Bc = 64 on every mask of the Dec 7 sweep, by 6-23%). d = 128: Bc = 16 when the mask rows
+// keep at most 96 blocks on average, else Bc = 32. Short CTAs gain more from Bc = 16's two CTAs per SM (34 KB of
+// shared memory instead of 69 KB); long ones from Bc = 32's fewer, larger tiles. Dec 7 check (N = 4096, 8192, 16384,
+// six masks): Bc = 16 is 3-12% faster up to 64 kept blocks per row, Bc = 32 is 2-8% faster from 128 on; the one
+// miss is a 2-block window at N = 4096 (Bc = 32 is 6% faster on a 0.08 ms call). The two rules never overlap:
+// pick_8warp needs at least 3/4 of all blocks kept.
 //
 // 8 warps lets each K/V tile serve 128 rows, but a warp idles on the tiles its mask row does not keep, so it only
 // pays when adjacent rows share nearly all their blocks. RTX 2000 Ada, d = 128, 8 vs 4 warps: every block kept
@@ -502,7 +506,7 @@ static void sparse_r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, const 
     int n = q_idx.size(0);
     int D = q.size(1);
     if (Bc == 0)
-        Bc = pick_8warp(q.size(0), D, n) ? -1 : 32;
+        Bc = pick_8warp(q.size(0), D, n) ? -1 : D == 128 && n <= 96 * cdiv(q.size(0), MASK_BLOCK) ? 16 : 32;
     if (Bc == -1)
     {
         if (D == 64)
