@@ -23,3 +23,8 @@ std::vector<at::Tensor> fwd_cute(const at::Tensor& q, const at::Tensor& k, const
 std::vector<at::Tensor> bwd(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
                             const at::Tensor& o, const at::Tensor& lse, const at::Tensor& dout,
                             const OptT& q_ptr, const OptT& q_idx, const OptT& k_ptr, const OptT& k_idx);
+
+// tensor-core backward (bwd_cute.cu, 3xTF32, needs third_party/cutlass): same inputs and outputs as bwd
+std::vector<at::Tensor> bwd_cute(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
+                                 const at::Tensor& o, const at::Tensor& lse, const at::Tensor& dout,
+                                 const OptT& q_ptr, const OptT& q_idx, const OptT& k_ptr, const OptT& k_idx);

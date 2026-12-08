@@ -1,6 +1,6 @@
 """Builds the CUDA extension flash_attn._C.   pip install -e . --no-build-isolation
 Set TORCH_CUDA_ARCH_LIST (e.g. 8.9) to compile for one architecture only.
-fwd_cute.cu needs the CUTLASS headers: git submodule update --init third_party/cutlass"""
+fwd_cute.cu and bwd_cute.cu need the CUTLASS headers: git submodule update --init third_party/cutlass"""
 import os
 from setuptools import setup
 from torch.utils.cpp_extension import BuildExtension, CUDAExtension
@@ -14,7 +14,7 @@ setup(
     packages=["flash_attn"],
     ext_modules=[CUDAExtension(
         "flash_attn._C",
-        ["csrc/fwd_v4.cu", "csrc/fwd_cute.cu", "csrc/bwd_v4.cu", "csrc/bindings.cpp"],
+        ["csrc/fwd_v4.cu", "csrc/fwd_cute.cu", "csrc/bwd_v4.cu", "csrc/bwd_cute.cu", "csrc/bindings.cpp"],
         include_dirs=[CUTLASS],
         extra_compile_args={"cxx": ["-O3"], "nvcc": ["-O3", "--expt-relaxed-constexpr"]},
     )],
