@@ -1,6 +1,6 @@
 # Dense and Block-Sparse FlashAttention in CUDA
 
-CMPT 479/982 course project: Alyas Nasiri, Ankush Singh, Aarish Kapila.
+CMPT 479/982 course project: Alyas Nasiri, Ankush Singh.
 
 We wrote FP32 FlashAttention forward and backward kernels from scratch in CUDA, for one attention head with
 head dim d = 64 or 128. The same kernels also handle **block-sparse** attention.
