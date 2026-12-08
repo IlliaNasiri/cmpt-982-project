@@ -81,3 +81,14 @@ def test_bad_tile_config_raises():
         _C.fwd_cute(q, k, v, q_ptr, q_idx, 16)
     with pytest.raises(RuntimeError):
         _C.fwd_cute(q, k, v, None, None, 32)   # Bc is sparse-only
+
+
+@pytest.mark.parametrize("d", [64, 128])
+def test_heavy_first_only_changes_the_launch_order(d):
+    # the order query blocks are launched in does not change any block's arithmetic: bit-identical output
+    q, k, v = inputs(1000, d)
+    for kind in MASKS:
+        q_ptr, q_idx, _, _ = block_lists(MASKS[kind](1000))
+        a = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0, True)
+        b = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0, False)
+        assert torch.equal(a[0], b[0]) and torch.equal(a[1], b[1])

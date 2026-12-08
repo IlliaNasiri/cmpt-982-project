@@ -14,9 +14,10 @@ std::vector<at::Tensor> fwd(const at::Tensor& q, const at::Tensor& k, const at::
                             const OptT& q_ptr, const OptT& q_idx);
 
 // tensor-core forward (fwd_cute.cu, needs third_party/cutlass): same inputs and outputs as fwd;
-// Bc picks the key-tile size of the block-sparse kernel (0 = default)
+// Bc picks the key-tile size of the block-sparse kernel (0 = default); heavy_first launches the query blocks
+// with the most kept key blocks first under a causal mask (block-sparse only; false = natural order)
 std::vector<at::Tensor> fwd_cute(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
-                                 const OptT& q_ptr, const OptT& q_idx, int64_t Bc);
+                                 const OptT& q_ptr, const OptT& q_idx, int64_t Bc, bool heavy_first);
 
 // returns {dQ, dK, dV}
 std::vector<at::Tensor> bwd(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,

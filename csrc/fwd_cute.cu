@@ -97,7 +97,7 @@ CUTE_DEVICE float quad_sum(float x)
 template <int W, int Bc, int D, bool QREG, bool SPLIT, bool SPARSE>
 __global__ void __launch_bounds__(32 * W)
 fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float* L, int N, float scale,
-                const int* q_ptr, const int* kv_idx)
+                const int* q_ptr, const int* kv_idx, int heavy_first)
 {
     constexpr int ROWS = 16 * W, THREADS = 32 * W;
     static_assert(!SPARSE || ROWS == MASK_BLOCK, "sparse blocks are one mask row");
@@ -105,8 +105,9 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
     using S = Smem<Bc, D>;
     extern __shared__ float smem[];
     float sl2 = scale * 1.4426950408889634f;  // exp(scale * x) = 2^(sl2 * x)
-    // sparse: last mask rows first (with causal masks they have the most kept blocks)
-    int qblk = SPARSE ? gridDim.x - 1 - blockIdx.x : blockIdx.x;
+    // sparse, heavy_first: launch the last mask rows first (under a causal mask they keep the most blocks), so the
+    // longest blocks start in the first wave instead of forming a tail at the end; 0 = natural order
+    int qblk = SPARSE && heavy_first ? gridDim.x - 1 - blockIdx.x : blockIdx.x;
     int row0 = qblk * ROWS;
 
     // key tiles of this block: all of them or the kept ones; with split-KV the blockIdx.y-th slice of those
@@ -335,7 +336,7 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
 // SPARSE: q_ptr/kv_idx (device) is the CSR block mask, nullptr for dense
 template <int W, int Bc, int D, bool QREG, bool SPARSE>
 void launch(torch::Tensor q, torch::Tensor k, torch::Tensor v, torch::Tensor o, torch::Tensor L,
-            const int* q_ptr = nullptr, const int* kv_idx = nullptr, int n_kept = 0)
+            const int* q_ptr = nullptr, const int* kv_idx = nullptr, int n_kept = 0, int heavy_first = 1)
 {
     constexpr int ROWS = 16 * W, THREADS = 32 * W;
     auto k1 = fwd_r3tc_kernel<W, Bc, D, QREG, false, SPARSE>;
@@ -366,13 +367,13 @@ void launch(torch::Tensor q, torch::Tensor k, torch::Tensor v, torch::Tensor o, 
     if (s == 1)
     {
         k1<<<qb, THREADS, smem, cur_stream()>>>(Qp, Kp, Vp, o.data_ptr<float>(), L.data_ptr<float>(), N, scale,
-                                                q_ptr, kv_idx);
+                                                q_ptr, kv_idx, heavy_first);
         CUDA_CHECK(cudaGetLastError());
         return;
     }
     auto ws = torch::empty({(int64_t)s * N * (D + 2)}, o.options());
     ks<<<dim3(qb, s), THREADS, smem, cur_stream()>>>(Qp, Kp, Vp, ws.data_ptr<float>(), L.data_ptr<float>(), N, scale,
-                                                     q_ptr, kv_idx);
+                                                     q_ptr, kv_idx, heavy_first);
     CUDA_CHECK(cudaGetLastError());
     r3x_combine_kernel<D><<<cdiv(N * D / 4, 256), 256, 0, cur_stream()>>>(ws.data_ptr<float>(), o.data_ptr<float>(),
                                                                           L.data_ptr<float>(), N, s);
@@ -389,11 +390,12 @@ static void r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, at::Tensor o,
         r3tc::launch<r3tc::WARPS, 32, 128, false, false>(q, k, v, o, L);
 }
 
-// block-sparse forward: 4 warps = one 64-row mask row per block. Bc = 0 picks the default, Bc = 32 at both d:
-// at N = 16384 (RTX 2000 Ada) it beats Bc = 64 at d = 64 on every mask (by 6-23%), and Bc = 16 at d = 128 on
-// the denser masks (by 9-10%; within 1% at density 0.1, Bc = 16 is 7% faster on a 2-block window)
+// block-sparse forward: 4 warps = one 64-row mask row per block. Bc = 0 picks the default,
+// Bc = 32 at both d. RTX 2000 Ada, N = 16384: at d = 64 it beats Bc = 64 on every mask (by 6-23%); at d = 128 it
+// is 5-9% faster than Bc = 16 on the denser masks (all, 50%, causal), Bc = 16 is 4-12% faster at density 0.1 and
+// on a 2-block window
 static void sparse_r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, const at::Tensor& q_ptr,
-                                const at::Tensor& q_idx, at::Tensor o, at::Tensor L, int Bc)
+                                const at::Tensor& q_idx, at::Tensor o, at::Tensor L, int Bc, int hf)
 {
     const int* qp = q_ptr.data_ptr<int>();
     const int* ki = q_idx.data_ptr<int>();
@@ -401,18 +403,18 @@ static void sparse_r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, const 
     if (q.size(1) == 64)
     {
         if (Bc == 0 || Bc == 32)
-            r3tc::launch<4, 32, 64, true, true>(q, k, v, o, L, qp, ki, n);
+            r3tc::launch<4, 32, 64, true, true>(q, k, v, o, L, qp, ki, n, hf);
         else if (Bc == 64)
-            r3tc::launch<4, 64, 64, true, true>(q, k, v, o, L, qp, ki, n);
+            r3tc::launch<4, 64, 64, true, true>(q, k, v, o, L, qp, ki, n, hf);
         else
             TORCH_CHECK(false, "sparse fwd_cute at d = 64: Bc must be 32 or 64");
     }
     else
     {
         if (Bc == 0 || Bc == 32)
-            r3tc::launch<4, 32, 128, false, true>(q, k, v, o, L, qp, ki, n);
+            r3tc::launch<4, 32, 128, false, true>(q, k, v, o, L, qp, ki, n, hf);
         else if (Bc == 16)
-            r3tc::launch<4, 16, 128, false, true>(q, k, v, o, L, qp, ki, n);
+            r3tc::launch<4, 16, 128, false, true>(q, k, v, o, L, qp, ki, n, hf);
         else
             TORCH_CHECK(false, "sparse fwd_cute at d = 128: Bc must be 32 or 16");
     }
@@ -420,7 +422,7 @@ static void sparse_r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, const 
 
 // returns {O, lse}, the same as fwd(); lse[i] = log sum_j exp(scale * q_i . k_j) over kept keys
 std::vector<at::Tensor> fwd_cute(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
-                                 const OptT& q_ptr, const OptT& q_idx, int64_t Bc)
+                                 const OptT& q_ptr, const OptT& q_idx, int64_t Bc, bool heavy_first)
 {
     TORCH_CHECK(q.dim() == 2, "q must be 2-D (N, d)");
     const int64_t N = q.size(0), D = q.size(1);
@@ -435,7 +437,7 @@ std::vector<at::Tensor> fwd_cute(const at::Tensor& q, const at::Tensor& k, const
     auto o = torch::empty_like(q);
     auto lse = torch::empty({N}, q.options());
     if (N == 0) return {o, lse};
-    if (q_ptr) sparse_r3tc_forward(q, k, v, *q_ptr, *q_idx, o, lse, (int)Bc);
+    if (q_ptr) sparse_r3tc_forward(q, k, v, *q_ptr, *q_idx, o, lse, (int)Bc, heavy_first ? 1 : 0);
     else       r3tc_forward(q, k, v, o, lse);
     return {o, lse};
 }
