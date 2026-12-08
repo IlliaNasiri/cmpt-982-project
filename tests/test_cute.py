@@ -8,7 +8,7 @@ from flash_attn.masks import block_lists, expand_mask, num_blocks
 pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
 
 FWD_TOL = 1e-4
-BC = {64: [0, 32, 64], 128: [0, 32, 16]}   # 0 = default (32)
+BC = {64: [0, -1, 32, 64], 128: [0, -1, 32, 16]}   # 0 = default, -1 = 8 warps (two mask rows per block)
 
 
 def inputs(N, d, seed=0):
@@ -91,4 +91,77 @@ def test_heavy_first_only_changes_the_launch_order(d):
         q_ptr, q_idx, _, _ = block_lists(MASKS[kind](1000))
         a = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0, True)
         b = _C.fwd_cute(q, k, v, q_ptr, q_idx, 0, False)
+        assert torch.equal(a[0], b[0]) and torch.equal(a[1], b[1])
+
+
+# the 8-warp path (Bc = -1): a block is two mask rows and walks the union of their kept blocks
+def _ones(N):
+    return torch.ones(num_blocks(N), num_blocks(N), dtype=torch.bool, device="cuda")
+
+
+def _band(N, w):   # query block i keeps key blocks i - w .. i
+    i = torch.arange(num_blocks(N), device="cuda")
+    return (i[:, None] - i[None, :] >= 0) & (i[:, None] - i[None, :] <= w)
+
+
+W8_MASKS = {"all": _ones, "random0.5": lambda N: random_mask(N, 0.5, seed=1),
+            "random0.25": lambda N: random_mask(N, 0.25, seed=4), "random0.1": lambda N: random_mask(N, 0.1, seed=2),
+            "causal": lambda N: _ones(N).tril(), "window": lambda N: sliding_window_mask(N, 2),
+            "causal_window": lambda N: _band(N, 2)}
+
+
+@pytest.mark.parametrize("d", [64, 128])
+@pytest.mark.parametrize("N", [65, 1000, 4096, 4097])   # 4097: 65 mask rows, the last block has no second row
+@pytest.mark.parametrize("kind", list(W8_MASKS))
+def test_sparse_8warp(kind, N, d):
+    q, k, v = inputs(N, d)
+    mask = W8_MASKS[kind](N)
+    q_ptr, q_idx, _, _ = block_lists(mask)
+    o, lse = _C.fwd_cute(q, k, v, q_ptr, q_idx, -1)
+    assert (o.double() - reference(q.double(), k.double(), v.double(), mask)).abs().max() < FWD_TOL
+    assert (lse.double() - lse_ref(q, k, mask)).abs().max() < FWD_TOL
+
+
+@pytest.mark.parametrize("d", [64, 128])
+@pytest.mark.parametrize("N", [64, 1000, 4096, 16384])
+def test_sparse_8warp_all_kept_is_dense(N, d):
+    # same tiles in the same order and the same arithmetic as the dense kernel: bit-identical where dense does not
+    # split the keys (N = 16384); dense split-KV at small N only reorders the sums
+    q, k, v = inputs(N, d)
+    q_ptr, q_idx, _, _ = block_lists(_ones(N))
+    o_s, lse_s = _C.fwd_cute(q, k, v, q_ptr, q_idx, -1)
+    o_d, lse_d = _C.fwd_cute(q, k, v)
+    if N == 16384:
+        assert torch.equal(o_s, o_d) and torch.equal(lse_s, lse_d)
+    else:
+        assert (o_s - o_d).abs().max() < 1e-6 and (lse_s - lse_d).abs().max() < 1e-5
+
+
+@pytest.mark.parametrize("bc", [0, -1, 32])
+@pytest.mark.parametrize("d", [64, 128])
+def test_sparse_empty_query_blocks(d, bc):
+    # rows with no kept block give O = 0, lse = -inf; rows 1 and 2 are empty (one in each 8-warp pair), and with
+    # 1000 rows (16 mask rows) also the second row of the last pair
+    N = 1000
+    q, k, v = inputs(N, d)
+    mask = random_mask(N, 0.3, seed=3)
+    mask[1] = False
+    mask[2] = False
+    mask[15] = False
+    q_ptr, q_idx, _, _ = block_lists(mask)
+    o, lse = _C.fwd_cute(q, k, v, q_ptr, q_idx, bc)
+    empty = ~expand_mask(mask, N).any(1)
+    assert (o.double() - reference(q.double(), k.double(), v.double(), mask)).abs().max() < FWD_TOL
+    assert (o[empty] == 0).all() and (lse[empty] == float("-inf")).all()
+    assert (lse.double() - lse_ref(q, k, mask))[~empty].abs().max() < FWD_TOL
+
+
+@pytest.mark.parametrize("N", [1000, 4097])
+@pytest.mark.parametrize("d", [64, 128])
+def test_8warp_heavy_first_bit_identical(d, N):
+    q, k, v = inputs(N, d)
+    for kind in W8_MASKS:
+        q_ptr, q_idx, _, _ = block_lists(W8_MASKS[kind](N))
+        a = _C.fwd_cute(q, k, v, q_ptr, q_idx, -1, True)
+        b = _C.fwd_cute(q, k, v, q_ptr, q_idx, -1, False)
         assert torch.equal(a[0], b[0]) and torch.equal(a[1], b[1])
