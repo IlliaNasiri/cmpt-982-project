@@ -4,11 +4,12 @@ usage: python -I bench/report_bench.py <out dir>        (SMOKE=1: one small N, o
 Sections (all on the same inputs per (N, d); times = median over ROUNDS of the median of `iters` launches):
   dense_fwd   K1-K3 (fwd_v1-v3; K3 at d = 128 with -DBR_ROWS=64, and the 32-row default), v4 (fwd_v4), the K4 -> K5
               ablation builds (fwd_k4_ablate.cu), K5_CuTe (fwd_cute, library default), SDPA, naive (naive.cu), explicit
-  dense_bwd   bwd v1-v3, bwd v4 (library), SDPA, explicit autograd          (forward outside the timer, O/lse from K5)
-  dense_e2e   forward + backward: K5_CuTe + bwd v4 (= attention()), v4 + bwd v4, SDPA
+  dense_bwd   bwd v1-v3, bwd v4 (library default), bwd_cute (tensor cores), SDPA, explicit autograd
+              (forward outside the timer, O/lse from K5)
+  dense_e2e   forward + backward: K5_CuTe + bwd v4 (= attention()), K5_CuTe + bwd_cute, v4 + bwd v4, SDPA
   sparse_fwd  sparse K5_CuTe, v4 sparse, SDPA + bool mask, dense K5 / v4 references
-  sparse_bwd  v4 sparse bwd, SDPA + mask, explicit masked autograd
-  sparse_e2e  sparse K5 + v4 sparse bwd, v4 sparse fwd + bwd, SDPA + mask
+  sparse_bwd  v4 sparse bwd, bwd_cute sparse, SDPA + mask, explicit masked autograd
+  sparse_e2e  sparse K5 + v4 sparse bwd, sparse K5 + bwd_cute, v4 sparse fwd + bwd, SDPA + mask
   order       sparse K5_CuTe, heaviest-first vs natural launch order (causal; random masks as the control)
   bc_sweep    sparse K5_CuTe key-tile size Bc
 Accuracy is against a float64 reference computed in row chunks (no N x N fp64 matrix), at N = 4096 and 16384.
@@ -214,6 +215,7 @@ def bwd_kernels(D, ilexp, Q, K, V, O, L, dO):
     for v in (1, 2, 3):
         ks[f"bwd v{v}"] = lambda e=ilexp[("bwd", v, D)]: e.backward(Q, K, V, O, L, dO)
     ks["bwd v4 (library)"] = lambda: ilc.bwd(Q, K, V, O, L, dO)
+    ks["bwd_cute (tensor cores)"] = lambda: ilc.bwd_cute(Q, K, V, O, L, dO)
     for name, attn in (("PyTorch SDPA", sdpa), ("explicit autograd", explicit)):
         if name == "explicit autograd" and 4 * Q.shape[0] ** 2 * 6 > 0.7 * torch.cuda.get_device_properties(0).total_memory:
             continue
@@ -228,6 +230,10 @@ def e2e_kernels(Q, K, V, dO):
         o, L = ilc.fwd_cute(Q, K, V)
         return ilc.bwd(Q, K, V, o, L, dO)
 
+    def k5_cute():
+        o, L = ilc.fwd_cute(Q, K, V)
+        return ilc.bwd_cute(Q, K, V, o, L, dO)
+
     def v4_v4():
         o, L = ilc.fwd(Q, K, V)
         return ilc.bwd(Q, K, V, o, L, dO)
@@ -236,7 +242,8 @@ def e2e_kernels(Q, K, V, dO):
         qg, kg, vg = (t.detach().requires_grad_() for t in (Q, K, V))
         return torch.autograd.grad(sdpa(qg, kg, vg), (qg, kg, vg), dO)
 
-    return {"K5_CuTe fwd + bwd v4 (attention())": k5_v4, "v4 fwd + bwd v4": v4_v4, "PyTorch SDPA fwd + bwd": sd}
+    return {"K5_CuTe fwd + bwd v4 (attention())": k5_v4, "K5_CuTe fwd + bwd_cute": k5_cute, "v4 fwd + bwd v4": v4_v4,
+            "PyTorch SDPA fwd + bwd": sd}
 
 
 def sparse_masks(N):
@@ -255,7 +262,8 @@ def sparse_fwd_kernels(N, bm):
 
 
 def sparse_bwd_kernels(Q, K, V, O, L, dO, m, il, em):
-    ks = {"v4 sparse bwd": lambda: ilc.bwd(Q, K, V, O, L, dO, *il)}
+    ks = {"v4 sparse bwd": lambda: ilc.bwd(Q, K, V, O, L, dO, *il),
+          "bwd_cute sparse": lambda: ilc.bwd_cute(Q, K, V, O, L, dO, *il)}
     for name, attn in (("PyTorch SDPA + mask", sdpa), ("explicit masked autograd", explicit)):
         qg, kg, vg = (t.clone().requires_grad_() for t in (Q, K, V))
         o = attn(qg, kg, vg, em)
@@ -268,6 +276,10 @@ def sparse_e2e_kernels(Q, K, V, dO, m, il, em):
         o, L = ilc.fwd_cute(Q, K, V, il[0], il[1])
         return ilc.bwd(Q, K, V, o, L, dO, *il)
 
+    def k5_cute():
+        o, L = ilc.fwd_cute(Q, K, V, il[0], il[1])
+        return ilc.bwd_cute(Q, K, V, o, L, dO, *il)
+
     def v4_v4():
         o, L = ilc.fwd(Q, K, V, il[0], il[1])
         return ilc.bwd(Q, K, V, o, L, dO, *il)
@@ -276,7 +288,8 @@ def sparse_e2e_kernels(Q, K, V, dO, m, il, em):
         qg, kg, vg = (t.detach().requires_grad_() for t in (Q, K, V))
         return torch.autograd.grad(sdpa(qg, kg, vg, em), (qg, kg, vg), dO)
 
-    return {"sparse K5_CuTe fwd + v4 sparse bwd (attention())": k5_v4, "v4 sparse fwd + bwd": v4_v4,
+    return {"sparse K5_CuTe fwd + v4 sparse bwd (attention())": k5_v4, "sparse K5_CuTe fwd + bwd_cute": k5_cute,
+            "v4 sparse fwd + bwd": v4_v4,
             "PyTorch SDPA + mask fwd + bwd": sd}
 
 

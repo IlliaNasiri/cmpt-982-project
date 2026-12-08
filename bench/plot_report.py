@@ -43,7 +43,7 @@ def lines_vs_n(name, kernels, title, fname, val="ms", ylabel="time (ms)", src=No
             pts = sorted((int(key[1]), v) for key, v in data.items() if key[0] == d and key[2] == k)
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], "o-", label=k,
-                        linewidth=2.6 if k.startswith("K5") or "K5" in k else 1.3)
+                        linewidth=2.6 if "K5" in k or "cute" in k else 1.3)
         ax.set_xscale("log", base=2); ax.set_yscale("log")
         ax.set_xlabel("sequence length N"); ax.set_ylabel(ylabel); ax.set_title(f"{title}, d = {d}")
         ax.grid(True, which="both", alpha=0.3)
@@ -56,18 +56,18 @@ FWD = ["K1", "K2", "K3 (", "K3", "K4 (CuTe base)", "K5_CuTe (repo r3tc)", "K5_Cu
 lines_vs_n("dense_fwd_time.csv", FWD, "Forward time", "fwd_time.png")
 lines_vs_n("dense_fwd_mem.csv", ["K5_CuTe (repo r3tc)", "K5_CuTe (library", "PyTorch SDPA", "naive (materialized CUDA)", "explicit PyTorch"],
            "Forward extra memory", "fwd_memory.png", val="peak_mib", ylabel="extra memory (MiB)")
-BWD = ["bwd v1", "bwd v2", "bwd v3", "bwd v4 (library)", "PyTorch SDPA", "explicit autograd"]
+BWD = ["bwd v1", "bwd v2", "bwd v3", "bwd v4 (library)", "bwd_cute", "PyTorch SDPA", "explicit autograd"]
 lines_vs_n("dense_bwd_time.csv", BWD, "Backward time", "bwd_time.png")
-lines_vs_n("dense_bwd_mem.csv", ["bwd v4 (library)", "PyTorch SDPA", "explicit autograd"],
+lines_vs_n("dense_bwd_mem.csv", ["bwd v4 (library)", "bwd_cute", "PyTorch SDPA", "explicit autograd"],
            "Backward extra memory", "bwd_memory.png", val="peak_mib", ylabel="extra memory (MiB)")
-lines_vs_n("dense_e2e_time.csv", ["K5_CuTe fwd + bwd v4", "Illia v4 fwd + bwd v4", "v4 fwd + bwd v4", "PyTorch SDPA fwd + bwd"],
+lines_vs_n("dense_e2e_time.csv", ["K5_CuTe fwd + bwd v4", "K5_CuTe fwd + bwd_cute", "Illia v4 fwd + bwd v4", "v4 fwd + bwd v4", "PyTorch SDPA fwd + bwd"],
            "Forward + backward time", "e2e_time.png")
 
 # sparse: time vs fraction of blocks kept, N = 16384
 for name, kernels, fname, title in (
         ("sparse_fwd_time.csv", ["sparse K5_CuTe", "Illia v4 sparse", "v4 sparse", "PyTorch SDPA + mask"], "sparse_fwd.png", "Block-sparse forward"),
-        ("sparse_bwd_time.csv", ["Illia v4 sparse bwd", "v4 sparse bwd", "core A11 (dQ pass)", "PyTorch SDPA + mask"], "sparse_bwd.png", "Block-sparse backward"),
-        ("sparse_e2e_time.csv", ["sparse K5_CuTe fwd + v4 sparse bwd", "PyTorch SDPA + mask fwd + bwd"], "sparse_e2e.png", "Block-sparse forward + backward")):
+        ("sparse_bwd_time.csv", ["Illia v4 sparse bwd", "v4 sparse bwd", "bwd_cute sparse", "core A11 (dQ pass)", "PyTorch SDPA + mask"], "sparse_bwd.png", "Block-sparse backward"),
+        ("sparse_e2e_time.csv", ["sparse K5_CuTe fwd + v4 sparse bwd", "sparse K5_CuTe fwd + bwd_cute", "PyTorch SDPA + mask fwd + bwd"], "sparse_e2e.png", "Block-sparse forward + backward")):
     data = med(OUT, name, ["d", "N", "mask", "density", "kernel"])
     kernels = resolve(kernels, list(dict.fromkeys(k[4] for k in data)))
     k5name = next((k for k in kernels if k.startswith("sparse K5_CuTe")), None)
