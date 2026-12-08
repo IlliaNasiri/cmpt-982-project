@@ -139,15 +139,15 @@ def test_sparse_8warp_all_kept_is_dense(N, d):
 
 @pytest.mark.parametrize("bc", [0, -1, 32])
 @pytest.mark.parametrize("d", [64, 128])
-def test_sparse_empty_query_blocks(d, bc):
-    # rows with no kept block give O = 0, lse = -inf; rows 1 and 2 are empty (one in each 8-warp pair), and with
-    # 1000 rows (16 mask rows) also the second row of the last pair
-    N = 1000
+@pytest.mark.parametrize("N", [1000, 4097])
+def test_sparse_empty_query_blocks(N, d, bc):
+    # rows with no kept block give O = 0, lse = -inf; mask rows 1 and 2 are empty (one in each 8-warp pair), and
+    # the last one: the second row of the last pair (N = 1000, 16 mask rows) or a pair with no second row (4097)
     q, k, v = inputs(N, d)
     mask = random_mask(N, 0.3, seed=3)
     mask[1] = False
     mask[2] = False
-    mask[15] = False
+    mask[-1] = False
     q_ptr, q_idx, _, _ = block_lists(mask)
     o, lse = _C.fwd_cute(q, k, v, q_ptr, q_idx, bc)
     empty = ~expand_mask(mask, N).any(1)
