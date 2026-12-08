@@ -150,9 +150,16 @@ for sec, (tname, pas) in enumerate((("sparse_fwd_time.csv", "fwd"), ("sparse_bwd
             hdr = "| Mask | kept | ideal × | " + " | ".join(f"{k} ms" for k in K)
             if pas == "fwd":
                 n5, n4 = pick(T, "sparse K5_CuTe (new)", "sparse K5_CuTe"), pick(T, "Illia v4 sparse", "v4 sparse")
-                dk5 = T.get((d, N, "none (dense)", "dense K5_CuTe")); dv4 = T.get((d, N, "none (dense)", pick(T, "dense Illia v4", "dense v4")))
+                # dense references from the dense-forward section: its rounds agree to ~1%, while the dense calls
+                # timed inside the sparse section follow the masked-SDPA calls and drift by up to ~15%
+                DF = med_time("dense_fwd_time.csv", ["d", "N", "kernel"])
+                dk5 = DF.get((d, N, pick(DF, "K5_CuTe (repo r3tc)", "K5_CuTe (library fwd_cute)")))
+                dv4 = DF.get((d, N, pick(DF, "Illia v4 (library)", "v4 (fwd_v4)")))
+                a5 = T.get((d, N, "all blocks", n5))
                 hdr += " | sparse K5 × dense K5 | v4 sparse × dense v4"
-                w(f"Dense references (timed in this section): K5_CuTe {f(dk5, 3)} ms, v4 {f(dv4, 3)} ms.\n")
+                w(f"Dense references (dense-forward section of the same run; its rounds agree to ~1%): K5_CuTe "
+                  f"{f(dk5, 3)} ms, v4 {f(dv4, 3)} ms. Speedups within ~5% of the ideal are at the ideal within "
+                  "measurement noise.\n")
             w(hdr + " | rel. L2 err (worst) | extra MiB |")
             w("|---|---|---|" + "---|" * len(K) + ("---|---|" if pas == "fwd" else "") + "---|---|")
             for m in masks_:

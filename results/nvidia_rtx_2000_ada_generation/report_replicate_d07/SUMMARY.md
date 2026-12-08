@@ -128,81 +128,81 @@ Times: median over 3 rounds of the median of 8 (N = 16384), 20 (N ≤ 4096) or 5
 
 ## 4. Block-sparse fwd, N = 4096, d = 64
 
-Dense references (timed in this section): K5_CuTe 0.546 ms, v4 1.034 ms.
+Dense references (dense-forward section of the same run; its rounds agree to ~1%): K5_CuTe 0.542 ms, v4 1.015 ms. Speedups within ~5% of the ideal are at the ideal within measurement noise.
 
 | Mask | kept | ideal × | sparse K5_CuTe ms | v4 sparse ms | PyTorch SDPA + mask ms | sparse K5 × dense K5 | v4 sparse × dense v4 | rel. L2 err (worst) | extra MiB |
 |---|---|---|---|---|---|---|---|---|---|
-| all blocks | 100.0% | 1.0× | 0.560 | 1.048 | 1.558 | 0.97× | 0.99× | sparse K5_CuTe: 5.5e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.1e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
-| random 50% | 51.5% | 1.9× | 0.315 | 0.556 | 1.534 | 1.73× | 1.86× | sparse K5_CuTe: 5.2e-07; v4 sparse: 8.3e-07; PyTorch SDPA + mask: 8.7e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
-| random 25% | 26.0% | 3.8× | 0.167 | 0.279 | 1.536 | 3.27× | 3.71× | sparse K5_CuTe: 5.0e-07; v4 sparse: 6.0e-07; PyTorch SDPA + mask: 8.3e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
-| random 10% | 11.8% | 8.5× | 0.087 | 0.124 | 1.516 | 6.27× | 8.35× | sparse K5_CuTe: 4.8e-07; v4 sparse: 4.1e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
-| causal | 50.8% | 2.0× | 0.285 | 0.649 | 1.520 | 1.92× | 1.59× | sparse K5_CuTe: 4.7e-07; v4 sparse: 5.6e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
-| sliding window 2 | 4.6% | 21.7× | 0.041 | 0.055 | 1.518 | 13.34× | 18.70× | sparse K5_CuTe: 4.5e-07; v4 sparse: 2.9e-07; PyTorch SDPA + mask: 7.5e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
+| all blocks | 100.0% | 1.0× | 0.560 | 1.048 | 1.558 | 0.97× | 0.97× | sparse K5_CuTe: 5.5e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.1e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
+| random 50% | 51.5% | 1.9× | 0.315 | 0.556 | 1.534 | 1.72× | 1.82× | sparse K5_CuTe: 5.2e-07; v4 sparse: 8.3e-07; PyTorch SDPA + mask: 8.7e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
+| random 25% | 26.0% | 3.8× | 0.167 | 0.279 | 1.536 | 3.25× | 3.64× | sparse K5_CuTe: 5.0e-07; v4 sparse: 6.0e-07; PyTorch SDPA + mask: 8.3e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
+| random 10% | 11.8% | 8.5× | 0.087 | 0.124 | 1.516 | 6.23× | 8.19× | sparse K5_CuTe: 4.8e-07; v4 sparse: 4.1e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
+| causal | 50.8% | 2.0× | 0.285 | 0.649 | 1.520 | 1.90× | 1.56× | sparse K5_CuTe: 4.7e-07; v4 sparse: 5.6e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
+| sliding window 2 | 4.6% | 21.7× | 0.041 | 0.055 | 1.518 | 13.24× | 18.35× | sparse K5_CuTe: 4.5e-07; v4 sparse: 2.9e-07; PyTorch SDPA + mask: 7.5e-07 | sparse K5_CuTe: 3; v4 sparse: 1; PyTorch SDPA + mask: 65 |
 
 ## 4. Block-sparse fwd, N = 4096, d = 128
 
-Dense references (timed in this section): K5_CuTe 1.109 ms, v4 2.340 ms.
+Dense references (dense-forward section of the same run; its rounds agree to ~1%): K5_CuTe 1.185 ms, v4 2.286 ms. Speedups within ~5% of the ideal are at the ideal within measurement noise.
 
 | Mask | kept | ideal × | sparse K5_CuTe ms | v4 sparse ms | PyTorch SDPA + mask ms | sparse K5 × dense K5 | v4 sparse × dense v4 | rel. L2 err (worst) | extra MiB |
 |---|---|---|---|---|---|---|---|---|---|
-| all blocks | 100.0% | 1.0× | 1.338 | 2.166 | 2.037 | 0.83× | 1.08× | sparse K5_CuTe: 8.5e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
-| random 50% | 51.5% | 1.9× | 0.742 | 1.195 | 2.002 | 1.49× | 1.96× | sparse K5_CuTe: 8.1e-07; v4 sparse: 8.5e-07; PyTorch SDPA + mask: 8.9e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
-| random 25% | 26.0% | 3.8× | 0.410 | 0.633 | 1.974 | 2.71× | 3.70× | sparse K5_CuTe: 7.8e-07; v4 sparse: 6.1e-07; PyTorch SDPA + mask: 8.6e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
-| random 10% | 11.8% | 8.5× | 0.208 | 0.283 | 1.971 | 5.33× | 8.28× | sparse K5_CuTe: 7.5e-07; v4 sparse: 4.3e-07; PyTorch SDPA + mask: 8.2e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
-| causal | 50.8% | 2.0× | 0.719 | 1.365 | 1.974 | 1.54× | 1.71× | sparse K5_CuTe: 7.4e-07; v4 sparse: 5.8e-07; PyTorch SDPA + mask: 8.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
-| sliding window 2 | 4.6% | 21.7× | 0.074 | 0.106 | 1.969 | 15.05× | 21.97× | sparse K5_CuTe: 7.1e-07; v4 sparse: 3.2e-07; PyTorch SDPA + mask: 8.0e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
+| all blocks | 100.0% | 1.0× | 1.338 | 2.166 | 2.037 | 0.89× | 1.06× | sparse K5_CuTe: 8.5e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
+| random 50% | 51.5% | 1.9× | 0.742 | 1.195 | 2.002 | 1.60× | 1.91× | sparse K5_CuTe: 8.1e-07; v4 sparse: 8.5e-07; PyTorch SDPA + mask: 8.9e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
+| random 25% | 26.0% | 3.8× | 0.410 | 0.633 | 1.974 | 2.89× | 3.61× | sparse K5_CuTe: 7.8e-07; v4 sparse: 6.1e-07; PyTorch SDPA + mask: 8.6e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
+| random 10% | 11.8% | 8.5× | 0.208 | 0.283 | 1.971 | 5.70× | 8.08× | sparse K5_CuTe: 7.5e-07; v4 sparse: 4.3e-07; PyTorch SDPA + mask: 8.2e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
+| causal | 50.8% | 2.0× | 0.719 | 1.365 | 1.974 | 1.65× | 1.67× | sparse K5_CuTe: 7.4e-07; v4 sparse: 5.8e-07; PyTorch SDPA + mask: 8.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
+| sliding window 2 | 4.6% | 21.7× | 0.074 | 0.106 | 1.969 | 16.08× | 21.46× | sparse K5_CuTe: 7.1e-07; v4 sparse: 3.2e-07; PyTorch SDPA + mask: 8.0e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 66 |
 
 ## 4. Block-sparse fwd, N = 8192, d = 64
 
-Dense references (timed in this section): K5_CuTe 2.147 ms, v4 3.212 ms.
+Dense references (dense-forward section of the same run; its rounds agree to ~1%): K5_CuTe 2.228 ms, v4 3.181 ms. Speedups within ~5% of the ideal are at the ideal within measurement noise.
 
 | Mask | kept | ideal × | sparse K5_CuTe ms | v4 sparse ms | PyTorch SDPA + mask ms | sparse K5 × dense K5 | v4 sparse × dense v4 | rel. L2 err (worst) | extra MiB |
 |---|---|---|---|---|---|---|---|---|---|
-| all blocks | 100.0% | 1.0× | 2.302 | 3.268 | 6.058 | 0.93× | 0.98× | sparse K5_CuTe: 6.4e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
-| random 50% | 50.1% | 2.0× | 1.169 | 1.645 | 6.035 | 1.84× | 1.95× | sparse K5_CuTe: 5.8e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 8.9e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
-| random 25% | 25.2% | 4.0× | 0.612 | 0.836 | 5.965 | 3.51× | 3.84× | sparse K5_CuTe: 5.4e-07; v4 sparse: 8.3e-07; PyTorch SDPA + mask: 8.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
-| random 10% | 11.0% | 9.1× | 0.278 | 0.383 | 5.910 | 7.74× | 8.40× | sparse K5_CuTe: 5.1e-07; v4 sparse: 5.5e-07; PyTorch SDPA + mask: 8.2e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
-| causal | 50.4% | 2.0× | 1.049 | 2.060 | 5.982 | 2.05× | 1.56× | sparse K5_CuTe: 5.2e-07; v4 sparse: 7.2e-07; PyTorch SDPA + mask: 8.3e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
-| sliding window 2 | 2.3% | 42.9× | 0.060 | 0.082 | 5.902 | 35.85× | 39.27× | sparse K5_CuTe: 4.6e-07; v4 sparse: 3.0e-07; PyTorch SDPA + mask: 7.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
+| all blocks | 100.0% | 1.0× | 2.302 | 3.268 | 6.058 | 0.97× | 0.97× | sparse K5_CuTe: 6.4e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
+| random 50% | 50.1% | 2.0× | 1.169 | 1.645 | 6.035 | 1.91× | 1.93× | sparse K5_CuTe: 5.8e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 8.9e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
+| random 25% | 25.2% | 4.0× | 0.612 | 0.836 | 5.965 | 3.64× | 3.81× | sparse K5_CuTe: 5.4e-07; v4 sparse: 8.3e-07; PyTorch SDPA + mask: 8.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
+| random 10% | 11.0% | 9.1× | 0.278 | 0.383 | 5.910 | 8.03× | 8.32× | sparse K5_CuTe: 5.1e-07; v4 sparse: 5.5e-07; PyTorch SDPA + mask: 8.2e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
+| causal | 50.4% | 2.0× | 1.049 | 2.060 | 5.982 | 2.12× | 1.54× | sparse K5_CuTe: 5.2e-07; v4 sparse: 7.2e-07; PyTorch SDPA + mask: 8.3e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
+| sliding window 2 | 2.3% | 42.9× | 0.060 | 0.082 | 5.902 | 37.19× | 38.89× | sparse K5_CuTe: 4.6e-07; v4 sparse: 3.0e-07; PyTorch SDPA + mask: 7.5e-07 | sparse K5_CuTe: 2; v4 sparse: 2; PyTorch SDPA + mask: 258.0 |
 
 ## 4. Block-sparse fwd, N = 8192, d = 128
 
-Dense references (timed in this section): K5_CuTe 4.466 ms, v4 9.482 ms.
+Dense references (dense-forward section of the same run; its rounds agree to ~1%): K5_CuTe 4.699 ms, v4 9.102 ms. Speedups within ~5% of the ideal are at the ideal within measurement noise.
 
 | Mask | kept | ideal × | sparse K5_CuTe ms | v4 sparse ms | PyTorch SDPA + mask ms | sparse K5 × dense K5 | v4 sparse × dense v4 | rel. L2 err (worst) | extra MiB |
 |---|---|---|---|---|---|---|---|---|---|
-| all blocks | 100.0% | 1.0× | 5.430 | 8.689 | 8.104 | 0.82× | 1.09× | sparse K5_CuTe: 8.8e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.7e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
-| random 50% | 50.1% | 2.0× | 2.745 | 4.472 | 8.006 | 1.63× | 2.12× | sparse K5_CuTe: 8.4e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.2e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
-| random 25% | 25.2% | 4.0× | 1.400 | 2.293 | 7.951 | 3.19× | 4.14× | sparse K5_CuTe: 8.1e-07; v4 sparse: 8.4e-07; PyTorch SDPA + mask: 8.8e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
-| random 10% | 11.0% | 9.1× | 0.620 | 0.980 | 7.939 | 7.21× | 9.68× | sparse K5_CuTe: 7.9e-07; v4 sparse: 5.7e-07; PyTorch SDPA + mask: 8.5e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
-| causal | 50.4% | 2.0× | 2.561 | 4.941 | 7.945 | 1.74× | 1.92× | sparse K5_CuTe: 7.7e-07; v4 sparse: 7.3e-07; PyTorch SDPA + mask: 8.4e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
-| sliding window 2 | 2.3% | 42.9× | 0.143 | 0.207 | 7.855 | 31.25× | 45.85× | sparse K5_CuTe: 7.2e-07; v4 sparse: 3.2e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
+| all blocks | 100.0% | 1.0× | 5.430 | 8.689 | 8.104 | 0.87× | 1.05× | sparse K5_CuTe: 8.8e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.7e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
+| random 50% | 50.1% | 2.0× | 2.745 | 4.472 | 8.006 | 1.71× | 2.04× | sparse K5_CuTe: 8.4e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.2e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
+| random 25% | 25.2% | 4.0× | 1.400 | 2.293 | 7.951 | 3.36× | 3.97× | sparse K5_CuTe: 8.1e-07; v4 sparse: 8.4e-07; PyTorch SDPA + mask: 8.8e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
+| random 10% | 11.0% | 9.1× | 0.620 | 0.980 | 7.939 | 7.59× | 9.29× | sparse K5_CuTe: 7.9e-07; v4 sparse: 5.7e-07; PyTorch SDPA + mask: 8.5e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
+| causal | 50.4% | 2.0× | 2.561 | 4.941 | 7.945 | 1.83× | 1.84× | sparse K5_CuTe: 7.7e-07; v4 sparse: 7.3e-07; PyTorch SDPA + mask: 8.4e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
+| sliding window 2 | 2.3% | 42.9× | 0.143 | 0.207 | 7.855 | 32.88× | 44.01× | sparse K5_CuTe: 7.2e-07; v4 sparse: 3.2e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 260.0 |
 
 ## 4. Block-sparse fwd, N = 16384, d = 64
 
-Dense references (timed in this section): K5_CuTe 9.903 ms, v4 13.111 ms.
+Dense references (dense-forward section of the same run; its rounds agree to ~1%): K5_CuTe 8.832 ms, v4 12.419 ms. Speedups within ~5% of the ideal are at the ideal within measurement noise.
 
 | Mask | kept | ideal × | sparse K5_CuTe ms | v4 sparse ms | PyTorch SDPA + mask ms | sparse K5 × dense K5 | v4 sparse × dense v4 | rel. L2 err (worst) | extra MiB |
 |---|---|---|---|---|---|---|---|---|---|
-| all blocks | 100.0% | 1.0× | 9.504 | 13.079 | 24.376 | 1.04× | 1.00× | sparse K5_CuTe: 7.4e-07; v4 sparse: 2.3e-06; PyTorch SDPA + mask: 1.0e-06 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
-| random 50% | 50.2% | 2.0× | 4.819 | 7.262 | 24.249 | 2.05× | 1.81× | sparse K5_CuTe: 6.4e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.5e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
-| random 25% | 25.0% | 4.0× | 2.195 | 3.652 | 24.096 | 4.51× | 3.59× | sparse K5_CuTe: 5.8e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 8.9e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
-| random 10% | 10.3% | 9.7× | 0.938 | 1.296 | 24.061 | 10.56× | 10.11× | sparse K5_CuTe: 5.3e-07; v4 sparse: 7.5e-07; PyTorch SDPA + mask: 8.4e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
-| causal | 50.2% | 2.0× | 4.437 | 7.975 | 24.249 | 2.23× | 1.64× | sparse K5_CuTe: 5.2e-07; v4 sparse: 9.4e-07; PyTorch SDPA + mask: 8.2e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
-| sliding window 2 | 1.2% | 85.5× | 0.112 | 0.157 | 23.795 | 88.73× | 83.67× | sparse K5_CuTe: 4.6e-07; v4 sparse: 3.0e-07; PyTorch SDPA + mask: 7.5e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
+| all blocks | 100.0% | 1.0× | 9.504 | 13.079 | 24.376 | 0.93× | 0.95× | sparse K5_CuTe: 7.4e-07; v4 sparse: 2.3e-06; PyTorch SDPA + mask: 1.0e-06 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
+| random 50% | 50.2% | 2.0× | 4.819 | 7.262 | 24.249 | 1.83× | 1.71× | sparse K5_CuTe: 6.4e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.5e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
+| random 25% | 25.0% | 4.0× | 2.195 | 3.652 | 24.096 | 4.02× | 3.40× | sparse K5_CuTe: 5.8e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 8.9e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
+| random 10% | 10.3% | 9.7× | 0.938 | 1.296 | 24.061 | 9.42× | 9.58× | sparse K5_CuTe: 5.3e-07; v4 sparse: 7.5e-07; PyTorch SDPA + mask: 8.4e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
+| causal | 50.2% | 2.0× | 4.437 | 7.975 | 24.249 | 1.99× | 1.56× | sparse K5_CuTe: 5.2e-07; v4 sparse: 9.4e-07; PyTorch SDPA + mask: 8.2e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
+| sliding window 2 | 1.2% | 85.5× | 0.112 | 0.157 | 23.795 | 79.14× | 79.25× | sparse K5_CuTe: 4.6e-07; v4 sparse: 3.0e-07; PyTorch SDPA + mask: 7.5e-07 | sparse K5_CuTe: 4; v4 sparse: 4; PyTorch SDPA + mask: 1028.0 |
 
 ## 4. Block-sparse fwd, N = 16384, d = 128
 
-Dense references (timed in this section): K5_CuTe 19.142 ms, v4 37.793 ms.
+Dense references (dense-forward section of the same run; its rounds agree to ~1%): K5_CuTe 18.218 ms, v4 36.553 ms. Speedups within ~5% of the ideal are at the ideal within measurement noise.
 
 | Mask | kept | ideal × | sparse K5_CuTe ms | v4 sparse ms | PyTorch SDPA + mask ms | sparse K5 × dense K5 | v4 sparse × dense v4 | rel. L2 err (worst) | extra MiB |
 |---|---|---|---|---|---|---|---|---|---|
-| all blocks | 100.0% | 1.0× | 22.032 | 35.157 | 32.230 | 0.87× | 1.07× | sparse K5_CuTe: 9.6e-07; v4 sparse: 2.3e-06; PyTorch SDPA + mask: 1.1e-06 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
-| random 50% | 50.2% | 2.0× | 12.017 | 17.780 | 31.907 | 1.59× | 2.13× | sparse K5_CuTe: 8.8e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.7e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
-| random 25% | 25.0% | 4.0× | 6.016 | 9.157 | 31.664 | 3.18× | 4.13× | sparse K5_CuTe: 8.4e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.1e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
-| random 10% | 10.3% | 9.7× | 2.221 | 3.938 | 31.539 | 8.62× | 9.60× | sparse K5_CuTe: 8.0e-07; v4 sparse: 7.6e-07; PyTorch SDPA + mask: 8.7e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
-| causal | 50.2% | 2.0× | 11.765 | 18.281 | 31.905 | 1.63× | 2.07× | sparse K5_CuTe: 7.8e-07; v4 sparse: 9.6e-07; PyTorch SDPA + mask: 8.7e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
-| sliding window 2 | 1.2% | 85.5× | 0.308 | 0.461 | 31.500 | 62.21× | 81.93× | sparse K5_CuTe: 7.0e-07; v4 sparse: 3.2e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
+| all blocks | 100.0% | 1.0× | 22.032 | 35.157 | 32.230 | 0.83× | 1.04× | sparse K5_CuTe: 9.6e-07; v4 sparse: 2.3e-06; PyTorch SDPA + mask: 1.1e-06 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
+| random 50% | 50.2% | 2.0× | 12.017 | 17.780 | 31.907 | 1.52× | 2.06× | sparse K5_CuTe: 8.8e-07; v4 sparse: 1.6e-06; PyTorch SDPA + mask: 9.7e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
+| random 25% | 25.0% | 4.0× | 6.016 | 9.157 | 31.664 | 3.03× | 3.99× | sparse K5_CuTe: 8.4e-07; v4 sparse: 1.2e-06; PyTorch SDPA + mask: 9.1e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
+| random 10% | 10.3% | 9.7× | 2.221 | 3.938 | 31.539 | 8.20× | 9.28× | sparse K5_CuTe: 8.0e-07; v4 sparse: 7.6e-07; PyTorch SDPA + mask: 8.7e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
+| causal | 50.2% | 2.0× | 11.765 | 18.281 | 31.905 | 1.55× | 2.00× | sparse K5_CuTe: 7.8e-07; v4 sparse: 9.6e-07; PyTorch SDPA + mask: 8.7e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
+| sliding window 2 | 1.2% | 85.5× | 0.308 | 0.461 | 31.500 | 59.21× | 79.24× | sparse K5_CuTe: 7.0e-07; v4 sparse: 3.2e-07; PyTorch SDPA + mask: 7.9e-07 | sparse K5_CuTe: 8; v4 sparse: 8; PyTorch SDPA + mask: 1032.0 |
 
 ## 5. Block-sparse bwd, N = 4096, d = 64
 
