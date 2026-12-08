@@ -1,0 +1,83 @@
+"""The tensor-core forward (_C.fwd_cute, fwd_cute.cu) on its own: every block-sparse tile config, input range,
+lse, and the dense/sparse instances against each other. flash_attn.attention is covered by test_flash_attn.py."""
+import pytest
+import torch
+from flash_attn import _C, random_mask, reference, sliding_window_mask
+from flash_attn.masks import block_lists, expand_mask, num_blocks
+
+pytestmark = pytest.mark.skipif(not torch.cuda.is_available(), reason="needs a CUDA GPU")
+
+FWD_TOL = 1e-4
+BC = {64: [0, 32, 64], 128: [0, 32, 16]}   # 0 = default (32)
+
+
+def inputs(N, d, seed=0):
+    g = torch.Generator(device="cuda").manual_seed(seed)
+    return [torch.randn(N, d, device="cuda", generator=g) for _ in range(3)]
+
+
+def lse_ref(q, k, mask):
+    s = q.double() @ k.double().T / q.shape[1] ** 0.5
+    if mask is not None:
+        s = s.masked_fill(~expand_mask(mask, q.shape[0]), float("-inf"))
+    return torch.logsumexp(s, -1)
+
+
+MASKS = {"random0.25": lambda N: random_mask(N, 0.25, seed=4), "window": lambda N: sliding_window_mask(N, 2),
+         "causal": lambda N: torch.ones(num_blocks(N), num_blocks(N), dtype=torch.bool, device="cuda").tril()}
+
+
+@pytest.mark.parametrize("d", [64, 128])
+@pytest.mark.parametrize("N", [1, 65, 1000, 4096])
+def test_dense(N, d):
+    q, k, v = inputs(N, d)
+    o, lse = _C.fwd_cute(q, k, v)
+    assert (o.double() - reference(q.double(), k.double(), v.double())).abs().max() < FWD_TOL
+    assert (lse.double() - lse_ref(q, k, None)).abs().max() < FWD_TOL
+
+
+@pytest.mark.parametrize("d", [64, 128])
+@pytest.mark.parametrize("N", [65, 1000, 4096])
+@pytest.mark.parametrize("kind", list(MASKS))
+def test_sparse_every_tile_config(kind, N, d):
+    q, k, v = inputs(N, d)
+    mask = MASKS[kind](N)
+    q_ptr, q_idx, _, _ = block_lists(mask)
+    o_ref = reference(q.double(), k.double(), v.double(), mask)
+    for bc in BC[d]:
+        o, lse = _C.fwd_cute(q, k, v, q_ptr, q_idx, bc)
+        assert (o.double() - o_ref).abs().max() < FWD_TOL, f"Bc={bc}"
+        assert (lse.double() - lse_ref(q, k, mask)).abs().max() < FWD_TOL, f"Bc={bc}"
+
+
+@pytest.mark.parametrize("d", [64, 128])
+@pytest.mark.parametrize("N", [64, 1000, 16384])
+def test_sparse_all_kept_matches_dense(N, d):
+    q, k, v = inputs(N, d)
+    q_ptr, q_idx, _, _ = block_lists(torch.ones(num_blocks(N), num_blocks(N), dtype=torch.bool, device="cuda"))
+    o_s, lse_s = _C.fwd_cute(q, k, v, q_ptr, q_idx)
+    o_d, lse_d = _C.fwd_cute(q, k, v)
+    assert (o_s - o_d).abs().max() < 1e-6 and (lse_s - lse_d).abs().max() < 1e-5
+
+
+@pytest.mark.parametrize("d", [64, 128])
+@pytest.mark.parametrize("sparse", [False, True])
+def test_full_fp32_range(sparse, d):
+    # 3xTF32 keeps FP32's input range (a 3xFP16 kernel would overflow on V x 1e5)
+    q, k, v = inputs(1000, d)
+    v = v * 1e5
+    mask = random_mask(1000, 0.25, seed=5) if sparse else None
+    lists = block_lists(mask)[:2] if sparse else ()
+    o, _ = _C.fwd_cute(q, k, v, *lists)
+    o_ref = reference(q.double(), k.double(), v.double(), mask)
+    assert torch.isfinite(o).all()
+    assert ((o.double() - o_ref).abs().max() / v.abs().max()) < FWD_TOL
+
+
+def test_bad_tile_config_raises():
+    q, k, v = inputs(256, 64)
+    q_ptr, q_idx, _, _ = block_lists(sliding_window_mask(256, 1))
+    with pytest.raises(RuntimeError):
+        _C.fwd_cute(q, k, v, q_ptr, q_idx, 16)
+    with pytest.raises(RuntimeError):
+        _C.fwd_cute(q, k, v, None, None, 32)   # Bc is sparse-only

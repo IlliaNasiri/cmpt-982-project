@@ -22,8 +22,9 @@ o.sum().backward()                                       # dQ, dK, dV from our b
 Requirements: an NVIDIA GPU, CUDA toolkit (nvcc), and PyTorch ≥ 2.1 built for the same CUDA version.
 
 ```bash
+git submodule update --init third_party/cutlass   # CUTLASS v4.8.1 headers for fwd_cute.cu (or clone with --recursive)
 pip install -e . --no-build-isolation     # builds flash_attn._C
-python -m pytest tests -q                 # 97 tests: fwd + bwd vs fp64 reference, dense and sparse
+python -m pytest tests -q                 # fwd + bwd vs fp64 reference, dense and sparse, both forwards
 bash run_all.sh                           # install, test, all benchmarks, plots -> results/<gpu>/
 ```
 
@@ -31,7 +32,11 @@ bash run_all.sh                           # install, test, all benchmarks, plots
 
 | Path | What it is |
 |---|---|
-| `csrc/fwd_v4.cu` | **Forward v4 (library)**: register-tiled, online softmax, `template <int D, bool SPARSE>`, saves logsumexp |
+| `csrc/fwd_cute.cu` | **Forward, library default (K5_CuTe)**: tensor cores with 3xTF32 (FP32 accuracy and range), written with CuTe; dense or block-sparse; `attention(..., forward="v4")` selects fwd_v4 instead |
+| `csrc/util.cuh` | Helpers for `fwd_cute.cu`, `fwd_k4_ablate.cu`, `naive.cu`: checks, block-sparse tile walk, split-KV |
+| `csrc/fwd_k4_ablate.cu` | K4 → K5_CuTe ablation builds of the tensor-core forward, one optimization per compile switch (benchmark-only) |
+| `csrc/naive.cu` | Materialized baseline: S = QKᵀ stored N × N, softmax, P·V (benchmark-only) |
+| `csrc/fwd_v4.cu` | **Forward v4**: register-tiled, online softmax, `template <int D, bool SPARSE>`, saves logsumexp |
 | `csrc/bwd_v4.cu` | **Backward v4 (library)**: one fused kernel per key block (FA2-style), dQ via `atomicAdd`, same template |
 | `csrc/fwd_v1..v3.cu`, `csrc/bwd_v1..v3.cu` | Earlier versions v1–v3 of each pass (benchmark-only; see the history tables below) |
 | `csrc/rowdot.cuh` | `D_i = dO_i · O_i`, the precomputed row sum used by softmax backward |

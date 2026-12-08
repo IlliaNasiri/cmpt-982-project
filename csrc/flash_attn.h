@@ -13,6 +13,11 @@ using OptT = c10::optional<at::Tensor>;
 std::vector<at::Tensor> fwd(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
                             const OptT& q_ptr, const OptT& q_idx);
 
+// tensor-core forward (fwd_cute.cu, needs third_party/cutlass): same inputs and outputs as fwd;
+// Bc picks the key-tile size of the block-sparse kernel (0 = default)
+std::vector<at::Tensor> fwd_cute(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
+                                 const OptT& q_ptr, const OptT& q_idx, int64_t Bc);
+
 // returns {dQ, dK, dV}
 std::vector<at::Tensor> bwd(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
                             const at::Tensor& o, const at::Tensor& lse, const at::Tensor& dout,

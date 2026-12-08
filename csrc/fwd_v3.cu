@@ -14,7 +14,10 @@
 #endif
 
 constexpr int D  = HEAD_DIM;
-constexpr int BR = (D <= 64) ? 64 : 32;   // query rows per block
+#ifndef BR_ROWS
+#define BR_ROWS ((D <= 64) ? 64 : 32)     // query rows per block; -DBR_ROWS=64 at d = 128 is the K3 of the report
+#endif
+constexpr int BR = BR_ROWS;               // query rows per block
 constexpr int BK = 32;                    // keys per tile
 constexpr int NT = 128;                   // threads per block
 constexpr int TM = BR / 16;               // query rows per thread (16 row-groups)

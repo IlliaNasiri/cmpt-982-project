@@ -1,9 +1,14 @@
-// E11: "r3tc", the r3t forward (E10, fwd_e10_r3t.cuh) written with CuTe, the tensor/layout library inside
-// CUTLASS that FlashAttention-2/3 are written in. Same algorithm, configs and numerics (3xTF32, full FP32
-// range): the tiles, the cp.async copies and the tensor-core MMAs are CuTe objects instead of hand-indexed
-// registers and inline PTX.
-#include "common.cuh"
-#include "fwd_e9_r3x.cuh"  // r3x_pick_splits, r3x_combine_kernel (split-KV); none of its fp16 code is used
+// K5_CuTe (course repo name "r3tc"): tensor-core FlashAttention forward written with CuTe, the tensor/layout
+// library inside CUTLASS that FlashAttention-2/3 are written in. 3xTF32 (FP32 accuracy and range): every FP32
+// value is split into a TF32 big and small part and each product is big*big + big*small + small*big. The tiles,
+// the cp.async copies and the tensor-core MMAs are CuTe objects. Optimizations on top of K4 (fwd_k4_ablate.cu
+// switches them off one at a time): cp.async double buffering, Q kept in registers (d = 64), split-KV for
+// short sequences, padded K/V rows.
+// Block-sparse: the same kernel with SPARSE = true visits only the kept key tiles (key_tiles in util.cuh),
+// with 4 warps per block so that a block is exactly one 64-row mask row.
+#include "util.cuh"    // CUDA_CHECK, cdiv, key_tiles, split-KV (r3x_pick_splits, r3x_combine_kernel)
+#include "common.cuh"     // fa::check_mat, fa::check_block_list
+#include "flash_attn.h"
 
 #include <cute/tensor.hpp>
 
@@ -11,14 +16,15 @@ namespace r3tc
 {
 using namespace cute;
 
-constexpr int WARPS = 8, ROWS = 16 * WARPS, THREADS = 32 * WARPS;
+constexpr int WARPS = 8, ROWS = 16 * WARPS, THREADS = 32 * WARPS;  // dense; sparse uses 4 warps
 
 // 8 warps stacked along the query rows, each MMA 16x8x8 in TF32. PermK reorders the 8 k-indices of every MMA
 // (k = t -> 2t, t + 4 -> 2t + 1). The sums do not change, but each thread's two A (and B) values in a row
 // become neighbours in memory, and S's accumulator holds exactly the keys of P's A operand.
 using PermK = Layout<Shape<_4, _2>, Stride<_2, _1>>;
-using TiledMma = decltype(make_tiled_mma(SM80_16x8x8_F32TF32TF32F32_TN{}, Layout<Shape<Int<WARPS>, _1, _1>>{},
-                                         Tile<Int<ROWS>, _8, PermK>{}));
+template <int W>
+using TiledMma = decltype(make_tiled_mma(SM80_16x8x8_F32TF32TF32F32_TN{}, Layout<Shape<Int<W>, _1, _1>>{},
+                                         Tile<Int<16 * W>, _8, PermK>{}));
 
 template <int Bc, int D>
 struct Smem
@@ -33,9 +39,9 @@ struct Smem
 };
 
 // global -> shared tile copy: 16-byte cp.async per thread, D / 4 threads per row; false = zero-fill
-template <int D>
+template <int D, int NTH>
 using GmemCopy = decltype(make_tiled_copy(Copy_Atom<SM80_CP_ASYNC_CACHEGLOBAL_ZFILL<uint128_t>, float>{},
-                                          Layout<Shape<Int<THREADS / (D / 4)>, Int<D / 4>>, Stride<Int<D / 4>, _1>>{},
+                                          Layout<Shape<Int<NTH / (D / 4)>, Int<D / 4>>, Stride<Int<D / 4>, _1>>{},
                                           Layout<Shape<_1, _4>>{}));
 
 // x = hi + lo in TF32 (low 13 mantissa bits zero); hi rounded to nearest, lo is the exact rest truncated
@@ -55,10 +61,10 @@ CUTE_DEVICE void split(TF const& f, TH&& hi, TL&& lo)
 
 // 3xTF32: big += a_hi b_hi, small += a_lo b_hi + a_hi b_lo. The small terms have their own accumulator so they
 // are not rounded away against the big one
-template <class AccB, class AccS, class AH, class AL, class BH, class BL>
+template <class Mma, class AccB, class AccS, class AH, class AL, class BH, class BL>
 CUTE_DEVICE void gemm_3x(AccB& big, AccS& small, AH const& ah, AL const& al, BH const& bh, BL const& bl)
 {
-    TiledMma mma;
+    Mma mma;
     gemm(mma, small, al, bh, small);
     gemm(mma, big, ah, bh, big);
     gemm(mma, small, ah, bl, small);
@@ -87,27 +93,28 @@ CUTE_DEVICE float quad_sum(float x)
 
 // QREG: Q fragments stay in registers for the whole key loop (d = 64); else they are read from L1 every tile.
 // SPLIT: write unnormalized O, m (log2 units) and l to the split-KV workspace for r3x_combine_kernel
-template <int Bc, int D, bool QREG, bool SPLIT>
-__global__ void __launch_bounds__(THREADS)
-fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float* L, int N, float scale)
+// SPARSE: q_ptr/kv_idx is the CSR block mask and a block (16 W rows) is one mask row.
+template <int W, int Bc, int D, bool QREG, bool SPLIT, bool SPARSE>
+__global__ void __launch_bounds__(32 * W)
+fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float* L, int N, float scale,
+                const int* q_ptr, const int* kv_idx)
 {
+    constexpr int ROWS = 16 * W, THREADS = 32 * W;
+    static_assert(!SPARSE || ROWS == MASK_BLOCK, "sparse blocks are one mask row");
+    using Mma = TiledMma<W>;
     using S = Smem<Bc, D>;
     extern __shared__ float smem[];
     float sl2 = scale * 1.4426950408889634f;  // exp(scale * x) = 2^(sl2 * x)
-    int row0 = blockIdx.x * ROWS;
+    // sparse: last mask rows first (with causal masks they have the most kept blocks)
+    int qblk = SPARSE ? gridDim.x - 1 - blockIdx.x : blockIdx.x;
+    int row0 = qblk * ROWS;
 
-    // key tiles of this block: all of them, or with split-KV the blockIdx.y-th slice
-    int j0 = 0, j1 = (N + Bc - 1) / Bc;
-    if (SPLIT)
-    {
-        int per = (j1 + gridDim.y - 1) / gridDim.y;
-        j0 = blockIdx.y * per;
-        j1 = min(j1, j0 + per);
-    }
+    // key tiles of this block: all of them or the kept ones; with split-KV the blockIdx.y-th slice of those
+    auto kt = key_tiles<SPLIT, SPARSE, Bc>(N, qblk, q_ptr, kv_idx);
 
     auto rowmajor = make_stride(Int<D>{}, _1{});
     Tensor gQ = local_tile(make_tensor(make_gmem_ptr(Q), make_shape(N, Int<D>{}), rowmajor),
-                           Shape<Int<ROWS>, Int<D>>{}, make_coord(blockIdx.x, 0));  // (ROWS, D)
+                           Shape<Int<ROWS>, Int<D>>{}, make_coord(qblk, 0));  // (ROWS, D)
     Tensor gK = local_tile(make_tensor(make_gmem_ptr(K), make_shape(N, Int<D>{}), rowmajor),
                            Shape<Int<Bc>, Int<D>>{}, make_coord(_, 0));             // (Bc, D, tile)
     Tensor gV = local_tile(make_tensor(make_gmem_ptr(V), make_shape(N, Int<D>{}), rowmajor),
@@ -117,7 +124,7 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
     Tensor sVg = make_tensor(make_smem_ptr(smem + Bc * (D + 8)), typename S::Vg{});
 
     // K/V tile loads; rows past N are zero-filled
-    GmemCopy<D> gcopy;
+    GmemCopy<D, THREADS> gcopy;
     auto tcopy = gcopy.get_thread_slice(threadIdx.x);
     Tensor tKgK = tcopy.partition_S(gK);
     Tensor tKsK = tcopy.partition_D(sK);
@@ -135,7 +142,7 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
         }
     };
 
-    TiledMma mma;
+    Mma mma;
     auto tmma = mma.get_thread_slice(threadIdx.x);
     // S = Q K^T: A = Q (ROWS, D), B = K tile (Bc, D)
     Tensor tSgQ = tmma.partition_A(gQ);                                               // (MMA, 1, D/8)
@@ -176,13 +183,14 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
     fill(m, -INFINITY);
     clear(l);
 
-    if (j0 < j1)
-        load_kv(j0, 0);
+    if (kt.beg < kt.end)
+        load_kv(kt.tile(kt.beg), 0);
     cp_async_fence();
 
-    for (int j = j0; j < j1; ++j)
+    for (int i = kt.beg; i < kt.end; ++i)
     {
-        int buf = (j - j0) & 1;
+        int j = kt.tile(i);
+        int buf = (i - kt.beg) & 1;
         cp_async_wait<0>();
         __syncthreads();
 
@@ -204,15 +212,15 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
             copy(tSsK(_, _, k, buf), b);
             Tensor bh = make_fragment_like<tfloat32_t>(b), bl = make_fragment_like<tfloat32_t>(b);
             split(b, bh, bl);
-            gemm_3x(big, small, ah, al, bh, bl);
+            gemm_3x<Mma>(big, small, ah, al, bh, bl);
         }
         CUTE_UNROLL
         for (int i = 0; i < size(tSrS); ++i)
             tSrS(i) = big(i) + small(i);
 
         // the next tile goes to the other buffer (last read in tile j - 1) and loads under the softmax and P V
-        if (j + 1 < j1)
-            load_kv(j + 1, buf ^ 1);
+        if (i + 1 < kt.end)
+            load_kv(kt.tile(i + 1), buf ^ 1);
         cp_async_fence();
 
         // online softmax on (row, key) views of S and O
@@ -279,7 +287,7 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
                 copy(tOsV(_, _, k, h, buf), b);
                 Tensor bh = make_fragment_like<tfloat32_t>(b), bl = make_fragment_like<tfloat32_t>(b);
                 split(b, bh, bl);
-                gemm_3x(big_o, small_o, ph(_, _, k), pl(_, _, k), bh, bl);
+                gemm_3x<Mma>(big_o, small_o, ph(_, _, k), pl(_, _, k), bh, bl);
             }
             CUTE_UNROLL
             for (int u = 0; u < 4; ++u)
@@ -293,7 +301,7 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
     // O = acc / l and L = ln(sum exp(scale * s)); with split-KV the unnormalized pieces go to the workspace
     float* Op = SPLIT ? O + (size_t)blockIdx.y * N * D : O;
     Tensor gO = local_tile(make_tensor(make_gmem_ptr(Op), make_shape(N, Int<D>{}), rowmajor),
-                           Shape<Int<ROWS>, Int<D>>{}, make_coord(blockIdx.x, 0));
+                           Shape<Int<ROWS>, Int<D>>{}, make_coord(qblk, 0));
     Tensor o = rowcol(tOrO);
     Tensor oc = rowcol(tOcO);
     Tensor og = rowcol(tmma.partition_C(gO));
@@ -301,7 +309,8 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
     for (int r = 0; r < 2; ++r)
     {
         l(r) = quad_sum(l(r));
-        float inv = SPLIT ? 1.0f : 1.0f / l(r);
+        // l = 0 only for a row with no kept key (masks.check rules it out): o = 0, L = -inf
+        float inv = SPLIT ? 1.0f : (l(r) > 0.0f ? 1.0f / l(r) : 0.0f);
         int row = row0 + get<0>(oc(r, 0));
         if (row >= N)
             continue;
@@ -323,11 +332,14 @@ fwd_r3tc_kernel(const float* Q, const float* K, const float* V, float* O, float*
 }
 
 // d = 64: Bc = 64, Q in registers. d = 128: Bc = 32, Q from L1 every tile (registers run out)
-template <int Bc, int D, bool QREG>
-void launch(torch::Tensor q, torch::Tensor k, torch::Tensor v, torch::Tensor o, torch::Tensor L)
+// SPARSE: q_ptr/kv_idx (device) is the CSR block mask, nullptr for dense
+template <int W, int Bc, int D, bool QREG, bool SPARSE>
+void launch(torch::Tensor q, torch::Tensor k, torch::Tensor v, torch::Tensor o, torch::Tensor L,
+            const int* q_ptr = nullptr, const int* kv_idx = nullptr, int n_kept = 0)
 {
-    auto k1 = fwd_r3tc_kernel<Bc, D, QREG, false>;
-    auto ks = fwd_r3tc_kernel<Bc, D, QREG, true>;
+    constexpr int ROWS = 16 * W, THREADS = 32 * W;
+    auto k1 = fwd_r3tc_kernel<W, Bc, D, QREG, false, SPARSE>;
+    auto ks = fwd_r3tc_kernel<W, Bc, D, QREG, true, SPARSE>;
     constexpr size_t smem = Smem<Bc, D>::bytes;
     static int resident = 0;  // blocks resident on the whole GPU
     if (!resident)
@@ -342,21 +354,25 @@ void launch(torch::Tensor q, torch::Tensor k, torch::Tensor v, torch::Tensor o, 
     }
     int N = q.size(0);
     int qb = cdiv(N, ROWS);
-    int nt = cdiv(N, Bc);
+    // key tiles per block: all of them, or for sparse the mean number of kept tiles per mask row
+    int nt = SPARSE ? std::max(1, cdiv(n_kept * (MASK_BLOCK / Bc), qb)) : cdiv(N, Bc);
     int s = r3x_pick_splits(qb, nt, resident);
-    s = cdiv(nt, cdiv(nt, s));  // every split gets at least one key tile
+    if (!SPARSE)
+        s = cdiv(nt, cdiv(nt, s));  // every split gets at least one key tile
     const float* Qp = q.data_ptr<float>();
     const float* Kp = k.data_ptr<float>();
     const float* Vp = v.data_ptr<float>();
     float scale = 1.0f / sqrtf((float)D);
     if (s == 1)
     {
-        k1<<<qb, THREADS, smem, cur_stream()>>>(Qp, Kp, Vp, o.data_ptr<float>(), L.data_ptr<float>(), N, scale);
+        k1<<<qb, THREADS, smem, cur_stream()>>>(Qp, Kp, Vp, o.data_ptr<float>(), L.data_ptr<float>(), N, scale,
+                                                q_ptr, kv_idx);
         CUDA_CHECK(cudaGetLastError());
         return;
     }
     auto ws = torch::empty({(int64_t)s * N * (D + 2)}, o.options());
-    ks<<<dim3(qb, s), THREADS, smem, cur_stream()>>>(Qp, Kp, Vp, ws.data_ptr<float>(), L.data_ptr<float>(), N, scale);
+    ks<<<dim3(qb, s), THREADS, smem, cur_stream()>>>(Qp, Kp, Vp, ws.data_ptr<float>(), L.data_ptr<float>(), N, scale,
+                                                     q_ptr, kv_idx);
     CUDA_CHECK(cudaGetLastError());
     r3x_combine_kernel<D><<<cdiv(N * D / 4, 256), 256, 0, cur_stream()>>>(ws.data_ptr<float>(), o.data_ptr<float>(),
                                                                           L.data_ptr<float>(), N, s);
@@ -364,24 +380,62 @@ void launch(torch::Tensor q, torch::Tensor k, torch::Tensor v, torch::Tensor o, 
 }
 }  // namespace r3tc
 
-// used by fwd.cu: the kernel without split-KV (for forward_info) and the launcher
-const void* r3tc_kernel(int d, size_t* smem, int* rows, int* threads)
-{
-    *rows = r3tc::ROWS;
-    *threads = r3tc::THREADS;
-    if (d == 64)
-    {
-        *smem = r3tc::Smem<64, 64>::bytes;
-        return (const void*)r3tc::fwd_r3tc_kernel<64, 64, true, false>;
-    }
-    *smem = r3tc::Smem<32, 128>::bytes;
-    return (const void*)r3tc::fwd_r3tc_kernel<32, 128, false, false>;
-}
-
-void r3tc_forward(torch::Tensor q, torch::Tensor k, torch::Tensor v, torch::Tensor o, torch::Tensor L)
+// dense forward: 8 warps per block. d = 64: Bc = 64, Q in registers; d = 128: Bc = 32
+static void r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, at::Tensor o, at::Tensor L)
 {
     if (q.size(1) == 64)
-        r3tc::launch<64, 64, true>(q, k, v, o, L);
+        r3tc::launch<r3tc::WARPS, 64, 64, true, false>(q, k, v, o, L);
     else
-        r3tc::launch<32, 128, false>(q, k, v, o, L);
+        r3tc::launch<r3tc::WARPS, 32, 128, false, false>(q, k, v, o, L);
+}
+
+// block-sparse forward: 4 warps = one 64-row mask row per block. Bc = 0 picks the default, Bc = 32 at both d:
+// at N = 16384 (RTX 2000 Ada) it beats Bc = 64 at d = 64 on every mask (by 6-23%), and Bc = 16 at d = 128 on
+// the denser masks (by 9-10%; within 1% at density 0.1, Bc = 16 is 7% faster on a 2-block window)
+static void sparse_r3tc_forward(at::Tensor q, at::Tensor k, at::Tensor v, const at::Tensor& q_ptr,
+                                const at::Tensor& q_idx, at::Tensor o, at::Tensor L, int Bc)
+{
+    const int* qp = q_ptr.data_ptr<int>();
+    const int* ki = q_idx.data_ptr<int>();
+    int n = q_idx.size(0);
+    if (q.size(1) == 64)
+    {
+        if (Bc == 0 || Bc == 32)
+            r3tc::launch<4, 32, 64, true, true>(q, k, v, o, L, qp, ki, n);
+        else if (Bc == 64)
+            r3tc::launch<4, 64, 64, true, true>(q, k, v, o, L, qp, ki, n);
+        else
+            TORCH_CHECK(false, "sparse fwd_cute at d = 64: Bc must be 32 or 64");
+    }
+    else
+    {
+        if (Bc == 0 || Bc == 32)
+            r3tc::launch<4, 32, 128, false, true>(q, k, v, o, L, qp, ki, n);
+        else if (Bc == 16)
+            r3tc::launch<4, 16, 128, false, true>(q, k, v, o, L, qp, ki, n);
+        else
+            TORCH_CHECK(false, "sparse fwd_cute at d = 128: Bc must be 32 or 16");
+    }
+}
+
+// returns {O, lse}, the same as fwd(); lse[i] = log sum_j exp(scale * q_i . k_j) over kept keys
+std::vector<at::Tensor> fwd_cute(const at::Tensor& q, const at::Tensor& k, const at::Tensor& v,
+                                 const OptT& q_ptr, const OptT& q_idx, int64_t Bc)
+{
+    TORCH_CHECK(q.dim() == 2, "q must be 2-D (N, d)");
+    const int64_t N = q.size(0), D = q.size(1);
+    TORCH_CHECK(D == 64 || D == 128, "head dim must be 64 or 128, got ", D);
+    fa::check_mat(q, "q", N, D); fa::check_mat(k, "k", N, D); fa::check_mat(v, "v", N, D);
+    for (const at::Tensor* t : {&q, &k, &v})
+        TORCH_CHECK(reinterpret_cast<uintptr_t>(t->data_ptr()) % 16 == 0, "fwd_cute: q, k, v must be 16-byte aligned");
+    TORCH_CHECK(q_ptr.has_value() == q_idx.has_value(), "q_ptr and q_idx must be given together");
+    if (q_ptr) fa::check_block_list(*q_ptr, *q_idx, (N + fa::MASK_BLOCK - 1) / fa::MASK_BLOCK);
+    TORCH_CHECK(q_ptr || Bc == 0, "fwd_cute: Bc is a block-sparse option only");
+
+    auto o = torch::empty_like(q);
+    auto lse = torch::empty({N}, q.options());
+    if (N == 0) return {o, lse};
+    if (q_ptr) sparse_r3tc_forward(q, k, v, *q_ptr, *q_idx, o, lse, (int)Bc);
+    else       r3tc_forward(q, k, v, o, lse);
+    return {o, lse};
 }
