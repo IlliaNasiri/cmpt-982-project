@@ -1,0 +1,46 @@
+19:36:05 GPU: NVIDIA RTX 2000 Ada Generation  torch 2.14.1+cu130
+19:36:19 built fwd/bwd v1-v3 and naive
+19:36:20 built K4 ablation builds
+19:36:21 d=64 K5 ablation full build == library fwd_cute bitwise: True
+19:36:29 dense fwd d=64 round 0 done
+19:36:34 dense fwd d=64 round 1 done
+19:36:38 dense fwd d=64 round 2 done
+19:36:38 d=128 K5 ablation full build == library fwd_cute bitwise: True
+19:36:49 dense fwd d=128 round 0 done
+19:36:58 dense fwd d=128 round 1 done
+19:37:07 dense fwd d=128 round 2 done
+19:37:24 dense bwd/e2e d=64 round 0 done
+19:37:34 dense bwd/e2e d=64 round 1 done
+19:37:44 dense bwd/e2e d=64 round 2 done
+19:38:16 dense bwd/e2e d=128 round 0 done
+19:38:40 dense bwd/e2e d=128 round 1 done
+19:39:05 dense bwd/e2e d=128 round 2 done
+19:39:09 sparse d=64 N=4096 round 0 done
+19:39:12 sparse d=64 N=4096 round 1 done
+19:39:15 sparse d=64 N=4096 round 2 done
+19:39:24 sparse d=64 N=8192 round 0 done
+19:39:29 sparse d=64 N=8192 round 1 done
+19:39:34 sparse d=64 N=8192 round 2 done
+19:40:10 sparse d=64 N=16384 round 0 done
+19:40:31 sparse d=64 N=16384 round 1 done
+19:40:51 sparse d=64 N=16384 round 2 done
+19:40:58 sparse d=128 N=4096 round 0 done
+19:41:03 sparse d=128 N=4096 round 1 done
+19:41:08 sparse d=128 N=4096 round 2 done
+19:41:23 sparse d=128 N=8192 round 0 done
+19:41:32 sparse d=128 N=8192 round 1 done
+19:41:41 sparse d=128 N=8192 round 2 done
+19:42:44 sparse d=128 N=16384 round 0 done
+19:43:20 sparse d=128 N=16384 round 1 done
+19:43:56 sparse d=128 N=16384 round 2 done
+19:43:57 order d=64 N=4096 done
+19:43:57 order d=64 N=8192 done
+19:43:57 order d=64 N=16384 done
+19:43:58 order d=128 N=4096 done
+19:43:58 order d=128 N=8192 done
+19:44:00 order d=128 N=16384 done
+19:44:00 Bc sweep d=64 N=4096 done
+19:44:02 Bc sweep d=64 N=16384 done
+19:44:02 Bc sweep d=128 N=4096 done
+19:44:06 Bc sweep d=128 N=16384 done
+19:44:06 ALL DONE

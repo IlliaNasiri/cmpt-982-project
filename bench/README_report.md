@@ -29,3 +29,11 @@ element masks are built outside the timed region (their cost is in `sparse_list_
 | sparse K5_CuTe, v4 sparse | `fwd_cute` / `fwd_v4` with the CSR block lists; backward `bwd_v4` with CSR + CSC lists |
 | order | sparse K5_CuTe, `heavy_first=True` (default) vs `False` |
 | Bc sweep | sparse K5_CuTe, `Bc` argument of `fwd_cute` |
+
+## Runs in this repo (Dec 7)
+
+- `results/nvidia_rtx_2000_ada_generation/report/`: the report's numbers (secb1013-d10, GPU idle, no other users):
+  CSVs, `SUMMARY.md`, `plots/`, `run.log`, `env_start.txt` / `env_end.txt`.
+- `results/nvidia_rtx_2000_ada_generation/report_replicate_d07/`: the same script at the same time on a second
+  RTX 2000 Ada (secb1013-d07). Every time at N = 16384 is 0.96–1.09× the d10 value (median 0.987), and every ratio
+  in the tables (× SDPA, ablation steps, heaviest-first gain) agrees to within about 1%.

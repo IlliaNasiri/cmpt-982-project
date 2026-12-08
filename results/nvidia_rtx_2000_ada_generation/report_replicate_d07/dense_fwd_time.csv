@@ -1,0 +1,421 @@
+round,d,N,kernel,ms,iters
+0,64,1024,K1 (fwd_v1),0.2582,50
+0,64,1024,K2 (fwd_v2),0.1076,50
+0,64,1024,K3 (fwd_v3),0.0860,50
+0,64,1024,v4 (fwd_v4),0.0881,50
+0,64,1024,K4 (CuTe base),0.1085,50
+0,64,1024,K4 +padding,0.1055,50
+0,64,1024,K4 +overlap,0.0983,50
+0,64,1024,K4 +Q in registers,0.0933,50
+0,64,1024,K5_CuTe (ablation build),0.0492,50
+0,64,1024,K5_CuTe 1 product,0.0297,50
+0,64,1024,K5_CuTe (library fwd_cute),0.0492,50
+0,64,1024,PyTorch SDPA,0.1137,50
+0,64,1024,naive (materialized CUDA),0.2785,50
+0,64,1024,explicit PyTorch,0.0697,50
+0,64,2048,K1 (fwd_v1),0.7219,20
+0,64,2048,K2 (fwd_v2),0.2785,20
+0,64,2048,K3 (fwd_v3),0.2540,20
+0,64,2048,v4 (fwd_v4),0.2550,20
+0,64,2048,K4 (CuTe base),0.2124,20
+0,64,2048,K4 +padding,0.2089,20
+0,64,2048,K4 +overlap,0.1924,20
+0,64,2048,K4 +Q in registers,0.1823,20
+0,64,2048,K5_CuTe (ablation build),0.1475,20
+0,64,2048,K5_CuTe 1 product,0.0707,20
+0,64,2048,K5_CuTe (library fwd_cute),0.1484,20
+0,64,2048,PyTorch SDPA,0.3031,20
+0,64,2048,naive (materialized CUDA),1.0423,20
+0,64,2048,explicit PyTorch,0.3953,20
+0,64,4096,K1 (fwd_v1),2.8293,20
+0,64,4096,K2 (fwd_v2),1.0875,20
+0,64,4096,K3 (fwd_v3),1.0383,20
+0,64,4096,v4 (fwd_v4),1.0148,20
+0,64,4096,K4 (CuTe base),0.8294,20
+0,64,4096,K4 +padding,0.8253,20
+0,64,4096,K4 +overlap,0.7485,20
+0,64,4096,K4 +Q in registers,0.7086,20
+0,64,4096,K5_CuTe (ablation build),0.5376,20
+0,64,4096,K5_CuTe 1 product,0.2324,20
+0,64,4096,K5_CuTe (library fwd_cute),0.5386,20
+0,64,4096,PyTorch SDPA,0.9616,20
+0,64,4096,naive (materialized CUDA),4.4923,20
+0,64,4096,explicit PyTorch,2.0531,20
+0,64,8192,K1 (fwd_v1),11.0966,8
+0,64,8192,K2 (fwd_v2),4.3842,8
+0,64,8192,K3 (fwd_v3),3.1837,8
+0,64,8192,v4 (fwd_v4),3.1939,8
+0,64,8192,K4 (CuTe base),2.5830,8
+0,64,8192,K4 +padding,2.5646,8
+0,64,8192,K4 +overlap,2.2989,8
+0,64,8192,K4 +Q in registers,2.1776,8
+0,64,8192,K5_CuTe (ablation build),2.1780,8
+0,64,8192,K5_CuTe 1 product,0.9006,8
+0,64,8192,K5_CuTe (library fwd_cute),2.2277,8
+0,64,8192,PyTorch SDPA,3.5763,8
+0,64,8192,naive (materialized CUDA),17.8606,8
+0,64,8192,explicit PyTorch,8.1249,8
+0,64,16384,K1 (fwd_v1),43.8799,8
+0,64,16384,K2 (fwd_v2),18.1495,8
+0,64,16384,K3 (fwd_v3),12.4083,8
+0,64,16384,v4 (fwd_v4),12.4160,8
+0,64,16384,K4 (CuTe base),10.2461,8
+0,64,16384,K4 +padding,10.3091,8
+0,64,16384,K4 +overlap,9.4019,8
+0,64,16384,K4 +Q in registers,8.7547,8
+0,64,16384,K5_CuTe (ablation build),8.7532,8
+0,64,16384,K5_CuTe 1 product,3.6879,8
+0,64,16384,K5_CuTe (library fwd_cute),8.7925,8
+0,64,16384,PyTorch SDPA,14.4973,8
+0,64,16384,naive (materialized CUDA),71.0927,8
+0,64,16384,explicit PyTorch,32.9672,8
+1,64,1024,K1 (fwd_v1),0.3149,50
+1,64,1024,K2 (fwd_v2),0.1239,50
+1,64,1024,K3 (fwd_v3),0.0983,50
+1,64,1024,v4 (fwd_v4),0.0891,50
+1,64,1024,K4 (CuTe base),0.1096,50
+1,64,1024,K4 +padding,0.1065,50
+1,64,1024,K4 +overlap,0.0993,50
+1,64,1024,K4 +Q in registers,0.0942,50
+1,64,1024,K5_CuTe (ablation build),0.0492,50
+1,64,1024,K5_CuTe 1 product,0.0297,50
+1,64,1024,K5_CuTe (library fwd_cute),0.0502,50
+1,64,1024,PyTorch SDPA,0.1137,50
+1,64,1024,naive (materialized CUDA),0.2785,50
+1,64,1024,explicit PyTorch,0.0705,50
+1,64,2048,K1 (fwd_v1),0.7229,20
+1,64,2048,K2 (fwd_v2),0.2786,20
+1,64,2048,K3 (fwd_v3),0.2550,20
+1,64,2048,v4 (fwd_v4),0.2550,20
+1,64,2048,K4 (CuTe base),0.2130,20
+1,64,2048,K4 +padding,0.2089,20
+1,64,2048,K4 +overlap,0.1925,20
+1,64,2048,K4 +Q in registers,0.1823,20
+1,64,2048,K5_CuTe (ablation build),0.1475,20
+1,64,2048,K5_CuTe 1 product,0.0711,20
+1,64,2048,K5_CuTe (library fwd_cute),0.1485,20
+1,64,2048,PyTorch SDPA,0.3041,20
+1,64,2048,naive (materialized CUDA),1.0424,20
+1,64,2048,explicit PyTorch,0.3951,20
+1,64,4096,K1 (fwd_v1),2.8303,20
+1,64,4096,K2 (fwd_v2),1.0885,20
+1,64,4096,K3 (fwd_v3),1.0578,20
+1,64,4096,v4 (fwd_v4),1.0157,20
+1,64,4096,K4 (CuTe base),0.8294,20
+1,64,4096,K4 +padding,0.8264,20
+1,64,4096,K4 +overlap,0.7496,20
+1,64,4096,K4 +Q in registers,0.7086,20
+1,64,4096,K5_CuTe (ablation build),0.5386,20
+1,64,4096,K5_CuTe 1 product,0.2324,20
+1,64,4096,K5_CuTe (library fwd_cute),0.5508,20
+1,64,4096,PyTorch SDPA,0.9600,20
+1,64,4096,naive (materialized CUDA),4.4938,20
+1,64,4096,explicit PyTorch,2.0572,20
+1,64,8192,K1 (fwd_v1),11.1001,8
+1,64,8192,K2 (fwd_v2),4.3326,8
+1,64,8192,K3 (fwd_v3),3.2256,8
+1,64,8192,v4 (fwd_v4),3.1811,8
+1,64,8192,K4 (CuTe base),2.5825,8
+1,64,8192,K4 +padding,2.5819,8
+1,64,8192,K4 +overlap,2.3194,8
+1,64,8192,K4 +Q in registers,2.2103,8
+1,64,8192,K5_CuTe (ablation build),2.1975,8
+1,64,8192,K5_CuTe 1 product,0.9073,8
+1,64,8192,K5_CuTe (library fwd_cute),2.2277,8
+1,64,8192,PyTorch SDPA,3.5932,8
+1,64,8192,naive (materialized CUDA),18.0024,8
+1,64,8192,explicit PyTorch,8.1284,8
+1,64,16384,K1 (fwd_v1),43.8681,8
+1,64,16384,K2 (fwd_v2),18.2394,8
+1,64,16384,K3 (fwd_v3),12.4098,8
+1,64,16384,v4 (fwd_v4),12.4186,8
+1,64,16384,K4 (CuTe base),10.3040,8
+1,64,16384,K4 +padding,10.3526,8
+1,64,16384,K4 +overlap,9.4607,8
+1,64,16384,K4 +Q in registers,8.8060,8
+1,64,16384,K5_CuTe (ablation build),8.7521,8
+1,64,16384,K5_CuTe 1 product,3.6649,8
+1,64,16384,K5_CuTe (library fwd_cute),8.8315,8
+1,64,16384,PyTorch SDPA,14.6053,8
+1,64,16384,naive (materialized CUDA),71.4280,8
+1,64,16384,explicit PyTorch,33.0619,8
+2,64,1024,K1 (fwd_v1),0.3011,50
+2,64,1024,K2 (fwd_v2),0.1178,50
+2,64,1024,K3 (fwd_v3),0.0932,50
+2,64,1024,v4 (fwd_v4),0.0952,50
+2,64,1024,K4 (CuTe base),0.1177,50
+2,64,1024,K4 +padding,0.1056,50
+2,64,1024,K4 +overlap,0.0993,50
+2,64,1024,K4 +Q in registers,0.0942,50
+2,64,1024,K5_CuTe (ablation build),0.0501,50
+2,64,1024,K5_CuTe 1 product,0.0297,50
+2,64,1024,K5_CuTe (library fwd_cute),0.0502,50
+2,64,1024,PyTorch SDPA,0.1147,50
+2,64,1024,naive (materialized CUDA),0.2796,50
+2,64,1024,explicit PyTorch,0.0707,50
+2,64,2048,K1 (fwd_v1),0.7270,20
+2,64,2048,K2 (fwd_v2),0.2796,20
+2,64,2048,K3 (fwd_v3),0.2560,20
+2,64,2048,v4 (fwd_v4),0.2555,20
+2,64,2048,K4 (CuTe base),0.2130,20
+2,64,2048,K4 +padding,0.2093,20
+2,64,2048,K4 +overlap,0.1935,20
+2,64,2048,K4 +Q in registers,0.1832,20
+2,64,2048,K5_CuTe (ablation build),0.1484,20
+2,64,2048,K5_CuTe 1 product,0.0707,20
+2,64,2048,K5_CuTe (library fwd_cute),0.1485,20
+2,64,2048,PyTorch SDPA,0.3052,20
+2,64,2048,naive (materialized CUDA),1.0465,20
+2,64,2048,explicit PyTorch,0.3953,20
+2,64,4096,K1 (fwd_v1),2.8426,20
+2,64,4096,K2 (fwd_v2),1.0920,20
+2,64,4096,K3 (fwd_v3),1.0076,20
+2,64,4096,v4 (fwd_v4),1.0040,20
+2,64,4096,K4 (CuTe base),0.8346,20
+2,64,4096,K4 +padding,0.8315,20
+2,64,4096,K4 +overlap,0.7537,20
+2,64,4096,K4 +Q in registers,0.7136,20
+2,64,4096,K5_CuTe (ablation build),0.5417,20
+2,64,4096,K5_CuTe 1 product,0.2345,20
+2,64,4096,K5_CuTe (library fwd_cute),0.5417,20
+2,64,4096,PyTorch SDPA,0.9697,20
+2,64,4096,naive (materialized CUDA),4.5619,20
+2,64,4096,explicit PyTorch,2.0571,20
+2,64,8192,K1 (fwd_v1),11.1641,8
+2,64,8192,K2 (fwd_v2),4.3551,8
+2,64,8192,K3 (fwd_v3),3.0515,8
+2,64,8192,v4 (fwd_v4),3.1334,8
+2,64,8192,K4 (CuTe base),2.5969,8
+2,64,8192,K4 +padding,2.5927,8
+2,64,8192,K4 +overlap,2.3281,8
+2,64,8192,K4 +Q in registers,2.2380,8
+2,64,8192,K5_CuTe (ablation build),2.2133,8
+2,64,8192,K5_CuTe 1 product,0.9128,8
+2,64,8192,K5_CuTe (library fwd_cute),2.2144,8
+2,64,8192,PyTorch SDPA,3.6256,8
+2,64,8192,naive (materialized CUDA),17.9430,8
+2,64,8192,explicit PyTorch,8.1341,8
+2,64,16384,K1 (fwd_v1),44.1078,8
+2,64,16384,K2 (fwd_v2),18.3552,8
+2,64,16384,K3 (fwd_v3),12.5553,8
+2,64,16384,v4 (fwd_v4),12.4984,8
+2,64,16384,K4 (CuTe base),10.3060,8
+2,64,16384,K4 +padding,10.3532,8
+2,64,16384,K4 +overlap,9.5176,8
+2,64,16384,K4 +Q in registers,8.8084,8
+2,64,16384,K5_CuTe (ablation build),8.8084,8
+2,64,16384,K5_CuTe 1 product,3.6890,8
+2,64,16384,K5_CuTe (library fwd_cute),8.8740,8
+2,64,16384,PyTorch SDPA,14.6191,8
+2,64,16384,naive (materialized CUDA),71.5268,8
+2,64,16384,explicit PyTorch,33.0951,8
+0,128,1024,K1 (fwd_v1),0.4326,50
+0,128,1024,K2 (fwd_v2),0.2801,50
+0,128,1024,"K3 (fwd_v3, BR_ROWS=64)",0.1608,50
+0,128,1024,K3 32 rows (fwd_v3 default),0.1956,50
+0,128,1024,v4 (fwd_v4),0.1956,50
+0,128,1024,K4 (CuTe base),0.2079,50
+0,128,1024,K4 +padding,0.2079,50
+0,128,1024,K4 +overlap,0.1853,50
+0,128,1024,K5_CuTe (ablation build),0.0901,50
+0,128,1024,K5_CuTe 1 product,0.0553,50
+0,128,1024,K5_CuTe (library fwd_cute),0.0921,50
+0,128,1024,PyTorch SDPA,0.1270,50
+0,128,1024,naive (materialized CUDA),0.5151,50
+0,128,1024,explicit PyTorch,0.1069,50
+0,128,2048,K1 (fwd_v1),1.4724,20
+0,128,2048,K2 (fwd_v2),0.8264,20
+0,128,2048,"K3 (fwd_v3, BR_ROWS=64)",0.6144,20
+0,128,2048,K3 32 rows (fwd_v3 default),0.7649,20
+0,128,2048,v4 (fwd_v4),0.7629,20
+0,128,2048,K4 (CuTe base),0.4147,20
+0,128,2048,K4 +padding,0.4157,20
+0,128,2048,K4 +overlap,0.3666,20
+0,128,2048,K5_CuTe (ablation build),0.2898,20
+0,128,2048,K5_CuTe 1 product,0.1689,20
+0,128,2048,K5_CuTe (library fwd_cute),0.2929,20
+0,128,2048,PyTorch SDPA,0.4598,20
+0,128,2048,naive (materialized CUDA),1.9686,20
+0,128,2048,explicit PyTorch,0.5263,20
+0,128,4096,K1 (fwd_v1),5.7912,20
+0,128,4096,K2 (fwd_v2),3.2732,20
+0,128,4096,"K3 (fwd_v3, BR_ROWS=64)",1.8365,20
+0,128,4096,K3 32 rows (fwd_v3 default),2.2892,20
+0,128,4096,v4 (fwd_v4),2.2845,20
+0,128,4096,K4 (CuTe base),1.6429,20
+0,128,4096,K4 +padding,1.6742,20
+0,128,4096,K4 +overlap,1.4388,20
+0,128,4096,K5_CuTe (ablation build),1.0854,20
+0,128,4096,K5_CuTe 1 product,0.6441,20
+0,128,4096,K5_CuTe (library fwd_cute),1.1786,20
+0,128,4096,PyTorch SDPA,1.3860,20
+0,128,4096,naive (materialized CUDA),8.1627,20
+0,128,4096,explicit PyTorch,2.4929,20
+0,128,8192,K1 (fwd_v1),22.8884,8
+0,128,8192,K2 (fwd_v2),13.0380,8
+0,128,8192,"K3 (fwd_v3, BR_ROWS=64)",7.3717,8
+0,128,8192,K3 32 rows (fwd_v3 default),9.1259,8
+0,128,8192,v4 (fwd_v4),9.1105,8
+0,128,8192,K4 (CuTe base),5.0852,8
+0,128,8192,K4 +padding,5.3028,8
+0,128,8192,K4 +overlap,4.5240,8
+0,128,8192,K5_CuTe (ablation build),4.5128,8
+0,128,8192,K5_CuTe 1 product,2.5144,8
+0,128,8192,K5_CuTe (library fwd_cute),4.6756,8
+0,128,8192,PyTorch SDPA,5.4569,8
+0,128,8192,naive (materialized CUDA),32.5145,8
+0,128,8192,explicit PyTorch,10.0864,8
+0,128,16384,K1 (fwd_v1),89.4274,8
+0,128,16384,K2 (fwd_v2),51.7156,8
+0,128,16384,"K3 (fwd_v3, BR_ROWS=64)",29.1779,8
+0,128,16384,K3 32 rows (fwd_v3 default),36.3602,8
+0,128,16384,v4 (fwd_v4),36.2489,8
+0,128,16384,K4 (CuTe base),20.7739,8
+0,128,16384,K4 +padding,21.1569,8
+0,128,16384,K4 +overlap,18.1105,8
+0,128,16384,K5_CuTe (ablation build),18.1151,8
+0,128,16384,K5_CuTe 1 product,10.7858,8
+0,128,16384,K5_CuTe (library fwd_cute),18.0199,8
+0,128,16384,PyTorch SDPA,21.5081,8
+0,128,16384,naive (materialized CUDA),130.1043,8
+0,128,16384,explicit PyTorch,43.7944,8
+1,128,1024,K1 (fwd_v1),0.5509,50
+1,128,1024,K2 (fwd_v2),0.3092,50
+1,128,1024,"K3 (fwd_v3, BR_ROWS=64)",0.1638,50
+1,128,1024,K3 32 rows (fwd_v3 default),0.2017,50
+1,128,1024,v4 (fwd_v4),0.1966,50
+1,128,1024,K4 (CuTe base),0.2079,50
+1,128,1024,K4 +padding,0.2079,50
+1,128,1024,K4 +overlap,0.1863,50
+1,128,1024,K5_CuTe (ablation build),0.0911,50
+1,128,1024,K5_CuTe 1 product,0.0563,50
+1,128,1024,K5_CuTe (library fwd_cute),0.0922,50
+1,128,1024,PyTorch SDPA,0.1280,50
+1,128,1024,naive (materialized CUDA),0.5160,50
+1,128,1024,explicit PyTorch,0.1075,50
+1,128,2048,K1 (fwd_v1),1.4735,20
+1,128,2048,K2 (fwd_v2),0.8264,20
+1,128,2048,"K3 (fwd_v3, BR_ROWS=64)",0.6148,20
+1,128,2048,K3 32 rows (fwd_v3 default),0.7644,20
+1,128,2048,v4 (fwd_v4),0.7629,20
+1,128,2048,K4 (CuTe base),0.4147,20
+1,128,2048,K4 +padding,0.4157,20
+1,128,2048,K4 +overlap,0.3675,20
+1,128,2048,K5_CuTe (ablation build),0.2898,20
+1,128,2048,K5_CuTe 1 product,0.1690,20
+1,128,2048,K5_CuTe (library fwd_cute),0.2937,20
+1,128,2048,PyTorch SDPA,0.4536,20
+1,128,2048,naive (materialized CUDA),1.9690,20
+1,128,2048,explicit PyTorch,0.5273,20
+1,128,4096,K1 (fwd_v1),5.7953,20
+1,128,4096,K2 (fwd_v2),3.2819,20
+1,128,4096,"K3 (fwd_v3, BR_ROWS=64)",1.8534,20
+1,128,4096,K3 32 rows (fwd_v3 default),2.2897,20
+1,128,4096,v4 (fwd_v4),2.2865,20
+1,128,4096,K4 (CuTe base),1.6435,20
+1,128,4096,K4 +padding,1.6783,20
+1,128,4096,K4 +overlap,1.4408,20
+1,128,4096,K5_CuTe (ablation build),1.0864,20
+1,128,4096,K5_CuTe 1 product,0.6236,20
+1,128,4096,K5_CuTe (library fwd_cute),1.1858,20
+1,128,4096,PyTorch SDPA,1.4100,20
+1,128,4096,naive (materialized CUDA),8.1587,20
+1,128,4096,explicit PyTorch,2.5103,20
+1,128,8192,K1 (fwd_v1),22.8896,8
+1,128,8192,K2 (fwd_v2),13.1941,8
+1,128,8192,"K3 (fwd_v3, BR_ROWS=64)",7.3334,8
+1,128,8192,K3 32 rows (fwd_v3 default),9.1274,8
+1,128,8192,v4 (fwd_v4),9.1013,8
+1,128,8192,K4 (CuTe base),5.1194,8
+1,128,8192,K4 +padding,5.3280,8
+1,128,8192,K4 +overlap,4.5512,8
+1,128,8192,K5_CuTe (ablation build),4.5487,8
+1,128,8192,K5_CuTe 1 product,2.5165,8
+1,128,8192,K5_CuTe (library fwd_cute),4.7318,8
+1,128,8192,PyTorch SDPA,5.4625,8
+1,128,8192,naive (materialized CUDA),32.5126,8
+1,128,8192,explicit PyTorch,10.1288,8
+1,128,16384,K1 (fwd_v1),89.3921,8
+1,128,16384,K2 (fwd_v2),52.0888,8
+1,128,16384,"K3 (fwd_v3, BR_ROWS=64)",29.3074,8
+1,128,16384,K3 32 rows (fwd_v3 default),36.6004,8
+1,128,16384,v4 (fwd_v4),36.5531,8
+1,128,16384,K4 (CuTe base),20.9925,8
+1,128,16384,K4 +padding,21.3299,8
+1,128,16384,K4 +overlap,18.1089,8
+1,128,16384,K5_CuTe (ablation build),18.1145,8
+1,128,16384,K5_CuTe 1 product,10.7597,8
+1,128,16384,K5_CuTe (library fwd_cute),18.2175,8
+1,128,16384,PyTorch SDPA,21.4973,8
+1,128,16384,naive (materialized CUDA),130.2006,8
+1,128,16384,explicit PyTorch,43.5389,8
+2,128,1024,K1 (fwd_v1),0.5233,50
+2,128,1024,K2 (fwd_v2),0.3020,50
+2,128,1024,"K3 (fwd_v3, BR_ROWS=64)",0.1731,50
+2,128,1024,K3 32 rows (fwd_v3 default),0.1987,50
+2,128,1024,v4 (fwd_v4),0.1987,50
+2,128,1024,K4 (CuTe base),0.2079,50
+2,128,1024,K4 +padding,0.2079,50
+2,128,1024,K4 +overlap,0.1862,50
+2,128,1024,K5_CuTe (ablation build),0.0901,50
+2,128,1024,K5_CuTe 1 product,0.0563,50
+2,128,1024,K5_CuTe (library fwd_cute),0.0922,50
+2,128,1024,PyTorch SDPA,0.1279,50
+2,128,1024,naive (materialized CUDA),0.5151,50
+2,128,1024,explicit PyTorch,0.1065,50
+2,128,2048,K1 (fwd_v1),1.4725,20
+2,128,2048,K2 (fwd_v2),0.8253,20
+2,128,2048,"K3 (fwd_v3, BR_ROWS=64)",0.6144,20
+2,128,2048,K3 32 rows (fwd_v3 default),0.7639,20
+2,128,2048,v4 (fwd_v4),0.7628,20
+2,128,2048,K4 (CuTe base),0.4137,20
+2,128,2048,K4 +padding,0.4157,20
+2,128,2048,K4 +overlap,0.3665,20
+2,128,2048,K5_CuTe (ablation build),0.2888,20
+2,128,2048,K5_CuTe 1 product,0.1679,20
+2,128,2048,K5_CuTe (library fwd_cute),0.2928,20
+2,128,2048,PyTorch SDPA,0.4526,20
+2,128,2048,naive (materialized CUDA),1.9681,20
+2,128,2048,explicit PyTorch,0.5274,20
+2,128,4096,K1 (fwd_v1),5.7923,20
+2,128,4096,K2 (fwd_v2),3.3157,20
+2,128,4096,"K3 (fwd_v3, BR_ROWS=64)",1.8533,20
+2,128,4096,K3 32 rows (fwd_v3 default),2.2979,20
+2,128,4096,v4 (fwd_v4),2.2856,20
+2,128,4096,K4 (CuTe base),1.6434,20
+2,128,4096,K4 +padding,1.6737,20
+2,128,4096,K4 +overlap,1.4396,20
+2,128,4096,K5_CuTe (ablation build),1.0879,20
+2,128,4096,K5_CuTe 1 product,0.6266,20
+2,128,4096,K5_CuTe (library fwd_cute),1.1853,20
+2,128,4096,PyTorch SDPA,1.4100,20
+2,128,4096,naive (materialized CUDA),8.1602,20
+2,128,4096,explicit PyTorch,2.5159,20
+2,128,8192,K1 (fwd_v1),22.8868,8
+2,128,8192,K2 (fwd_v2),13.2772,8
+2,128,8192,"K3 (fwd_v3, BR_ROWS=64)",7.3742,8
+2,128,8192,K3 32 rows (fwd_v3 default),9.1761,8
+2,128,8192,v4 (fwd_v4),9.1018,8
+2,128,8192,K4 (CuTe base),5.1318,8
+2,128,8192,K4 +padding,5.3606,8
+2,128,8192,K4 +overlap,4.5645,8
+2,128,8192,K5_CuTe (ablation build),4.5634,8
+2,128,8192,K5_CuTe 1 product,2.5425,8
+2,128,8192,K5_CuTe (library fwd_cute),4.6992,8
+2,128,8192,PyTorch SDPA,5.4538,8
+2,128,8192,naive (materialized CUDA),32.5094,8
+2,128,8192,explicit PyTorch,10.1806,8
+2,128,16384,K1 (fwd_v1),89.3901,8
+2,128,16384,K2 (fwd_v2),52.1856,8
+2,128,16384,"K3 (fwd_v3, BR_ROWS=64)",29.5060,8
+2,128,16384,K3 32 rows (fwd_v3 default),36.7548,8
+2,128,16384,v4 (fwd_v4),36.7078,8
+2,128,16384,K4 (CuTe base),21.0852,8
+2,128,16384,K4 +padding,21.5219,8
+2,128,16384,K4 +overlap,18.2907,8
+2,128,16384,K5_CuTe (ablation build),18.1744,8
+2,128,16384,K5_CuTe 1 product,10.8267,8
+2,128,16384,K5_CuTe (library fwd_cute),18.4484,8
+2,128,16384,PyTorch SDPA,21.6371,8
+2,128,16384,naive (materialized CUDA),131.0265,8
+2,128,16384,explicit PyTorch,43.9167,8

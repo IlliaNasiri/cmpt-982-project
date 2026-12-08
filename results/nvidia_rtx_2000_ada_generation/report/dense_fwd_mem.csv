@@ -1,0 +1,141 @@
+d,N,kernel,peak_mib
+64,1024,K1 (fwd_v1),0.25
+64,1024,K2 (fwd_v2),0.25
+64,1024,K3 (fwd_v3),0.25
+64,1024,v4 (fwd_v4),0.25
+64,1024,K4 (CuTe base),0.25
+64,1024,K4 +padding,0.25
+64,1024,K4 +overlap,0.25
+64,1024,K4 +Q in registers,0.25
+64,1024,K5_CuTe (ablation build),2.32
+64,1024,K5_CuTe 1 product,2.32
+64,1024,K5_CuTe (library fwd_cute),2.32
+64,1024,PyTorch SDPA,0.25
+64,1024,naive (materialized CUDA),4.25
+64,1024,explicit PyTorch,8.25
+64,2048,K1 (fwd_v1),0.50
+64,2048,K2 (fwd_v2),0.50
+64,2048,K3 (fwd_v3),0.50
+64,2048,v4 (fwd_v4),0.51
+64,2048,K4 (CuTe base),0.51
+64,2048,K4 +padding,0.51
+64,2048,K4 +overlap,0.51
+64,2048,K4 +Q in registers,0.51
+64,2048,K5_CuTe (ablation build),2.57
+64,2048,K5_CuTe 1 product,2.57
+64,2048,K5_CuTe (library fwd_cute),2.57
+64,2048,PyTorch SDPA,0.50
+64,2048,naive (materialized CUDA),16.51
+64,2048,explicit PyTorch,32.50
+64,4096,K1 (fwd_v1),1.00
+64,4096,K2 (fwd_v2),1.00
+64,4096,K3 (fwd_v3),1.00
+64,4096,v4 (fwd_v4),1.02
+64,4096,K4 (CuTe base),1.02
+64,4096,K4 +padding,1.02
+64,4096,K4 +overlap,1.02
+64,4096,K4 +Q in registers,1.02
+64,4096,K5_CuTe (ablation build),3.08
+64,4096,K5_CuTe 1 product,3.08
+64,4096,K5_CuTe (library fwd_cute),3.08
+64,4096,PyTorch SDPA,1.00
+64,4096,naive (materialized CUDA),65.02
+64,4096,explicit PyTorch,129.00
+64,8192,K1 (fwd_v1),2.00
+64,8192,K2 (fwd_v2),2.00
+64,8192,K3 (fwd_v3),2.00
+64,8192,v4 (fwd_v4),2.03
+64,8192,K4 (CuTe base),2.03
+64,8192,K4 +padding,2.03
+64,8192,K4 +overlap,2.03
+64,8192,K4 +Q in registers,2.03
+64,8192,K5_CuTe (ablation build),2.03
+64,8192,K5_CuTe 1 product,2.03
+64,8192,K5_CuTe (library fwd_cute),2.03
+64,8192,PyTorch SDPA,2.00
+64,8192,naive (materialized CUDA),258.03
+64,8192,explicit PyTorch,514.00
+64,16384,K1 (fwd_v1),4.00
+64,16384,K2 (fwd_v2),4.00
+64,16384,K3 (fwd_v3),4.00
+64,16384,v4 (fwd_v4),4.06
+64,16384,K4 (CuTe base),4.06
+64,16384,K4 +padding,4.06
+64,16384,K4 +overlap,4.06
+64,16384,K4 +Q in registers,4.06
+64,16384,K5_CuTe (ablation build),4.06
+64,16384,K5_CuTe 1 product,4.06
+64,16384,K5_CuTe (library fwd_cute),4.06
+64,16384,PyTorch SDPA,4.00
+64,16384,naive (materialized CUDA),1028.06
+64,16384,explicit PyTorch,2052.00
+128,1024,K1 (fwd_v1),0.50
+128,1024,K2 (fwd_v2),0.50
+128,1024,"K3 (fwd_v3, BR_ROWS=64)",0.50
+128,1024,K3 32 rows (fwd_v3 default),0.50
+128,1024,v4 (fwd_v4),0.50
+128,1024,K4 (CuTe base),0.50
+128,1024,K4 +padding,0.50
+128,1024,K4 +overlap,0.50
+128,1024,K5_CuTe (ablation build),4.57
+128,1024,K5_CuTe 1 product,4.57
+128,1024,K5_CuTe (library fwd_cute),4.57
+128,1024,PyTorch SDPA,0.50
+128,1024,naive (materialized CUDA),4.50
+128,1024,explicit PyTorch,8.50
+128,2048,K1 (fwd_v1),1.00
+128,2048,K2 (fwd_v2),1.00
+128,2048,"K3 (fwd_v3, BR_ROWS=64)",1.00
+128,2048,K3 32 rows (fwd_v3 default),1.00
+128,2048,v4 (fwd_v4),1.01
+128,2048,K4 (CuTe base),1.01
+128,2048,K4 +padding,1.01
+128,2048,K4 +overlap,1.01
+128,2048,K5_CuTe (ablation build),5.07
+128,2048,K5_CuTe 1 product,5.07
+128,2048,K5_CuTe (library fwd_cute),5.07
+128,2048,PyTorch SDPA,1.00
+128,2048,naive (materialized CUDA),17.01
+128,2048,explicit PyTorch,33.00
+128,4096,K1 (fwd_v1),2.00
+128,4096,K2 (fwd_v2),2.00
+128,4096,"K3 (fwd_v3, BR_ROWS=64)",2.00
+128,4096,K3 32 rows (fwd_v3 default),2.00
+128,4096,v4 (fwd_v4),2.02
+128,4096,K4 (CuTe base),2.02
+128,4096,K4 +padding,2.02
+128,4096,K4 +overlap,2.02
+128,4096,K5_CuTe (ablation build),6.08
+128,4096,K5_CuTe 1 product,6.08
+128,4096,K5_CuTe (library fwd_cute),6.08
+128,4096,PyTorch SDPA,2.00
+128,4096,naive (materialized CUDA),66.02
+128,4096,explicit PyTorch,130.00
+128,8192,K1 (fwd_v1),4.00
+128,8192,K2 (fwd_v2),4.00
+128,8192,"K3 (fwd_v3, BR_ROWS=64)",4.00
+128,8192,K3 32 rows (fwd_v3 default),4.00
+128,8192,v4 (fwd_v4),4.03
+128,8192,K4 (CuTe base),4.03
+128,8192,K4 +padding,4.03
+128,8192,K4 +overlap,4.03
+128,8192,K5_CuTe (ablation build),4.03
+128,8192,K5_CuTe 1 product,4.03
+128,8192,K5_CuTe (library fwd_cute),4.03
+128,8192,PyTorch SDPA,4.00
+128,8192,naive (materialized CUDA),260.03
+128,8192,explicit PyTorch,516.00
+128,16384,K1 (fwd_v1),8.00
+128,16384,K2 (fwd_v2),8.00
+128,16384,"K3 (fwd_v3, BR_ROWS=64)",8.00
+128,16384,K3 32 rows (fwd_v3 default),8.00
+128,16384,v4 (fwd_v4),8.06
+128,16384,K4 (CuTe base),8.06
+128,16384,K4 +padding,8.06
+128,16384,K4 +overlap,8.06
+128,16384,K5_CuTe (ablation build),8.06
+128,16384,K5_CuTe 1 product,8.06
+128,16384,K5_CuTe (library fwd_cute),8.06
+128,16384,PyTorch SDPA,8.00
+128,16384,naive (materialized CUDA),1032.06
+128,16384,explicit PyTorch,2056.00

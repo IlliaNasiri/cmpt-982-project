@@ -1,0 +1,61 @@
+d,N,kernel,peak_mib
+64,1024,bwd v1,0.75
+64,1024,bwd v2,0.75
+64,1024,bwd v3,0.75
+64,1024,bwd v4 (library),0.75
+64,1024,PyTorch SDPA,1.25
+64,1024,explicit autograd,12.25
+64,2048,bwd v1,1.51
+64,2048,bwd v2,1.51
+64,2048,bwd v3,1.51
+64,2048,bwd v4 (library),1.51
+64,2048,PyTorch SDPA,2.51
+64,2048,explicit autograd,48.50
+64,4096,bwd v1,3.02
+64,4096,bwd v2,3.02
+64,4096,bwd v3,3.02
+64,4096,bwd v4 (library),3.02
+64,4096,PyTorch SDPA,5.02
+64,4096,explicit autograd,193.00
+64,8192,bwd v1,6.03
+64,8192,bwd v2,6.03
+64,8192,bwd v3,6.03
+64,8192,bwd v4 (library),6.03
+64,8192,PyTorch SDPA,10.03
+64,8192,explicit autograd,770.00
+64,16384,bwd v1,12.06
+64,16384,bwd v2,12.06
+64,16384,bwd v3,12.06
+64,16384,bwd v4 (library),12.06
+64,16384,PyTorch SDPA,20.07
+64,16384,explicit autograd,3076.00
+128,1024,bwd v1,1.50
+128,1024,bwd v2,1.50
+128,1024,bwd v3,1.50
+128,1024,bwd v4 (library),1.50
+128,1024,PyTorch SDPA,2.50
+128,1024,explicit autograd,12.50
+128,2048,bwd v1,3.01
+128,2048,bwd v2,3.01
+128,2048,bwd v3,3.01
+128,2048,bwd v4 (library),3.01
+128,2048,PyTorch SDPA,5.01
+128,2048,explicit autograd,49.00
+128,4096,bwd v1,6.02
+128,4096,bwd v2,6.02
+128,4096,bwd v3,6.02
+128,4096,bwd v4 (library),6.02
+128,4096,PyTorch SDPA,10.02
+128,4096,explicit autograd,194.00
+128,8192,bwd v1,12.03
+128,8192,bwd v2,12.03
+128,8192,bwd v3,12.03
+128,8192,bwd v4 (library),12.03
+128,8192,PyTorch SDPA,20.04
+128,8192,explicit autograd,772.00
+128,16384,bwd v1,24.06
+128,16384,bwd v2,24.06
+128,16384,bwd v3,24.06
+128,16384,bwd v4 (library),24.06
+128,16384,PyTorch SDPA,40.07
+128,16384,explicit autograd,3080.00

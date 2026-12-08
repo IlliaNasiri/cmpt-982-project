@@ -1,0 +1,91 @@
+round,d,N,kernel,ms,iters
+0,64,1024,K5_CuTe fwd + bwd v4 (attention()),0.2755,50
+0,64,1024,v4 fwd + bwd v4,0.3154,50
+0,64,1024,PyTorch SDPA fwd + bwd,0.4081,50
+0,64,2048,K5_CuTe fwd + bwd v4 (attention()),1.0342,20
+0,64,2048,v4 fwd + bwd v4,1.1428,20
+0,64,2048,PyTorch SDPA fwd + bwd,1.2621,20
+0,64,4096,K5_CuTe fwd + bwd v4 (attention()),3.3024,20
+0,64,4096,v4 fwd + bwd v4,3.7100,20
+0,64,4096,PyTorch SDPA fwd + bwd,3.7837,20
+0,64,8192,K5_CuTe fwd + bwd v4 (attention()),12.8828,8
+0,64,8192,v4 fwd + bwd v4,13.6489,8
+0,64,8192,PyTorch SDPA fwd + bwd,14.5992,8
+0,64,16384,K5_CuTe fwd + bwd v4 (attention()),51.0290,8
+0,64,16384,v4 fwd + bwd v4,54.9366,8
+0,64,16384,PyTorch SDPA fwd + bwd,58.6639,8
+1,64,1024,K5_CuTe fwd + bwd v4 (attention()),0.2755,50
+1,64,1024,v4 fwd + bwd v4,0.3154,50
+1,64,1024,PyTorch SDPA fwd + bwd,0.3697,50
+1,64,2048,K5_CuTe fwd + bwd v4 (attention()),1.0322,20
+1,64,2048,v4 fwd + bwd v4,1.1418,20
+1,64,2048,PyTorch SDPA fwd + bwd,1.2605,20
+1,64,4096,K5_CuTe fwd + bwd v4 (attention()),3.3152,20
+1,64,4096,v4 fwd + bwd v4,3.6690,20
+1,64,4096,PyTorch SDPA fwd + bwd,3.7837,20
+1,64,8192,K5_CuTe fwd + bwd v4 (attention()),13.0048,8
+1,64,8192,v4 fwd + bwd v4,13.7282,8
+1,64,8192,PyTorch SDPA fwd + bwd,14.5926,8
+1,64,16384,K5_CuTe fwd + bwd v4 (attention()),51.3270,8
+1,64,16384,v4 fwd + bwd v4,55.3743,8
+1,64,16384,PyTorch SDPA fwd + bwd,58.2707,8
+2,64,1024,K5_CuTe fwd + bwd v4 (attention()),0.2755,50
+2,64,1024,v4 fwd + bwd v4,0.3154,50
+2,64,1024,PyTorch SDPA fwd + bwd,0.3707,50
+2,64,2048,K5_CuTe fwd + bwd v4 (attention()),1.0834,20
+2,64,2048,v4 fwd + bwd v4,1.1474,20
+2,64,2048,PyTorch SDPA fwd + bwd,1.2415,20
+2,64,4096,K5_CuTe fwd + bwd v4 (attention()),3.4478,20
+2,64,4096,v4 fwd + bwd v4,3.6884,20
+2,64,4096,PyTorch SDPA fwd + bwd,3.7847,20
+2,64,8192,K5_CuTe fwd + bwd v4 (attention()),13.1261,8
+2,64,8192,v4 fwd + bwd v4,13.7943,8
+2,64,8192,PyTorch SDPA fwd + bwd,14.6161,8
+2,64,16384,K5_CuTe fwd + bwd v4 (attention()),51.5410,8
+2,64,16384,v4 fwd + bwd v4,55.6395,8
+2,64,16384,PyTorch SDPA fwd + bwd,59.2870,8
+0,128,1024,K5_CuTe fwd + bwd v4 (attention()),0.6738,50
+0,128,1024,v4 fwd + bwd v4,0.7813,50
+0,128,1024,PyTorch SDPA fwd + bwd,0.5862,50
+0,128,2048,K5_CuTe fwd + bwd v4 (attention()),2.1268,20
+0,128,2048,v4 fwd + bwd v4,2.5196,20
+0,128,2048,PyTorch SDPA fwd + bwd,2.1796,20
+0,128,4096,K5_CuTe fwd + bwd v4 (attention()),8.1029,20
+0,128,4096,v4 fwd + bwd v4,9.2119,20
+0,128,4096,PyTorch SDPA fwd + bwd,6.5382,20
+0,128,8192,K5_CuTe fwd + bwd v4 (attention()),32.0189,8
+0,128,8192,v4 fwd + bwd v4,36.8660,8
+0,128,8192,PyTorch SDPA fwd + bwd,25.9239,8
+0,128,16384,K5_CuTe fwd + bwd v4 (attention()),141.8307,8
+0,128,16384,v4 fwd + bwd v4,161.4724,8
+0,128,16384,PyTorch SDPA fwd + bwd,105.4889,8
+1,128,1024,K5_CuTe fwd + bwd v4 (attention()),0.7168,50
+1,128,1024,v4 fwd + bwd v4,0.7828,50
+1,128,1024,PyTorch SDPA fwd + bwd,0.5827,50
+1,128,2048,K5_CuTe fwd + bwd v4 (attention()),2.1519,20
+1,128,2048,v4 fwd + bwd v4,2.5124,20
+1,128,2048,PyTorch SDPA fwd + bwd,2.1888,20
+1,128,4096,K5_CuTe fwd + bwd v4 (attention()),8.0998,20
+1,128,4096,v4 fwd + bwd v4,9.2355,20
+1,128,4096,PyTorch SDPA fwd + bwd,6.5423,20
+1,128,8192,K5_CuTe fwd + bwd v4 (attention()),32.2089,8
+1,128,8192,v4 fwd + bwd v4,37.0442,8
+1,128,8192,PyTorch SDPA fwd + bwd,25.9255,8
+1,128,16384,K5_CuTe fwd + bwd v4 (attention()),141.7277,8
+1,128,16384,v4 fwd + bwd v4,161.6737,8
+1,128,16384,PyTorch SDPA fwd + bwd,105.8099,8
+2,128,1024,K5_CuTe fwd + bwd v4 (attention()),0.7162,50
+2,128,1024,v4 fwd + bwd v4,0.7823,50
+2,128,1024,PyTorch SDPA fwd + bwd,0.5827,50
+2,128,2048,K5_CuTe fwd + bwd v4 (attention()),2.2088,20
+2,128,2048,v4 fwd + bwd v4,2.5334,20
+2,128,2048,PyTorch SDPA fwd + bwd,2.1821,20
+2,128,4096,K5_CuTe fwd + bwd v4 (attention()),8.2120,20
+2,128,4096,v4 fwd + bwd v4,9.2314,20
+2,128,4096,PyTorch SDPA fwd + bwd,6.5464,20
+2,128,8192,K5_CuTe fwd + bwd v4 (attention()),32.3697,8
+2,128,8192,v4 fwd + bwd v4,37.0775,8
+2,128,8192,PyTorch SDPA fwd + bwd,25.9625,8
+2,128,16384,K5_CuTe fwd + bwd v4 (attention()),142.1076,8
+2,128,16384,v4 fwd + bwd v4,161.5944,8
+2,128,16384,PyTorch SDPA fwd + bwd,105.7540,8
