@@ -43,14 +43,15 @@ def check(N, d, kind, forward):
     o_ref = reference(q64, k64, v64, mask)
     grads_ref = torch.autograd.grad(o_ref, (q64, k64, v64), do.double())
 
-    q, k, v = (t.clone().requires_grad_() for t in (q, k, v))
-    o = attention(q, k, v, mask, forward)
-    grads = torch.autograd.grad(o, (q, k, v), do)
+    for backward in ("cute", "v4"):   # the default backward (bwd_cute) and the CUDA-core one
+        qg, kg, vg = (t.clone().requires_grad_() for t in (q, k, v))
+        o = attention(qg, kg, vg, mask, forward, backward)
+        grads = torch.autograd.grad(o, (qg, kg, vg), do)
 
-    assert (o - o_ref).abs().max() < FWD_TOL
-    for name, g, g_ref in zip("qkv", grads, grads_ref):
-        err = (g - g_ref).abs().max() / g_ref.abs().max().clamp_min(1e-3)   # floor: some gradients are exactly 0 (e.g. N=1)
-        assert err < BWD_TOL, f"d{name}: rel err {err:.2e}"
+        assert (o - o_ref).abs().max() < FWD_TOL
+        for name, g, g_ref in zip("qkv", grads, grads_ref):
+            err = (g - g_ref).abs().max() / g_ref.abs().max().clamp_min(1e-3)   # floor: some gradients are exactly 0 (e.g. N=1)
+            assert err < BWD_TOL, f"{backward} d{name}: rel err {err:.2e}"
 
 
 @pytest.mark.parametrize("d", [64, 128])

@@ -37,7 +37,8 @@ bash run_all.sh                           # install, test, all benchmarks, plots
 | `csrc/fwd_k4_ablate.cu` | K4 → K5_CuTe ablation builds of the tensor-core forward, one optimization per compile switch (benchmark-only) |
 | `csrc/naive.cu` | Materialized baseline: S = QKᵀ stored N × N, softmax, P·V (benchmark-only) |
 | `csrc/fwd_v4.cu` | **Forward v4**: register-tiled, online softmax, `template <int D, bool SPARSE>`, saves logsumexp |
-| `csrc/bwd_v4.cu` | **Backward v4 (library)**: one fused kernel per key block (FA2-style), dQ via `atomicAdd`, same template |
+| `csrc/bwd_cute.cu` | **Backward, library default (B5, bwd_cute)**: tensor cores with 3xTF32, written with CuTe; dense or block-sparse; `attention(..., backward="v4")` selects bwd_v4 instead |
+| `csrc/bwd_v4.cu` | **Backward v4**: one fused kernel per key block (FA2-style), dQ via `atomicAdd`, same template |
 | `csrc/fwd_v1..v3.cu`, `csrc/bwd_v1..v3.cu` | Earlier versions v1–v3 of each pass (benchmark-only; see the history tables below) |
 | `csrc/rowdot.cuh` | `D_i = dO_i · O_i`, the precomputed row sum used by softmax backward |
 | `csrc/common.cuh`, `flash_attn.h`, `bindings.cpp` | Shared helpers, host API, Python binding |

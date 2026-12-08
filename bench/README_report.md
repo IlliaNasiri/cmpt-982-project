@@ -137,3 +137,10 @@ is in the report's `SUMMARY.md` ("Block-sparse baseline"). FlexAttention / ours:
 python -I bench/sparse_flex_sweep.py results/<gpu>/sparse_flex      # ~5 min
 python3 bench/summarize_report.py results/<gpu>/report              # picks up ../sparse_flex
 ```
+
+## Default backward (Dec 7, after the runs above)
+
+`attention()` now uses the tensor-core backward `bwd_cute` (B5) by default; `backward="v4"` selects the CUDA-core
+`bwd_v4`. The results above were measured before this change, so rows labelled "(attention())" there mean K5_CuTe +
+bwd v4; the library's default forward + backward is now the "K5_CuTe fwd + bwd_cute" row (N = 16384: 35.3 / 84.8 ms,
+1.67× / 1.25× PyTorch SDPA FP32 at d = 64 / 128). tests/test_flash_attn.py checks every case with both backwards.

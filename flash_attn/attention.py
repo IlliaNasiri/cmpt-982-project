@@ -1,7 +1,7 @@
 """Single-head FP32 FlashAttention (scale 1/sqrt(d), head dim 64 or 128) as a torch autograd function.
 Forward: the tensor-core kernel (fwd_cute.cu, 3xTF32: FP32 accuracy and range) by default, or forward="v4" for the
-CUDA-core kernel (fwd_v4.cu). Backward: bwd_v4.cu by default, or backward="cute" for the tensor-core kernel
-(bwd_cute.cu). Both forwards save the same lse, so either feeds either backward."""
+CUDA-core kernel (fwd_v4.cu). Backward: the tensor-core kernel (bwd_cute.cu) by default, or backward="v4" for the
+CUDA-core kernel (bwd_v4.cu). Both forwards save the same lse, so either feeds either backward."""
 import math
 import torch
 from . import _C
@@ -30,10 +30,10 @@ FORWARDS = {"cute": _C.fwd_cute, "v4": _C.fwd}
 BACKWARDS = {"v4": _C.bwd, "cute": _C.bwd_cute}
 
 
-def attention(q, k, v, block_mask=None, forward="cute", backward="v4"):
+def attention(q, k, v, block_mask=None, forward="cute", backward="cute"):
     """softmax(q k^T / sqrt(d)) v for (N, d) fp32 CUDA tensors. block_mask: optional bool (nB, nB) CUDA tensor
     (see masks.py); masked-out blocks are skipped. Query rows that keep nothing give 0.
-    forward: "cute" (tensor cores, default) or "v4" (CUDA cores). backward: "v4" (CUDA cores, default) or "cute"."""
+    forward: "cute" (tensor cores, default) or "v4" (CUDA cores). backward: "cute" (tensor cores, default) or "v4" (CUDA cores)."""
     if block_mask is not None and block_mask.shape != (num_blocks(q.shape[0]),) * 2:
         raise ValueError(f"block_mask must have shape {(num_blocks(q.shape[0]),) * 2}, got {tuple(block_mask.shape)}")
     if forward not in FORWARDS:
