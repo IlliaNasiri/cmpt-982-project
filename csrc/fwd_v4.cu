@@ -4,7 +4,7 @@
 // Thread layout:  tx = tid & 7  -> keys  tx + 8*j      (j = 0..3)      of each key tile
 //                 ty = tid >> 3 -> rows  ty*TM + i     (i = 0..TM-1)   of the query tile
 // Each thread keeps a TM x 4 tile of S and a TM x D/8 tile of O in registers, so every 128-bit shared load
-// feeds many FMAs (earlier versions were bound by the shared-memory pipe). A row's 32 scores sit in
+// feeds many FMAs (v1/v2 were bound by the shared-memory pipe). A row's 32 scores sit in
 // 8 consecutive lanes, so the row max is a 3-step shuffle; the row sum stays per-lane until the end.
 // Shared memory: Q tile (pre-scaled, resident), K tile (padded rows -> conflict-free float4 loads), V tile;
 // P is written transposed over the K tile once S is done.
@@ -15,6 +15,7 @@
 // counter t = 0..n_tiles-1 that differs only in how t maps to the key offset j0, so the dense instance compiles
 // to the old v3 kernel (same registers, same time). The loop shape matters: a sparse loop starting at a
 // loaded t_begin, or with a skip branch, was 5-12% slower at d=128 than this one (~2-3%).
+#include "flash_attn.h"
 #include "common.cuh"
 
 namespace {

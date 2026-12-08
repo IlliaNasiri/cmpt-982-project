@@ -6,4 +6,4 @@ tests/test_flash_attn.py::test_attention[dense-1-64]
     return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-97 passed, 1 warning in 2.03s
+97 passed, 1 warning in 2.00s

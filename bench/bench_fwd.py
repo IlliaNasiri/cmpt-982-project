@@ -1,15 +1,17 @@
-"""Forward pass: the library, PyTorch SDPA, PyTorch explicit attention.
+"""Forward pass: versions v1-v3 (csrc/fwd_v1..v3.cu), v4 = the library, PyTorch SDPA, PyTorch explicit attention.
 Columns of each row: time (median ms), TFLOPS = 4 N^2 d / time, extra memory, max abs error vs ground truth.
     python bench/bench_fwd.py"""
 import torch
-from common import (SIZES, fits, ground_truth, iters_for, make, peak_mib, print_table,
+from common import (SIZES, experiments, fits, ground_truth, iters_for, load_experiment, make, peak_mib, print_table,
                     reference, save_json, sdpa, time_ms)
 from flash_attn import attention
 
 rows = []
 print(f"GPU: {torch.cuda.get_device_name()}  torch {torch.__version__}")
 for d in (64, 128):
-    variants = dict(library=attention, sdpa=sdpa, explicit=reference)
+    exts = {label: load_experiment(path, d) for label, path in experiments("fwd").items()}
+    variants = {label: (lambda q, k, v, e=e: e.forward(q, k, v)) for label, e in exts.items()}
+    variants.update(**{"v4 (library)": attention}, sdpa=sdpa, explicit=reference)
     for N in SIZES:
         q, k, v = make(N, d)
         truth, _ = ground_truth(q, k, v)

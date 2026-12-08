@@ -5,8 +5,6 @@
 #include <c10/cuda/CUDAStream.h>
 #include <cuda_runtime.h>
 
-using OptT = c10::optional<at::Tensor>;
-
 namespace fa {
 
 constexpr int NT = 128;                  // threads per block, every kernel

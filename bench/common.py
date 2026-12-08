@@ -1,8 +1,9 @@
-"""Shared benchmark helpers: timing, memory, SDPA wrappers, reference results, JSON output."""
-import json, os, re, statistics, sys
+"""Shared benchmark helpers: timing, memory, experiment loading, SDPA wrappers, reference results, JSON output."""
+import glob, json, os, re, statistics, sys
 import torch
 import torch.nn.functional as F
 from torch.nn.attention import SDPBackend, sdpa_kernel
+from torch.utils.cpp_extension import load
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -50,6 +51,18 @@ def peak_mib(fn):
 def fits(N, copies):
     """Would `copies` N x N fp32 matrices fit in 70% of GPU memory? (guards the explicit-attention baseline)"""
     return 4 * N * N * copies < 0.7 * torch.cuda.get_device_properties(0).total_memory
+
+
+# ---------------------------------------------------------------- csrc/<kind>_v1..v3.cu (v4 is the library)
+def experiments(kind):
+    """{label: path} of the benchmark-only versions csrc/<kind>_v1..v3.cu, labels from the file names."""
+    paths = sorted(glob.glob(os.path.join(ROOT, "csrc", f"{kind}_v[123].cu")))
+    return {os.path.basename(p)[:-3]: p for p in paths}
+
+
+def load_experiment(path, d, *flags):
+    name = f"exp_{os.path.basename(path)[:-3]}_d{d}"
+    return load(name=name, sources=[path], extra_cuda_cflags=[f"-DHEAD_DIM={d}", "-O3", *flags], verbose=False)
 
 
 # ---------------------------------------------------------------- PyTorch baselines

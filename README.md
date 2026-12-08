@@ -31,9 +31,11 @@ bash run_all.sh                           # install, test, all benchmarks, plots
 
 | Path | What it is |
 |---|---|
-| `csrc/fwd.cu` | Forward kernel: register-tiled, online softmax, `template <int D, bool SPARSE>`, saves logsumexp |
-| `csrc/bwd.cu` | Backward kernel: one fused kernel per key block (FA2-style), dQ via `atomicAdd`, same template |
-| `csrc/common.cuh`, `csrc/bindings.cpp` | Shared helpers; host API and Python binding |
+| `csrc/fwd_v4.cu` | **Forward v4 (library)**: register-tiled, online softmax, `template <int D, bool SPARSE>`, saves logsumexp |
+| `csrc/bwd_v4.cu` | **Backward v4 (library)**: one fused kernel per key block (FA2-style), dQ via `atomicAdd`, same template |
+| `csrc/fwd_v1..v3.cu`, `csrc/bwd_v1..v3.cu` | Earlier versions v1–v3 of each pass (benchmark-only; see the history tables below) |
+| `csrc/rowdot.cuh` | `D_i = dO_i · O_i`, the precomputed row sum used by softmax backward |
+| `csrc/common.cuh`, `flash_attn.h`, `bindings.cpp` | Shared helpers, host API, Python binding |
 | `flash_attn/` | `attention()` (autograd function), `reference()` (materialized PyTorch), mask builders |
 | `bench/` | `bench_fwd.py`, `bench_bwd.py`, `bench_sparse.py`, `plot.py` |
 | `tests/` | pytest correctness suite |
@@ -41,16 +43,16 @@ bash run_all.sh                           # install, test, all benchmarks, plots
 
 ## How it works
 
-**Forward** (`csrc/fwd.cu`). Each CTA of 128 threads keeps one tile of Q in shared memory: 64 rows at d = 64,
+**Forward** (`csrc/fwd_v4.cu`). Each CTA of 128 threads keeps one tile of Q in shared memory: 64 rows at d = 64,
 32 rows at d = 128. It streams K and V through shared memory, 32 keys at a time. Each thread holds a 4×4
 (or 2×4) tile of scores and a slice of the output in registers. Every 128-bit shared-memory load therefore feeds
 many FMAs. The softmax is computed online, with a running max and sum per row. The kernel writes O and the row
 logsumexp `lse`.
 
-**Backward** (`csrc/bwd.cu`). Each CTA owns a block of keys and streams all queries past it. It rebuilds
+**Backward** (`csrc/bwd_v4.cu`). Each CTA owns a block of keys and streams all queries past it. It rebuilds
 `P = exp(S − lse)` one tile at a time, and keeps dK and dV in registers. dQ, which needs a sum over all keys, is
 accumulated with `atomicAdd`. Fusing everything into one kernel computes S and dP once instead of twice. With the
-same block size, that is 1.2× (d = 64) and 1.4× (d = 128) faster than our earlier two-kernel version.
+same block size, that is 1.2× (d = 64) and 1.4× (d = 128) faster than the two-kernel version (bwd v3).
 
 **Block-sparse.** The mask is defined on 64×64 blocks: `block_mask` is a bool tensor of shape (⌈N/64⌉, ⌈N/64⌉).
 `flash_attn.block_lists` turns it into a CSR list per query block for the forward and a CSC list per key block for
@@ -58,20 +60,21 @@ the backward. The dense and sparse kernels share one loop body, a template flag,
 they visit. Skipped blocks are never loaded, and the dense path compiles to the same code as before.
 Rows that keep no block get O = 0 and zero gradients.
 
-**Optimisation history** (N = 16384, RTX 4070 Laptop; earlier versions are described in the report):
+**Optimisation history** (N = 16384, the time ratio is measured on the RTX 4070 Laptop; details in the report):
 
 | Version | Change | fwd d=64 | fwd d=128 |
 |---|---|---|---|
 | fwd v1 | warp owns 8 rows, lane = key, shuffles to broadcast P | 28.6 ms | 57.1 ms |
 | fwd v2 | float4 shared loads, P staged in smem, deferred row-sum | 11.1 ms | 32.6 ms |
-| **library** | register tiling: each thread owns a TM×4 score tile | **8.4 ms** | **22.1 ms** |
+| fwd v3 | register tiling: each thread owns a TM×4 score tile | 8.4 ms | 22.1 ms |
+| **fwd v4 (library)** | v3 templated on d, saves lse, block-sparse support | **8.4 ms** | **22.1 ms** |
 
 | Version | Change | bwd d=64 | bwd d=128 |
 |---|---|---|---|
 | bwd v1 | two kernels (dQ; dK/dV), warp-per-rows layout | 92.3 ms | 221.8 ms |
 | bwd v2 | float4 loads, ds staged in smem | 61.8 ms | 226.4 ms |
 | bwd v3 | register tiling (same layout as forward) | 39.1 ms | 98.2 ms |
-| **library** | one fused kernel, dQ via atomics | **28.1 ms** | **69.4 ms** |
+| **bwd v4 (library)** | one fused kernel, dQ via atomics | **28.1 ms** | **69.4 ms** |
 
 ## Results
 

@@ -30,7 +30,7 @@ def lines(axes, rows, y, ylabel, x="N"):
         for variant in dict.fromkeys(r["variant"] for r in rows):
             xs, ys = series(rows, d, variant, x, y)
             if xs:
-                ax.plot(xs, ys, "o-", label=variant, linewidth=2.5 if variant == "library" else 1.2)
+                ax.plot(xs, ys, "o-", label=variant, linewidth=2.5 if variant.startswith("v4") else 1.2)
         ax.set(xscale="log", yscale="log", xlabel=x, ylabel=ylabel, title=f"d = {d}")
         ax.grid(alpha=0.3)
     axes[0].legend(fontsize=7)

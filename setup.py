@@ -8,7 +8,7 @@ setup(
     packages=["flash_attn"],
     ext_modules=[CUDAExtension(
         "flash_attn._C",
-        ["csrc/fwd.cu", "csrc/bwd.cu", "csrc/bindings.cpp"],
+        ["csrc/fwd_v4.cu", "csrc/bwd_v4.cu", "csrc/bindings.cpp"],
         extra_compile_args={"cxx": ["-O3"], "nvcc": ["-O3"]},
     )],
     cmdclass={"build_ext": BuildExtension},
