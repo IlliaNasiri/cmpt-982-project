@@ -2,10 +2,13 @@ pass,d,N,mask,case,kernel,out,max_abs,rel_l2,max_rel,nonfinite
 fwd,64,4096,all blocks,randn,sparse K5_CuTe,O,1.544e-07,5.486e-07,1.047e-06,0
 fwd,64,4096,all blocks,randn,v4 sparse,O,3.460e-07,1.168e-06,2.346e-06,0
 fwd,64,4096,all blocks,randn,PyTorch SDPA + mask,O,3.581e-07,9.131e-07,2.428e-06,0
-bwd,64,4096,all blocks,randn,v4 sparse bwd,dQ,2.219e-07,6.554e-07,1.232e-06,0
+bwd,64,4096,all blocks,randn,v4 sparse bwd,dQ,2.219e-07,6.553e-07,1.232e-06,0
 bwd,64,4096,all blocks,randn,v4 sparse bwd,dK,5.214e-07,1.303e-06,2.922e-06,0
 bwd,64,4096,all blocks,randn,v4 sparse bwd,dV,4.080e-07,1.333e-06,1.985e-06,0
-bwd,64,4096,all blocks,randn,PyTorch SDPA + mask,dQ,4.039e-07,1.200e-06,2.241e-06,0
+bwd,64,4096,all blocks,randn,bwd_cute sparse,dQ,3.185e-07,7.267e-07,1.767e-06,0
+bwd,64,4096,all blocks,randn,bwd_cute sparse,dK,1.921e-07,6.969e-07,1.076e-06,0
+bwd,64,4096,all blocks,randn,bwd_cute sparse,dV,2.033e-07,7.090e-07,9.892e-07,0
+bwd,64,4096,all blocks,randn,PyTorch SDPA + mask,dQ,4.039e-07,1.201e-06,2.241e-06,0
 bwd,64,4096,all blocks,randn,PyTorch SDPA + mask,dK,4.413e-07,1.185e-06,2.473e-06,0
 bwd,64,4096,all blocks,randn,PyTorch SDPA + mask,dV,4.781e-07,9.735e-07,2.326e-06,0
 bwd,64,4096,all blocks,randn,explicit masked autograd,dQ,2.075e-07,5.819e-07,1.151e-06,0
@@ -14,7 +17,10 @@ bwd,64,4096,all blocks,randn,explicit masked autograd,dV,9.701e-08,4.481e-07,4.7
 e2e,64,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.219e-07,6.554e-07,1.232e-06,0
 e2e,64,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,5.214e-07,1.303e-06,2.922e-06,0
 e2e,64,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.080e-07,1.333e-06,1.985e-06,0
-e2e,64,4096,all blocks,randn,v4 sparse fwd + bwd,dQ,1.921e-07,5.380e-07,1.066e-06,0
+e2e,64,4096,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dQ,3.036e-07,7.269e-07,1.685e-06,0
+e2e,64,4096,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.921e-07,6.969e-07,1.076e-06,0
+e2e,64,4096,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.033e-07,7.090e-07,9.892e-07,0
+e2e,64,4096,all blocks,randn,v4 sparse fwd + bwd,dQ,1.921e-07,5.377e-07,1.066e-06,0
 e2e,64,4096,all blocks,randn,v4 sparse fwd + bwd,dK,5.959e-07,1.245e-06,3.339e-06,0
 e2e,64,4096,all blocks,randn,v4 sparse fwd + bwd,dV,3.186e-07,1.259e-06,1.550e-06,0
 e2e,64,4096,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,4.039e-07,1.200e-06,2.241e-06,0
@@ -26,16 +32,22 @@ fwd,64,4096,random 50%,randn,PyTorch SDPA + mask,O,5.062e-07,8.720e-07,1.855e-06
 bwd,64,4096,random 50%,randn,v4 sparse bwd,dQ,2.819e-07,6.187e-07,1.212e-06,0
 bwd,64,4096,random 50%,randn,v4 sparse bwd,dK,4.598e-07,1.025e-06,1.513e-06,0
 bwd,64,4096,random 50%,randn,v4 sparse bwd,dV,3.958e-07,1.028e-06,1.097e-06,0
+bwd,64,4096,random 50%,randn,bwd_cute sparse,dQ,5.463e-07,7.057e-07,2.349e-06,0
+bwd,64,4096,random 50%,randn,bwd_cute sparse,dK,4.052e-07,6.639e-07,1.333e-06,0
+bwd,64,4096,random 50%,randn,bwd_cute sparse,dV,3.605e-07,6.475e-07,9.992e-07,0
 bwd,64,4096,random 50%,randn,PyTorch SDPA + mask,dQ,7.145e-07,1.162e-06,3.072e-06,0
 bwd,64,4096,random 50%,randn,PyTorch SDPA + mask,dK,7.504e-07,1.155e-06,2.469e-06,0
 bwd,64,4096,random 50%,randn,PyTorch SDPA + mask,dV,1.046e-06,9.255e-07,2.899e-06,0
 bwd,64,4096,random 50%,randn,explicit masked autograd,dQ,2.673e-07,4.807e-07,1.149e-06,0
 bwd,64,4096,random 50%,randn,explicit masked autograd,dK,2.364e-07,4.156e-07,7.779e-07,0
 bwd,64,4096,random 50%,randn,explicit masked autograd,dV,1.521e-07,3.932e-07,4.215e-07,0
-e2e,64,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.819e-07,6.186e-07,1.212e-06,0
+e2e,64,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.819e-07,6.187e-07,1.212e-06,0
 e2e,64,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,4.598e-07,1.025e-06,1.513e-06,0
 e2e,64,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,3.958e-07,1.028e-06,1.097e-06,0
-e2e,64,4096,random 50%,randn,v4 sparse fwd + bwd,dQ,2.300e-07,4.917e-07,9.891e-07,0
+e2e,64,4096,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,5.463e-07,7.055e-07,2.349e-06,0
+e2e,64,4096,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dK,4.052e-07,6.639e-07,1.333e-06,0
+e2e,64,4096,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dV,3.605e-07,6.475e-07,9.992e-07,0
+e2e,64,4096,random 50%,randn,v4 sparse fwd + bwd,dQ,2.300e-07,4.918e-07,9.891e-07,0
 e2e,64,4096,random 50%,randn,v4 sparse fwd + bwd,dK,4.265e-07,9.500e-07,1.403e-06,0
 e2e,64,4096,random 50%,randn,v4 sparse fwd + bwd,dV,3.674e-07,9.477e-07,1.018e-06,0
 e2e,64,4096,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,7.145e-07,1.162e-06,3.072e-06,0
@@ -47,15 +59,21 @@ fwd,64,4096,random 25%,randn,PyTorch SDPA + mask,O,6.193e-07,8.300e-07,1.565e-06
 bwd,64,4096,random 25%,randn,v4 sparse bwd,dQ,5.315e-07,5.582e-07,1.123e-06,0
 bwd,64,4096,random 25%,randn,v4 sparse bwd,dK,7.506e-07,7.990e-07,1.180e-06,0
 bwd,64,4096,random 25%,randn,v4 sparse bwd,dV,6.155e-07,7.938e-07,1.683e-06,0
+bwd,64,4096,random 25%,randn,bwd_cute sparse,dQ,8.853e-07,6.758e-07,1.872e-06,0
+bwd,64,4096,random 25%,randn,bwd_cute sparse,dK,1.004e-06,6.149e-07,1.577e-06,0
+bwd,64,4096,random 25%,randn,bwd_cute sparse,dV,5.529e-07,5.866e-07,1.512e-06,0
 bwd,64,4096,random 25%,randn,PyTorch SDPA + mask,dQ,9.747e-07,1.109e-06,2.061e-06,0
 bwd,64,4096,random 25%,randn,PyTorch SDPA + mask,dK,1.451e-06,1.109e-06,2.280e-06,0
 bwd,64,4096,random 25%,randn,PyTorch SDPA + mask,dV,6.828e-07,8.595e-07,1.867e-06,0
 bwd,64,4096,random 25%,randn,explicit masked autograd,dQ,3.715e-07,4.191e-07,7.853e-07,0
 bwd,64,4096,random 25%,randn,explicit masked autograd,dK,5.390e-07,3.864e-07,8.471e-07,0
 bwd,64,4096,random 25%,randn,explicit masked autograd,dV,2.705e-07,3.583e-07,7.396e-07,0
-e2e,64,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,5.315e-07,5.582e-07,1.123e-06,0
+e2e,64,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,5.315e-07,5.581e-07,1.123e-06,0
 e2e,64,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,7.506e-07,7.990e-07,1.180e-06,0
 e2e,64,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.155e-07,7.938e-07,1.683e-06,0
+e2e,64,4096,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,8.853e-07,6.759e-07,1.872e-06,0
+e2e,64,4096,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.004e-06,6.149e-07,1.577e-06,0
+e2e,64,4096,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dV,5.529e-07,5.866e-07,1.512e-06,0
 e2e,64,4096,random 25%,randn,v4 sparse fwd + bwd,dQ,2.381e-07,3.962e-07,5.033e-07,0
 e2e,64,4096,random 25%,randn,v4 sparse fwd + bwd,dK,5.851e-07,6.948e-07,9.196e-07,0
 e2e,64,4096,random 25%,randn,v4 sparse fwd + bwd,dV,4.439e-07,6.890e-07,1.214e-06,0
@@ -71,15 +89,21 @@ fwd,64,4096,random 10%,randn,PyTorch SDPA + mask,O,1.239e-06,7.941e-07,1.706e-06
 bwd,64,4096,random 10%,randn,v4 sparse bwd,dQ,8.852e-07,5.280e-07,1.313e-06,0
 bwd,64,4096,random 10%,randn,v4 sparse bwd,dK,1.165e-06,6.498e-07,1.375e-06,0
 bwd,64,4096,random 10%,randn,v4 sparse bwd,dV,5.888e-07,6.401e-07,9.363e-07,0
+bwd,64,4096,random 10%,randn,bwd_cute sparse,dQ,1.181e-06,6.441e-07,1.752e-06,0
+bwd,64,4096,random 10%,randn,bwd_cute sparse,dK,1.100e-06,5.781e-07,1.297e-06,0
+bwd,64,4096,random 10%,randn,bwd_cute sparse,dV,9.739e-07,5.727e-07,1.549e-06,0
 bwd,64,4096,random 10%,randn,PyTorch SDPA + mask,dQ,1.619e-06,1.061e-06,2.402e-06,0
 bwd,64,4096,random 10%,randn,PyTorch SDPA + mask,dK,2.392e-06,1.069e-06,2.822e-06,0
 bwd,64,4096,random 10%,randn,PyTorch SDPA + mask,dV,1.182e-06,8.451e-07,1.880e-06,0
 bwd,64,4096,random 10%,randn,explicit masked autograd,dQ,6.476e-07,3.710e-07,9.610e-07,0
 bwd,64,4096,random 10%,randn,explicit masked autograd,dK,5.626e-07,3.561e-07,6.638e-07,0
 bwd,64,4096,random 10%,randn,explicit masked autograd,dV,4.762e-07,3.297e-07,7.572e-07,0
-e2e,64,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,8.852e-07,5.280e-07,1.313e-06,0
+e2e,64,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,8.852e-07,5.279e-07,1.313e-06,0
 e2e,64,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.165e-06,6.498e-07,1.375e-06,0
 e2e,64,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,5.888e-07,6.401e-07,9.363e-07,0
+e2e,64,4096,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.181e-06,6.441e-07,1.752e-06,0
+e2e,64,4096,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.100e-06,5.781e-07,1.297e-06,0
+e2e,64,4096,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dV,9.739e-07,5.727e-07,1.549e-06,0
 e2e,64,4096,random 10%,randn,v4 sparse fwd + bwd,dQ,3.558e-07,3.559e-07,5.280e-07,0
 e2e,64,4096,random 10%,randn,v4 sparse fwd + bwd,dK,6.984e-07,5.256e-07,8.240e-07,0
 e2e,64,4096,random 10%,randn,v4 sparse fwd + bwd,dV,5.597e-07,5.249e-07,8.900e-07,0
@@ -92,6 +116,9 @@ fwd,64,4096,causal,randn,PyTorch SDPA + mask,O,8.888e-07,7.946e-07,1.094e-06,0
 bwd,64,4096,causal,randn,v4 sparse bwd,dQ,4.939e-07,5.222e-07,5.228e-07,0
 bwd,64,4096,causal,randn,v4 sparse bwd,dK,5.213e-06,1.517e-06,3.532e-06,0
 bwd,64,4096,causal,randn,v4 sparse bwd,dV,3.359e-06,1.546e-06,3.182e-06,0
+bwd,64,4096,causal,randn,bwd_cute sparse,dQ,8.457e-07,6.226e-07,8.951e-07,0
+bwd,64,4096,causal,randn,bwd_cute sparse,dK,1.095e-06,6.143e-07,7.419e-07,0
+bwd,64,4096,causal,randn,bwd_cute sparse,dV,9.662e-07,6.112e-07,9.153e-07,0
 bwd,64,4096,causal,randn,PyTorch SDPA + mask,dQ,1.363e-06,1.064e-06,1.443e-06,0
 bwd,64,4096,causal,randn,PyTorch SDPA + mask,dK,1.667e-06,1.081e-06,1.129e-06,0
 bwd,64,4096,causal,randn,PyTorch SDPA + mask,dV,1.644e-06,8.450e-07,1.558e-06,0
@@ -101,6 +128,9 @@ bwd,64,4096,causal,randn,explicit masked autograd,dV,8.612e-07,4.458e-07,8.158e-
 e2e,64,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,4.939e-07,5.222e-07,5.228e-07,0
 e2e,64,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,5.213e-06,1.517e-06,3.532e-06,0
 e2e,64,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,3.359e-06,1.546e-06,3.182e-06,0
+e2e,64,4096,causal,randn,sparse K5_CuTe fwd + bwd_cute,dQ,8.457e-07,6.225e-07,8.951e-07,0
+e2e,64,4096,causal,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.095e-06,6.143e-07,7.419e-07,0
+e2e,64,4096,causal,randn,sparse K5_CuTe fwd + bwd_cute,dV,9.662e-07,6.112e-07,9.153e-07,0
 e2e,64,4096,causal,randn,v4 sparse fwd + bwd,dQ,3.933e-07,3.834e-07,4.163e-07,0
 e2e,64,4096,causal,randn,v4 sparse fwd + bwd,dK,5.929e-06,1.485e-06,4.016e-06,0
 e2e,64,4096,causal,randn,v4 sparse fwd + bwd,dV,3.411e-06,1.496e-06,3.231e-06,0
@@ -113,6 +143,9 @@ fwd,64,4096,sliding window 2,randn,PyTorch SDPA + mask,O,1.607e-06,7.470e-07,1.5
 bwd,64,4096,sliding window 2,randn,v4 sparse bwd,dQ,1.514e-06,5.076e-07,1.442e-06,0
 bwd,64,4096,sliding window 2,randn,v4 sparse bwd,dK,1.712e-06,5.418e-07,1.121e-06,0
 bwd,64,4096,sliding window 2,randn,v4 sparse bwd,dV,9.653e-07,5.157e-07,8.171e-07,0
+bwd,64,4096,sliding window 2,randn,bwd_cute sparse,dQ,1.037e-06,6.054e-07,9.878e-07,0
+bwd,64,4096,sliding window 2,randn,bwd_cute sparse,dK,1.005e-06,5.380e-07,6.580e-07,0
+bwd,64,4096,sliding window 2,randn,bwd_cute sparse,dV,1.439e-06,5.330e-07,1.218e-06,0
 bwd,64,4096,sliding window 2,randn,PyTorch SDPA + mask,dQ,2.030e-06,1.017e-06,1.933e-06,0
 bwd,64,4096,sliding window 2,randn,PyTorch SDPA + mask,dK,2.342e-06,1.023e-06,1.534e-06,0
 bwd,64,4096,sliding window 2,randn,PyTorch SDPA + mask,dV,1.916e-06,8.053e-07,1.622e-06,0
@@ -122,6 +155,9 @@ bwd,64,4096,sliding window 2,randn,explicit masked autograd,dV,8.877e-07,3.498e-
 e2e,64,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.514e-06,5.076e-07,1.442e-06,0
 e2e,64,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.712e-06,5.418e-07,1.121e-06,0
 e2e,64,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,9.653e-07,5.157e-07,8.171e-07,0
+e2e,64,4096,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.037e-06,6.054e-07,9.878e-07,0
+e2e,64,4096,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.005e-06,5.380e-07,6.580e-07,0
+e2e,64,4096,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.439e-06,5.330e-07,1.218e-06,0
 e2e,64,4096,sliding window 2,randn,v4 sparse fwd + bwd,dQ,5.879e-07,3.294e-07,5.598e-07,0
 e2e,64,4096,sliding window 2,randn,v4 sparse fwd + bwd,dK,9.911e-07,3.835e-07,6.491e-07,0
 e2e,64,4096,sliding window 2,randn,v4 sparse fwd + bwd,dV,7.681e-07,3.739e-07,6.502e-07,0
@@ -131,19 +167,25 @@ e2e,64,4096,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dV,1.916e-06,8.
 fwd,64,8192,all blocks,randn,sparse K5_CuTe,O,1.353e-07,6.412e-07,1.416e-06,0
 fwd,64,8192,all blocks,randn,v4 sparse,O,3.819e-07,1.645e-06,3.994e-06,0
 fwd,64,8192,all blocks,randn,PyTorch SDPA + mask,O,2.356e-07,9.486e-07,2.464e-06,0
-bwd,64,8192,all blocks,randn,v4 sparse bwd,dQ,1.847e-07,7.138e-07,1.716e-06,0
+bwd,64,8192,all blocks,randn,v4 sparse bwd,dQ,1.847e-07,7.137e-07,1.716e-06,0
 bwd,64,8192,all blocks,randn,v4 sparse bwd,dK,3.748e-07,1.736e-06,2.052e-06,0
 bwd,64,8192,all blocks,randn,v4 sparse bwd,dV,3.912e-07,1.720e-06,3.002e-06,0
-bwd,64,8192,all blocks,randn,PyTorch SDPA + mask,dQ,2.662e-07,1.245e-06,2.474e-06,0
+bwd,64,8192,all blocks,randn,bwd_cute sparse,dQ,1.871e-07,7.845e-07,1.738e-06,0
+bwd,64,8192,all blocks,randn,bwd_cute sparse,dK,1.343e-07,7.655e-07,7.351e-07,0
+bwd,64,8192,all blocks,randn,bwd_cute sparse,dV,1.417e-07,7.373e-07,1.087e-06,0
+bwd,64,8192,all blocks,randn,PyTorch SDPA + mask,dQ,2.811e-07,1.245e-06,2.612e-06,0
 bwd,64,8192,all blocks,randn,PyTorch SDPA + mask,dK,3.874e-07,1.210e-06,2.121e-06,0
 bwd,64,8192,all blocks,randn,PyTorch SDPA + mask,dV,2.279e-07,9.809e-07,1.749e-06,0
 bwd,64,8192,all blocks,randn,explicit masked autograd,dQ,2.037e-07,8.981e-07,1.893e-06,0
 bwd,64,8192,all blocks,randn,explicit masked autograd,dK,1.195e-07,5.540e-07,6.545e-07,0
 bwd,64,8192,all blocks,randn,explicit masked autograd,dV,1.412e-07,5.342e-07,1.084e-06,0
-e2e,64,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.847e-07,7.134e-07,1.716e-06,0
+e2e,64,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.847e-07,7.137e-07,1.716e-06,0
 e2e,64,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,3.748e-07,1.736e-06,2.052e-06,0
 e2e,64,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,3.912e-07,1.720e-06,3.002e-06,0
-e2e,64,8192,all blocks,randn,v4 sparse fwd + bwd,dQ,9.370e-08,5.968e-07,8.706e-07,0
+e2e,64,8192,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dQ,2.020e-07,7.847e-07,1.877e-06,0
+e2e,64,8192,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.343e-07,7.655e-07,7.351e-07,0
+e2e,64,8192,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.417e-07,7.373e-07,1.087e-06,0
+e2e,64,8192,all blocks,randn,v4 sparse fwd + bwd,dQ,8.997e-08,5.972e-07,8.360e-07,0
 e2e,64,8192,all blocks,randn,v4 sparse fwd + bwd,dK,3.897e-07,1.685e-06,2.134e-06,0
 e2e,64,8192,all blocks,randn,v4 sparse fwd + bwd,dV,4.340e-07,1.670e-06,3.330e-06,0
 e2e,64,8192,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.662e-07,1.245e-06,2.474e-06,0
@@ -152,19 +194,25 @@ e2e,64,8192,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dV,2.279e-07,9.809e-0
 fwd,64,8192,random 50%,randn,sparse K5_CuTe,O,1.823e-07,5.758e-07,1.033e-06,0
 fwd,64,8192,random 50%,randn,v4 sparse,O,4.266e-07,1.160e-06,2.417e-06,0
 fwd,64,8192,random 50%,randn,PyTorch SDPA + mask,O,2.616e-07,8.895e-07,1.482e-06,0
-bwd,64,8192,random 50%,randn,v4 sparse bwd,dQ,2.028e-07,6.524e-07,1.061e-06,0
+bwd,64,8192,random 50%,randn,v4 sparse bwd,dQ,2.028e-07,6.522e-07,1.061e-06,0
 bwd,64,8192,random 50%,randn,v4 sparse bwd,dK,8.224e-07,1.298e-06,3.442e-06,0
 bwd,64,8192,random 50%,randn,v4 sparse bwd,dV,4.227e-07,1.278e-06,2.213e-06,0
-bwd,64,8192,random 50%,randn,PyTorch SDPA + mask,dQ,3.889e-07,1.194e-06,2.034e-06,0
+bwd,64,8192,random 50%,randn,bwd_cute sparse,dQ,3.173e-07,7.419e-07,1.659e-06,0
+bwd,64,8192,random 50%,randn,bwd_cute sparse,dK,2.851e-07,7.132e-07,1.193e-06,0
+bwd,64,8192,random 50%,randn,bwd_cute sparse,dV,2.056e-07,6.953e-07,1.076e-06,0
+bwd,64,8192,random 50%,randn,PyTorch SDPA + mask,dQ,3.830e-07,1.194e-06,2.003e-06,0
 bwd,64,8192,random 50%,randn,PyTorch SDPA + mask,dK,3.789e-07,1.178e-06,1.586e-06,0
 bwd,64,8192,random 50%,randn,PyTorch SDPA + mask,dV,2.772e-07,9.431e-07,1.451e-06,0
 bwd,64,8192,random 50%,randn,explicit masked autograd,dQ,2.326e-07,6.801e-07,1.217e-06,0
 bwd,64,8192,random 50%,randn,explicit masked autograd,dK,1.827e-07,4.723e-07,7.647e-07,0
 bwd,64,8192,random 50%,randn,explicit masked autograd,dV,1.645e-07,4.472e-07,8.611e-07,0
-e2e,64,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.028e-07,6.521e-07,1.061e-06,0
+e2e,64,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.028e-07,6.522e-07,1.061e-06,0
 e2e,64,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,8.224e-07,1.298e-06,3.442e-06,0
 e2e,64,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.227e-07,1.278e-06,2.213e-06,0
-e2e,64,8192,random 50%,randn,v4 sparse fwd + bwd,dQ,1.587e-07,5.373e-07,8.301e-07,0
+e2e,64,8192,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,3.173e-07,7.419e-07,1.659e-06,0
+e2e,64,8192,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dK,2.851e-07,7.132e-07,1.193e-06,0
+e2e,64,8192,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.056e-07,6.953e-07,1.076e-06,0
+e2e,64,8192,random 50%,randn,v4 sparse fwd + bwd,dQ,1.587e-07,5.372e-07,8.301e-07,0
 e2e,64,8192,random 50%,randn,v4 sparse fwd + bwd,dK,6.286e-07,1.240e-06,2.631e-06,0
 e2e,64,8192,random 50%,randn,v4 sparse fwd + bwd,dV,4.376e-07,1.226e-06,2.291e-06,0
 e2e,64,8192,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,3.830e-07,1.194e-06,2.003e-06,0
@@ -176,16 +224,22 @@ fwd,64,8192,random 25%,randn,PyTorch SDPA + mask,O,4.554e-07,8.537e-07,2.118e-06
 bwd,64,8192,random 25%,randn,v4 sparse bwd,dQ,4.716e-07,6.064e-07,1.481e-06,0
 bwd,64,8192,random 25%,randn,v4 sparse bwd,dK,7.257e-07,1.000e-06,1.876e-06,0
 bwd,64,8192,random 25%,randn,v4 sparse bwd,dV,5.574e-07,9.926e-07,1.563e-06,0
+bwd,64,8192,random 25%,randn,bwd_cute sparse,dQ,7.207e-07,7.213e-07,2.264e-06,0
+bwd,64,8192,random 25%,randn,bwd_cute sparse,dK,5.147e-07,6.801e-07,1.330e-06,0
+bwd,64,8192,random 25%,randn,bwd_cute sparse,dV,3.647e-07,6.504e-07,1.023e-06,0
 bwd,64,8192,random 25%,randn,PyTorch SDPA + mask,dQ,6.408e-07,1.153e-06,2.013e-06,0
 bwd,64,8192,random 25%,randn,PyTorch SDPA + mask,dK,6.721e-07,1.148e-06,1.737e-06,0
 bwd,64,8192,random 25%,randn,PyTorch SDPA + mask,dV,4.558e-07,9.002e-07,1.279e-06,0
 bwd,64,8192,random 25%,randn,explicit masked autograd,dQ,2.808e-07,5.414e-07,8.821e-07,0
 bwd,64,8192,random 25%,randn,explicit masked autograd,dK,2.885e-07,4.234e-07,7.457e-07,0
 bwd,64,8192,random 25%,randn,explicit masked autograd,dV,2.317e-07,3.938e-07,6.499e-07,0
-e2e,64,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,4.716e-07,6.064e-07,1.481e-06,0
+e2e,64,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,4.716e-07,6.063e-07,1.481e-06,0
 e2e,64,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,7.257e-07,1.000e-06,1.876e-06,0
 e2e,64,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,5.574e-07,9.926e-07,1.563e-06,0
-e2e,64,8192,random 25%,randn,v4 sparse fwd + bwd,dQ,2.439e-07,4.855e-07,7.661e-07,0
+e2e,64,8192,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,7.207e-07,7.213e-07,2.264e-06,0
+e2e,64,8192,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dK,5.147e-07,6.801e-07,1.330e-06,0
+e2e,64,8192,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dV,3.647e-07,6.504e-07,1.023e-06,0
+e2e,64,8192,random 25%,randn,v4 sparse fwd + bwd,dQ,2.439e-07,4.856e-07,7.661e-07,0
 e2e,64,8192,random 25%,randn,v4 sparse fwd + bwd,dK,6.753e-07,9.306e-07,1.746e-06,0
 e2e,64,8192,random 25%,randn,v4 sparse fwd + bwd,dV,4.707e-07,9.234e-07,1.320e-06,0
 e2e,64,8192,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dQ,6.408e-07,1.153e-06,2.013e-06,0
@@ -197,6 +251,9 @@ fwd,64,8192,random 10%,randn,PyTorch SDPA + mask,O,9.444e-07,8.185e-07,1.933e-06
 bwd,64,8192,random 10%,randn,v4 sparse bwd,dQ,5.095e-07,5.388e-07,9.487e-07,0
 bwd,64,8192,random 10%,randn,v4 sparse bwd,dK,7.546e-07,7.422e-07,1.267e-06,0
 bwd,64,8192,random 10%,randn,v4 sparse bwd,dV,6.464e-07,7.310e-07,1.105e-06,0
+bwd,64,8192,random 10%,randn,bwd_cute sparse,dQ,1.142e-06,6.851e-07,2.127e-06,0
+bwd,64,8192,random 10%,randn,bwd_cute sparse,dK,8.781e-07,6.238e-07,1.474e-06,0
+bwd,64,8192,random 10%,randn,bwd_cute sparse,dV,7.263e-07,5.971e-07,1.242e-06,0
 bwd,64,8192,random 10%,randn,PyTorch SDPA + mask,dQ,1.328e-06,1.103e-06,2.473e-06,0
 bwd,64,8192,random 10%,randn,PyTorch SDPA + mask,dK,1.282e-06,1.105e-06,2.152e-06,0
 bwd,64,8192,random 10%,randn,PyTorch SDPA + mask,dV,7.656e-07,8.516e-07,1.309e-06,0
@@ -206,6 +263,9 @@ bwd,64,8192,random 10%,randn,explicit masked autograd,dV,4.288e-07,3.609e-07,7.3
 e2e,64,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,5.095e-07,5.388e-07,9.487e-07,0
 e2e,64,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,7.546e-07,7.422e-07,1.267e-06,0
 e2e,64,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.464e-07,7.310e-07,1.105e-06,0
+e2e,64,8192,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.142e-06,6.851e-07,2.127e-06,0
+e2e,64,8192,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dK,8.781e-07,6.238e-07,1.474e-06,0
+e2e,64,8192,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dV,7.263e-07,5.971e-07,1.242e-06,0
 e2e,64,8192,random 10%,randn,v4 sparse fwd + bwd,dQ,3.220e-07,3.915e-07,5.996e-07,0
 e2e,64,8192,random 10%,randn,v4 sparse fwd + bwd,dK,6.771e-07,6.449e-07,1.136e-06,0
 e2e,64,8192,random 10%,randn,v4 sparse fwd + bwd,dV,5.453e-07,6.391e-07,9.321e-07,0
@@ -215,9 +275,12 @@ e2e,64,8192,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dV,7.656e-07,8.516e-0
 fwd,64,8192,causal,randn,sparse K5_CuTe,O,1.270e-06,5.217e-07,9.897e-07,0
 fwd,64,8192,causal,randn,v4 sparse,O,3.606e-07,7.174e-07,2.811e-07,0
 fwd,64,8192,causal,randn,PyTorch SDPA + mask,O,1.866e-06,8.304e-07,1.454e-06,0
-bwd,64,8192,causal,randn,v4 sparse bwd,dQ,8.407e-07,5.568e-07,6.676e-07,0
+bwd,64,8192,causal,randn,v4 sparse bwd,dQ,8.407e-07,5.567e-07,6.676e-07,0
 bwd,64,8192,causal,randn,v4 sparse bwd,dK,6.512e-06,2.103e-06,4.266e-06,0
 bwd,64,8192,causal,randn,v4 sparse bwd,dV,4.201e-06,2.122e-06,3.263e-06,0
+bwd,64,8192,causal,randn,bwd_cute sparse,dQ,1.296e-06,6.745e-07,1.029e-06,0
+bwd,64,8192,causal,randn,bwd_cute sparse,dK,1.752e-06,7.048e-07,1.148e-06,0
+bwd,64,8192,causal,randn,bwd_cute sparse,dV,1.891e-06,6.935e-07,1.469e-06,0
 bwd,64,8192,causal,randn,PyTorch SDPA + mask,dQ,2.682e-06,1.128e-06,2.130e-06,0
 bwd,64,8192,causal,randn,PyTorch SDPA + mask,dK,2.239e-06,1.154e-06,1.467e-06,0
 bwd,64,8192,causal,randn,PyTorch SDPA + mask,dV,1.951e-06,9.091e-07,1.515e-06,0
@@ -227,10 +290,13 @@ bwd,64,8192,causal,randn,explicit masked autograd,dV,1.494e-06,5.712e-07,1.160e-
 e2e,64,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,8.407e-07,5.566e-07,6.676e-07,0
 e2e,64,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.512e-06,2.103e-06,4.266e-06,0
 e2e,64,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.201e-06,2.122e-06,3.263e-06,0
-e2e,64,8192,causal,randn,v4 sparse fwd + bwd,dQ,5.269e-07,4.095e-07,4.184e-07,0
+e2e,64,8192,causal,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.296e-06,6.744e-07,1.029e-06,0
+e2e,64,8192,causal,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.752e-06,7.048e-07,1.148e-06,0
+e2e,64,8192,causal,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.891e-06,6.935e-07,1.469e-06,0
+e2e,64,8192,causal,randn,v4 sparse fwd + bwd,dQ,5.269e-07,4.096e-07,4.184e-07,0
 e2e,64,8192,causal,randn,v4 sparse fwd + bwd,dK,5.558e-06,2.065e-06,3.641e-06,0
 e2e,64,8192,causal,randn,v4 sparse fwd + bwd,dV,4.201e-06,2.087e-06,3.263e-06,0
-e2e,64,8192,causal,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.682e-06,1.128e-06,2.130e-06,0
+e2e,64,8192,causal,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.682e-06,1.127e-06,2.130e-06,0
 e2e,64,8192,causal,randn,PyTorch SDPA + mask fwd + bwd,dK,2.239e-06,1.154e-06,1.467e-06,0
 e2e,64,8192,causal,randn,PyTorch SDPA + mask fwd + bwd,dV,1.951e-06,9.091e-07,1.515e-06,0
 fwd,64,8192,sliding window 2,randn,sparse K5_CuTe,O,1.270e-06,4.638e-07,9.897e-07,0
@@ -239,6 +305,9 @@ fwd,64,8192,sliding window 2,randn,PyTorch SDPA + mask,O,1.866e-06,7.506e-07,1.4
 bwd,64,8192,sliding window 2,randn,v4 sparse bwd,dQ,1.429e-06,5.011e-07,1.135e-06,0
 bwd,64,8192,sliding window 2,randn,v4 sparse bwd,dK,1.590e-06,5.334e-07,1.089e-06,0
 bwd,64,8192,sliding window 2,randn,v4 sparse bwd,dV,1.211e-06,5.074e-07,9.861e-07,0
+bwd,64,8192,sliding window 2,randn,bwd_cute sparse,dQ,1.312e-06,6.171e-07,1.042e-06,0
+bwd,64,8192,sliding window 2,randn,bwd_cute sparse,dK,1.173e-06,5.485e-07,8.031e-07,0
+bwd,64,8192,sliding window 2,randn,bwd_cute sparse,dV,1.518e-06,5.390e-07,1.237e-06,0
 bwd,64,8192,sliding window 2,randn,PyTorch SDPA + mask,dQ,2.682e-06,1.028e-06,2.130e-06,0
 bwd,64,8192,sliding window 2,randn,PyTorch SDPA + mask,dK,2.263e-06,1.028e-06,1.550e-06,0
 bwd,64,8192,sliding window 2,randn,PyTorch SDPA + mask,dV,1.787e-06,7.974e-07,1.456e-06,0
@@ -248,6 +317,9 @@ bwd,64,8192,sliding window 2,randn,explicit masked autograd,dV,1.042e-06,3.623e-
 e2e,64,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.429e-06,5.011e-07,1.135e-06,0
 e2e,64,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.590e-06,5.334e-07,1.089e-06,0
 e2e,64,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.211e-06,5.074e-07,9.861e-07,0
+e2e,64,8192,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.312e-06,6.171e-07,1.042e-06,0
+e2e,64,8192,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.173e-06,5.485e-07,8.031e-07,0
+e2e,64,8192,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.518e-06,5.390e-07,1.237e-06,0
 e2e,64,8192,sliding window 2,randn,v4 sparse fwd + bwd,dQ,8.465e-07,3.324e-07,6.722e-07,0
 e2e,64,8192,sliding window 2,randn,v4 sparse fwd + bwd,dK,8.366e-07,3.844e-07,5.729e-07,0
 e2e,64,8192,sliding window 2,randn,v4 sparse fwd + bwd,dV,7.226e-07,3.727e-07,5.885e-07,0
@@ -257,31 +329,40 @@ e2e,64,8192,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dV,1.787e-06,7.
 fwd,64,16384,all blocks,randn,sparse K5_CuTe,O,1.863e-07,7.423e-07,2.595e-06,0
 fwd,64,16384,all blocks,randn,v4 sparse,O,3.784e-07,2.297e-06,5.270e-06,0
 fwd,64,16384,all blocks,randn,PyTorch SDPA + mask,O,1.601e-07,1.038e-06,2.230e-06,0
-bwd,64,16384,all blocks,randn,v4 sparse bwd,dQ,1.348e-07,8.002e-07,1.132e-06,0
+bwd,64,16384,all blocks,randn,v4 sparse bwd,dQ,1.348e-07,7.999e-07,1.132e-06,0
 bwd,64,16384,all blocks,randn,v4 sparse bwd,dK,8.007e-07,2.395e-06,4.997e-06,0
 bwd,64,16384,all blocks,randn,v4 sparse bwd,dV,4.059e-07,2.411e-06,4.452e-06,0
-bwd,64,16384,all blocks,randn,PyTorch SDPA + mask,dQ,3.868e-07,1.318e-06,3.250e-06,0
+bwd,64,16384,all blocks,randn,bwd_cute sparse,dQ,3.872e-07,8.578e-07,3.253e-06,0
+bwd,64,16384,all blocks,randn,bwd_cute sparse,dK,4.404e-07,8.609e-07,2.748e-06,0
+bwd,64,16384,all blocks,randn,bwd_cute sparse,dV,1.729e-07,8.393e-07,1.897e-06,0
+bwd,64,16384,all blocks,randn,PyTorch SDPA + mask,dQ,3.942e-07,1.319e-06,3.312e-06,0
 bwd,64,16384,all blocks,randn,PyTorch SDPA + mask,dK,3.984e-07,1.259e-06,2.486e-06,0
 bwd,64,16384,all blocks,randn,PyTorch SDPA + mask,dV,1.428e-07,1.063e-06,1.567e-06,0
 bwd,64,16384,all blocks,randn,explicit masked autograd,dQ,1.026e-07,5.568e-07,8.618e-07,0
 bwd,64,16384,all blocks,randn,explicit masked autograd,dK,2.493e-07,1.075e-06,1.556e-06,0
 bwd,64,16384,all blocks,randn,explicit masked autograd,dV,1.372e-07,1.083e-06,1.505e-06,0
-e2e,64,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.273e-07,8.000e-07,1.070e-06,0
+e2e,64,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.348e-07,8.002e-07,1.132e-06,0
 e2e,64,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,8.007e-07,2.395e-06,4.997e-06,0
 e2e,64,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.059e-07,2.411e-06,4.452e-06,0
-e2e,64,16384,all blocks,randn,v4 sparse fwd + bwd,dQ,1.168e-07,6.854e-07,9.815e-07,0
+e2e,64,16384,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dQ,3.872e-07,8.579e-07,3.253e-06,0
+e2e,64,16384,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dK,4.404e-07,8.609e-07,2.748e-06,0
+e2e,64,16384,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.729e-07,8.393e-07,1.897e-06,0
+e2e,64,16384,all blocks,randn,v4 sparse fwd + bwd,dQ,1.094e-07,6.856e-07,9.189e-07,0
 e2e,64,16384,all blocks,randn,v4 sparse fwd + bwd,dK,8.901e-07,2.342e-06,5.555e-06,0
 e2e,64,16384,all blocks,randn,v4 sparse fwd + bwd,dV,4.133e-07,2.357e-06,4.534e-06,0
-e2e,64,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,3.868e-07,1.318e-06,3.250e-06,0
+e2e,64,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,3.942e-07,1.318e-06,3.312e-06,0
 e2e,64,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dK,3.984e-07,1.259e-06,2.486e-06,0
 e2e,64,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dV,1.428e-07,1.063e-06,1.567e-06,0
 fwd,64,16384,random 50%,randn,sparse K5_CuTe,O,2.432e-07,6.430e-07,2.318e-06,0
 fwd,64,16384,random 50%,randn,v4 sparse,O,3.753e-07,1.630e-06,3.578e-06,0
 fwd,64,16384,random 50%,randn,PyTorch SDPA + mask,O,3.709e-07,9.467e-07,3.535e-06,0
-bwd,64,16384,random 50%,randn,v4 sparse bwd,dQ,3.343e-07,7.187e-07,1.494e-06,0
+bwd,64,16384,random 50%,randn,v4 sparse bwd,dQ,3.343e-07,7.186e-07,1.494e-06,0
 bwd,64,16384,random 50%,randn,v4 sparse bwd,dK,1.111e-06,1.762e-06,4.020e-06,0
 bwd,64,16384,random 50%,randn,v4 sparse bwd,dV,4.162e-07,1.761e-06,2.972e-06,0
-bwd,64,16384,random 50%,randn,PyTorch SDPA + mask,dQ,6.640e-07,1.244e-06,2.968e-06,0
+bwd,64,16384,random 50%,randn,bwd_cute sparse,dQ,7.535e-07,7.980e-07,3.368e-06,0
+bwd,64,16384,random 50%,randn,bwd_cute sparse,dK,5.972e-07,7.763e-07,2.161e-06,0
+bwd,64,16384,random 50%,randn,bwd_cute sparse,dV,2.243e-07,7.515e-07,1.602e-06,0
+bwd,64,16384,random 50%,randn,PyTorch SDPA + mask,dQ,6.640e-07,1.243e-06,2.968e-06,0
 bwd,64,16384,random 50%,randn,PyTorch SDPA + mask,dK,5.732e-07,1.211e-06,2.074e-06,0
 bwd,64,16384,random 50%,randn,PyTorch SDPA + mask,dV,2.616e-07,9.794e-07,1.868e-06,0
 bwd,64,16384,random 50%,randn,explicit masked autograd,dQ,1.314e-07,4.764e-07,5.875e-07,0
@@ -290,10 +371,13 @@ bwd,64,16384,random 50%,randn,explicit masked autograd,dV,2.025e-07,7.995e-07,1.
 e2e,64,16384,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,3.343e-07,7.188e-07,1.494e-06,0
 e2e,64,16384,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.111e-06,1.762e-06,4.020e-06,0
 e2e,64,16384,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.162e-07,1.761e-06,2.972e-06,0
-e2e,64,16384,random 50%,randn,v4 sparse fwd + bwd,dQ,2.315e-07,5.942e-07,1.035e-06,0
+e2e,64,16384,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,7.535e-07,7.978e-07,3.368e-06,0
+e2e,64,16384,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dK,5.972e-07,7.763e-07,2.161e-06,0
+e2e,64,16384,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.243e-07,7.515e-07,1.602e-06,0
+e2e,64,16384,random 50%,randn,v4 sparse fwd + bwd,dQ,2.315e-07,5.941e-07,1.035e-06,0
 e2e,64,16384,random 50%,randn,v4 sparse fwd + bwd,dK,1.004e-06,1.705e-06,3.631e-06,0
 e2e,64,16384,random 50%,randn,v4 sparse fwd + bwd,dV,4.236e-07,1.706e-06,3.025e-06,0
-e2e,64,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,6.640e-07,1.244e-06,2.968e-06,0
+e2e,64,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,6.640e-07,1.243e-06,2.968e-06,0
 e2e,64,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dK,5.732e-07,1.211e-06,2.074e-06,0
 e2e,64,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dV,2.616e-07,9.794e-07,1.868e-06,0
 fwd,64,16384,random 25%,randn,sparse K5_CuTe,O,4.609e-07,5.818e-07,2.584e-06,0
@@ -302,6 +386,9 @@ fwd,64,16384,random 25%,randn,PyTorch SDPA + mask,O,6.423e-07,8.908e-07,3.601e-0
 bwd,64,16384,random 25%,randn,v4 sparse bwd,dQ,5.858e-07,6.572e-07,1.363e-06,0
 bwd,64,16384,random 25%,randn,v4 sparse bwd,dK,9.823e-07,1.306e-06,2.024e-06,0
 bwd,64,16384,random 25%,randn,v4 sparse bwd,dV,4.635e-07,1.303e-06,1.964e-06,0
+bwd,64,16384,random 25%,randn,bwd_cute sparse,dQ,1.057e-06,7.555e-07,2.459e-06,0
+bwd,64,16384,random 25%,randn,bwd_cute sparse,dK,8.812e-07,7.227e-07,1.816e-06,0
+bwd,64,16384,random 25%,randn,bwd_cute sparse,dV,3.171e-07,7.010e-07,1.344e-06,0
 bwd,64,16384,random 25%,randn,PyTorch SDPA + mask,dQ,1.343e-06,1.201e-06,3.126e-06,0
 bwd,64,16384,random 25%,randn,PyTorch SDPA + mask,dK,1.269e-06,1.184e-06,2.614e-06,0
 bwd,64,16384,random 25%,randn,PyTorch SDPA + mask,dV,4.902e-07,9.336e-07,2.077e-06,0
@@ -311,7 +398,10 @@ bwd,64,16384,random 25%,randn,explicit masked autograd,dV,4.302e-07,6.098e-07,1.
 e2e,64,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,5.858e-07,6.572e-07,1.363e-06,0
 e2e,64,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,9.823e-07,1.306e-06,2.024e-06,0
 e2e,64,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.635e-07,1.303e-06,1.964e-06,0
-e2e,64,16384,random 25%,randn,v4 sparse fwd + bwd,dQ,2.564e-07,5.372e-07,5.968e-07,0
+e2e,64,16384,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.057e-06,7.558e-07,2.459e-06,0
+e2e,64,16384,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dK,8.812e-07,7.227e-07,1.816e-06,0
+e2e,64,16384,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dV,3.171e-07,7.010e-07,1.344e-06,0
+e2e,64,16384,random 25%,randn,v4 sparse fwd + bwd,dQ,2.564e-07,5.373e-07,5.968e-07,0
 e2e,64,16384,random 25%,randn,v4 sparse fwd + bwd,dK,9.078e-07,1.248e-06,1.870e-06,0
 e2e,64,16384,random 25%,randn,v4 sparse fwd + bwd,dV,4.102e-07,1.243e-06,1.738e-06,0
 e2e,64,16384,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.343e-06,1.201e-06,3.126e-06,0
@@ -320,9 +410,12 @@ e2e,64,16384,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dV,4.902e-07,9.336e-
 fwd,64,16384,random 10%,randn,sparse K5_CuTe,O,8.174e-07,5.340e-07,1.851e-06,0
 fwd,64,16384,random 10%,randn,v4 sparse,O,6.687e-07,7.462e-07,1.514e-06,0
 fwd,64,16384,random 10%,randn,PyTorch SDPA + mask,O,6.058e-07,8.396e-07,1.372e-06,0
-bwd,64,16384,random 10%,randn,v4 sparse bwd,dQ,1.878e-06,5.943e-07,2.159e-06,0
+bwd,64,16384,random 10%,randn,v4 sparse bwd,dQ,1.878e-06,5.944e-07,2.159e-06,0
 bwd,64,16384,random 10%,randn,v4 sparse bwd,dK,2.802e-06,9.344e-07,2.458e-06,0
 bwd,64,16384,random 10%,randn,v4 sparse bwd,dV,6.687e-07,9.179e-07,1.344e-06,0
+bwd,64,16384,random 10%,randn,bwd_cute sparse,dQ,1.626e-06,7.170e-07,1.869e-06,0
+bwd,64,16384,random 10%,randn,bwd_cute sparse,dK,1.609e-06,6.624e-07,1.411e-06,0
+bwd,64,16384,random 10%,randn,bwd_cute sparse,dV,5.791e-07,6.250e-07,1.164e-06,0
 bwd,64,16384,random 10%,randn,PyTorch SDPA + mask,dQ,2.213e-06,1.142e-06,2.544e-06,0
 bwd,64,16384,random 10%,randn,PyTorch SDPA + mask,dK,2.324e-06,1.135e-06,2.038e-06,0
 bwd,64,16384,random 10%,randn,PyTorch SDPA + mask,dV,8.446e-07,8.745e-07,1.697e-06,0
@@ -332,6 +425,9 @@ bwd,64,16384,random 10%,randn,explicit masked autograd,dV,4.435e-07,4.672e-07,8.
 e2e,64,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.878e-06,5.943e-07,2.159e-06,0
 e2e,64,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,2.802e-06,9.344e-07,2.458e-06,0
 e2e,64,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.687e-07,9.179e-07,1.344e-06,0
+e2e,64,16384,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.626e-06,7.169e-07,1.869e-06,0
+e2e,64,16384,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.609e-06,6.624e-07,1.411e-06,0
+e2e,64,16384,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dV,5.791e-07,6.250e-07,1.164e-06,0
 e2e,64,16384,random 10%,randn,v4 sparse fwd + bwd,dQ,6.261e-07,4.448e-07,7.198e-07,0
 e2e,64,16384,random 10%,randn,v4 sparse fwd + bwd,dK,1.610e-06,8.479e-07,1.412e-06,0
 e2e,64,16384,random 10%,randn,v4 sparse fwd + bwd,dV,4.334e-07,8.400e-07,8.708e-07,0
@@ -344,6 +440,9 @@ fwd,64,16384,causal,randn,PyTorch SDPA + mask,O,9.597e-07,8.181e-07,1.333e-06,0
 bwd,64,16384,causal,randn,v4 sparse bwd,dQ,1.104e-06,5.840e-07,1.188e-06,0
 bwd,64,16384,causal,randn,v4 sparse bwd,dK,5.730e-06,2.983e-06,5.188e-06,0
 bwd,64,16384,causal,randn,v4 sparse bwd,dV,6.109e-06,3.006e-06,6.409e-06,0
+bwd,64,16384,causal,randn,bwd_cute sparse,dQ,7.411e-07,6.839e-07,7.975e-07,0
+bwd,64,16384,causal,randn,bwd_cute sparse,dK,1.136e-06,7.995e-07,1.029e-06,0
+bwd,64,16384,causal,randn,bwd_cute sparse,dV,1.300e-06,7.998e-07,1.364e-06,0
 bwd,64,16384,causal,randn,PyTorch SDPA + mask,dQ,1.104e-06,1.115e-06,1.188e-06,0
 bwd,64,16384,causal,randn,PyTorch SDPA + mask,dK,2.324e-06,1.164e-06,2.104e-06,0
 bwd,64,16384,causal,randn,PyTorch SDPA + mask,dV,1.643e-06,9.473e-07,1.723e-06,0
@@ -353,6 +452,9 @@ bwd,64,16384,causal,randn,explicit masked autograd,dV,2.986e-06,1.260e-06,3.132e
 e2e,64,16384,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.104e-06,5.840e-07,1.188e-06,0
 e2e,64,16384,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,5.730e-06,2.983e-06,5.188e-06,0
 e2e,64,16384,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.109e-06,3.006e-06,6.409e-06,0
+e2e,64,16384,causal,randn,sparse K5_CuTe fwd + bwd_cute,dQ,7.411e-07,6.840e-07,7.975e-07,0
+e2e,64,16384,causal,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.136e-06,7.995e-07,1.029e-06,0
+e2e,64,16384,causal,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.300e-06,7.998e-07,1.364e-06,0
 e2e,64,16384,causal,randn,v4 sparse fwd + bwd,dQ,4.770e-07,4.495e-07,5.133e-07,0
 e2e,64,16384,causal,randn,v4 sparse fwd + bwd,dK,5.730e-06,2.947e-06,5.188e-06,0
 e2e,64,16384,causal,randn,v4 sparse fwd + bwd,dV,5.751e-06,2.985e-06,6.034e-06,0
@@ -365,7 +467,10 @@ fwd,64,16384,sliding window 2,randn,PyTorch SDPA + mask,O,1.765e-06,7.542e-07,1.
 bwd,64,16384,sliding window 2,randn,v4 sparse bwd,dQ,2.233e-06,5.027e-07,1.625e-06,0
 bwd,64,16384,sliding window 2,randn,v4 sparse bwd,dK,2.666e-06,5.370e-07,1.713e-06,0
 bwd,64,16384,sliding window 2,randn,v4 sparse bwd,dV,1.396e-06,5.095e-07,9.653e-07,0
-bwd,64,16384,sliding window 2,randn,PyTorch SDPA + mask,dQ,3.081e-06,1.032e-06,2.242e-06,0
+bwd,64,16384,sliding window 2,randn,bwd_cute sparse,dQ,1.787e-06,6.150e-07,1.301e-06,0
+bwd,64,16384,sliding window 2,randn,bwd_cute sparse,dK,2.485e-06,5.477e-07,1.597e-06,0
+bwd,64,16384,sliding window 2,randn,bwd_cute sparse,dV,1.631e-06,5.376e-07,1.128e-06,0
+bwd,64,16384,sliding window 2,randn,PyTorch SDPA + mask,dQ,2.961e-06,1.032e-06,2.155e-06,0
 bwd,64,16384,sliding window 2,randn,PyTorch SDPA + mask,dK,2.799e-06,1.030e-06,1.799e-06,0
 bwd,64,16384,sliding window 2,randn,PyTorch SDPA + mask,dV,1.600e-06,7.995e-07,1.107e-06,0
 bwd,64,16384,sliding window 2,randn,explicit masked autograd,dQ,9.560e-07,3.776e-07,6.957e-07,0
@@ -374,136 +479,175 @@ bwd,64,16384,sliding window 2,randn,explicit masked autograd,dV,1.069e-06,3.671e
 e2e,64,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.233e-06,5.027e-07,1.625e-06,0
 e2e,64,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,2.666e-06,5.370e-07,1.713e-06,0
 e2e,64,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.396e-06,5.095e-07,9.653e-07,0
+e2e,64,16384,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.787e-06,6.150e-07,1.301e-06,0
+e2e,64,16384,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dK,2.485e-06,5.477e-07,1.597e-06,0
+e2e,64,16384,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.631e-06,5.376e-07,1.128e-06,0
 e2e,64,16384,sliding window 2,randn,v4 sparse fwd + bwd,dQ,6.054e-07,3.302e-07,4.405e-07,0
 e2e,64,16384,sliding window 2,randn,v4 sparse fwd + bwd,dK,8.827e-07,3.826e-07,5.672e-07,0
 e2e,64,16384,sliding window 2,randn,v4 sparse fwd + bwd,dV,8.593e-07,3.718e-07,5.943e-07,0
 e2e,64,16384,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.961e-06,1.032e-06,2.155e-06,0
 e2e,64,16384,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dK,2.799e-06,1.030e-06,1.799e-06,0
 e2e,64,16384,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dV,1.600e-06,7.995e-07,1.107e-06,0
-fwd,128,4096,all blocks,randn,sparse K5_CuTe,O,2.312e-07,8.484e-07,1.730e-06,0
+fwd,128,4096,all blocks,randn,sparse K5_CuTe,O,2.014e-07,8.023e-07,1.507e-06,0
 fwd,128,4096,all blocks,randn,v4 sparse,O,3.261e-07,1.186e-06,2.440e-06,0
 fwd,128,4096,all blocks,randn,PyTorch SDPA + mask,O,3.017e-07,9.472e-07,2.257e-06,0
-bwd,128,4096,all blocks,randn,v4 sparse bwd,dQ,1.931e-07,7.288e-07,1.129e-06,0
-bwd,128,4096,all blocks,randn,v4 sparse bwd,dK,4.370e-07,1.338e-06,2.552e-06,0
-bwd,128,4096,all blocks,randn,v4 sparse bwd,dV,4.080e-07,1.343e-06,2.780e-06,0
+bwd,128,4096,all blocks,randn,v4 sparse bwd,dQ,2.014e-07,7.310e-07,1.178e-06,0
+bwd,128,4096,all blocks,randn,v4 sparse bwd,dK,4.066e-07,1.337e-06,2.375e-06,0
+bwd,128,4096,all blocks,randn,v4 sparse bwd,dV,3.727e-07,1.359e-06,2.540e-06,0
+bwd,128,4096,all blocks,randn,bwd_cute sparse,dQ,3.079e-07,9.499e-07,1.801e-06,0
+bwd,128,4096,all blocks,randn,bwd_cute sparse,dK,3.157e-07,9.116e-07,1.844e-06,0
+bwd,128,4096,all blocks,randn,bwd_cute sparse,dV,2.332e-07,8.871e-07,1.589e-06,0
 bwd,128,4096,all blocks,randn,PyTorch SDPA + mask,dQ,4.267e-07,1.239e-06,2.496e-06,0
 bwd,128,4096,all blocks,randn,PyTorch SDPA + mask,dK,3.388e-07,1.223e-06,1.979e-06,0
 bwd,128,4096,all blocks,randn,PyTorch SDPA + mask,dV,2.780e-07,9.465e-07,1.895e-06,0
 bwd,128,4096,all blocks,randn,explicit masked autograd,dQ,3.220e-07,8.115e-07,1.883e-06,0
 bwd,128,4096,all blocks,randn,explicit masked autograd,dK,2.017e-07,5.595e-07,1.178e-06,0
 bwd,128,4096,all blocks,randn,explicit masked autograd,dV,1.905e-07,5.190e-07,1.298e-06,0
-e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.006e-07,7.286e-07,1.173e-06,0
-e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,4.370e-07,1.338e-06,2.552e-06,0
-e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.080e-07,1.343e-06,2.780e-06,0
-e2e,128,4096,all blocks,randn,v4 sparse fwd + bwd,dQ,1.584e-07,5.548e-07,9.262e-07,0
+e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.991e-07,7.303e-07,1.164e-06,0
+e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,4.066e-07,1.337e-06,2.375e-06,0
+e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,3.727e-07,1.359e-06,2.540e-06,0
+e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dQ,3.068e-07,9.500e-07,1.794e-06,0
+e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dK,3.157e-07,9.116e-07,1.844e-06,0
+e2e,128,4096,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.332e-07,8.871e-07,1.589e-06,0
+e2e,128,4096,all blocks,randn,v4 sparse fwd + bwd,dQ,1.584e-07,5.551e-07,9.262e-07,0
 e2e,128,4096,all blocks,randn,v4 sparse fwd + bwd,dK,3.742e-07,1.246e-06,2.186e-06,0
 e2e,128,4096,all blocks,randn,v4 sparse fwd + bwd,dV,3.504e-07,1.258e-06,2.388e-06,0
 e2e,128,4096,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,4.267e-07,1.239e-06,2.496e-06,0
 e2e,128,4096,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dK,3.388e-07,1.223e-06,1.979e-06,0
 e2e,128,4096,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dV,2.780e-07,9.465e-07,1.895e-06,0
-fwd,128,4096,random 50%,randn,sparse K5_CuTe,O,2.996e-07,8.076e-07,1.281e-06,0
+fwd,128,4096,random 50%,randn,sparse K5_CuTe,O,3.116e-07,7.679e-07,1.332e-06,0
 fwd,128,4096,random 50%,randn,v4 sparse,O,3.375e-07,8.482e-07,1.443e-06,0
 fwd,128,4096,random 50%,randn,PyTorch SDPA + mask,O,4.755e-07,8.915e-07,2.033e-06,0
-bwd,128,4096,random 50%,randn,v4 sparse bwd,dQ,3.049e-07,6.817e-07,1.090e-06,0
-bwd,128,4096,random 50%,randn,v4 sparse bwd,dK,6.583e-07,1.059e-06,1.799e-06,0
-bwd,128,4096,random 50%,randn,v4 sparse bwd,dV,3.961e-07,1.059e-06,1.543e-06,0
+bwd,128,4096,random 50%,randn,v4 sparse bwd,dQ,2.751e-07,6.925e-07,9.837e-07,0
+bwd,128,4096,random 50%,randn,v4 sparse bwd,dK,6.881e-07,1.068e-06,1.880e-06,0
+bwd,128,4096,random 50%,randn,v4 sparse bwd,dV,4.002e-07,1.067e-06,1.559e-06,0
+bwd,128,4096,random 50%,randn,bwd_cute sparse,dQ,4.720e-07,9.399e-07,1.688e-06,0
+bwd,128,4096,random 50%,randn,bwd_cute sparse,dK,6.237e-07,8.838e-07,1.704e-06,0
+bwd,128,4096,random 50%,randn,bwd_cute sparse,dV,4.637e-07,8.553e-07,1.806e-06,0
 bwd,128,4096,random 50%,randn,PyTorch SDPA + mask,dQ,6.807e-07,1.222e-06,2.434e-06,0
 bwd,128,4096,random 50%,randn,PyTorch SDPA + mask,dK,7.131e-07,1.217e-06,1.948e-06,0
 bwd,128,4096,random 50%,randn,PyTorch SDPA + mask,dV,6.574e-07,9.254e-07,2.561e-06,0
 bwd,128,4096,random 50%,randn,explicit masked autograd,dQ,3.194e-07,6.642e-07,1.142e-06,0
 bwd,128,4096,random 50%,randn,explicit masked autograd,dK,2.339e-07,5.213e-07,6.391e-07,0
 bwd,128,4096,random 50%,randn,explicit masked autograd,dV,1.704e-07,4.796e-07,6.636e-07,0
-e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,3.049e-07,6.817e-07,1.090e-06,0
-e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.583e-07,1.059e-06,1.799e-06,0
-e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,3.961e-07,1.059e-06,1.543e-06,0
-e2e,128,4096,random 50%,randn,v4 sparse fwd + bwd,dQ,3.528e-07,4.992e-07,1.262e-06,0
+e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.602e-07,6.925e-07,9.304e-07,0
+e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.881e-07,1.068e-06,1.880e-06,0
+e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.002e-07,1.067e-06,1.559e-06,0
+e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,4.720e-07,9.400e-07,1.688e-06,0
+e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dK,6.237e-07,8.838e-07,1.704e-06,0
+e2e,128,4096,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dV,4.637e-07,8.553e-07,1.806e-06,0
+e2e,128,4096,random 50%,randn,v4 sparse fwd + bwd,dQ,3.230e-07,4.993e-07,1.155e-06,0
 e2e,128,4096,random 50%,randn,v4 sparse fwd + bwd,dK,6.562e-07,9.542e-07,1.793e-06,0
 e2e,128,4096,random 50%,randn,v4 sparse fwd + bwd,dV,3.874e-07,9.485e-07,1.509e-06,0
 e2e,128,4096,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,6.807e-07,1.222e-06,2.434e-06,0
 e2e,128,4096,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dK,7.131e-07,1.217e-06,1.948e-06,0
 e2e,128,4096,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dV,6.574e-07,9.254e-07,2.561e-06,0
-fwd,128,4096,random 25%,randn,sparse K5_CuTe,O,6.579e-07,7.761e-07,1.519e-06,0
+fwd,128,4096,random 25%,randn,sparse K5_CuTe,O,5.937e-07,7.373e-07,1.371e-06,0
 fwd,128,4096,random 25%,randn,v4 sparse,O,6.531e-07,6.147e-07,1.508e-06,0
 fwd,128,4096,random 25%,randn,PyTorch SDPA + mask,O,1.108e-06,8.571e-07,2.559e-06,0
-bwd,128,4096,random 25%,randn,v4 sparse bwd,dQ,4.244e-07,6.175e-07,1.084e-06,0
-bwd,128,4096,random 25%,randn,v4 sparse bwd,dK,7.053e-07,8.413e-07,1.526e-06,0
-bwd,128,4096,random 25%,randn,v4 sparse bwd,dV,1.039e-06,8.358e-07,2.023e-06,0
+bwd,128,4096,random 25%,randn,v4 sparse bwd,dQ,3.946e-07,6.330e-07,1.008e-06,0
+bwd,128,4096,random 25%,randn,v4 sparse bwd,dK,6.620e-07,8.533e-07,1.432e-06,0
+bwd,128,4096,random 25%,randn,v4 sparse bwd,dV,1.069e-06,8.500e-07,2.081e-06,0
+bwd,128,4096,random 25%,randn,bwd_cute sparse,dQ,6.948e-07,9.115e-07,1.775e-06,0
+bwd,128,4096,random 25%,randn,bwd_cute sparse,dK,7.296e-07,8.302e-07,1.579e-06,0
+bwd,128,4096,random 25%,randn,bwd_cute sparse,dV,8.201e-07,7.952e-07,1.597e-06,0
 bwd,128,4096,random 25%,randn,PyTorch SDPA + mask,dQ,1.301e-06,1.172e-06,3.325e-06,0
 bwd,128,4096,random 25%,randn,PyTorch SDPA + mask,dK,1.368e-06,1.172e-06,2.960e-06,0
 bwd,128,4096,random 25%,randn,PyTorch SDPA + mask,dV,1.357e-06,8.737e-07,2.641e-06,0
 bwd,128,4096,random 25%,randn,explicit masked autograd,dQ,4.670e-07,5.726e-07,1.193e-06,0
 bwd,128,4096,random 25%,randn,explicit masked autograd,dK,4.550e-07,5.003e-07,9.846e-07,0
 bwd,128,4096,random 25%,randn,explicit masked autograd,dV,3.374e-07,4.517e-07,6.569e-07,0
-e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,4.244e-07,6.178e-07,1.084e-06,0
-e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,7.053e-07,8.413e-07,1.526e-06,0
-e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.039e-06,8.358e-07,2.023e-06,0
-e2e,128,4096,random 25%,randn,v4 sparse fwd + bwd,dQ,2.710e-07,4.143e-07,6.924e-07,0
+e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,3.946e-07,6.330e-07,1.008e-06,0
+e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.620e-07,8.533e-07,1.432e-06,0
+e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.069e-06,8.500e-07,2.081e-06,0
+e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,6.948e-07,9.114e-07,1.775e-06,0
+e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dK,7.296e-07,8.302e-07,1.579e-06,0
+e2e,128,4096,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dV,8.201e-07,7.952e-07,1.597e-06,0
+e2e,128,4096,random 25%,randn,v4 sparse fwd + bwd,dQ,2.710e-07,4.141e-07,6.924e-07,0
 e2e,128,4096,random 25%,randn,v4 sparse fwd + bwd,dK,5.279e-07,7.072e-07,1.142e-06,0
 e2e,128,4096,random 25%,randn,v4 sparse fwd + bwd,dV,8.603e-07,6.997e-07,1.675e-06,0
 e2e,128,4096,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.301e-06,1.172e-06,3.325e-06,0
 e2e,128,4096,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dK,1.368e-06,1.172e-06,2.960e-06,0
 e2e,128,4096,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dV,1.357e-06,8.737e-07,2.641e-06,0
-fwd,128,4096,random 25%,v_x1e6,sparse K5_CuTe,O,6.501e-01,7.764e-07,1.501e-06,0
+fwd,128,4096,random 25%,v_x1e6,sparse K5_CuTe,O,6.477e-01,7.373e-07,1.496e-06,0
 fwd,128,4096,random 25%,v_x1e6,v4 sparse,O,5.374e-01,6.148e-07,1.241e-06,0
 fwd,128,4096,random 25%,v_x1e6,PyTorch SDPA + mask,O,1.166e+00,8.570e-07,2.693e-06,0
-fwd,128,4096,random 10%,randn,sparse K5_CuTe,O,1.112e-06,7.472e-07,1.287e-06,0
+fwd,128,4096,random 10%,randn,sparse K5_CuTe,O,1.171e-06,7.082e-07,1.356e-06,0
 fwd,128,4096,random 10%,randn,v4 sparse,O,5.215e-07,4.338e-07,6.037e-07,0
 fwd,128,4096,random 10%,randn,PyTorch SDPA + mask,O,1.602e-06,8.239e-07,1.854e-06,0
-bwd,128,4096,random 10%,randn,v4 sparse bwd,dQ,1.223e-06,6.122e-07,1.634e-06,0
-bwd,128,4096,random 10%,randn,v4 sparse bwd,dK,1.286e-06,7.253e-07,1.804e-06,0
-bwd,128,4096,random 10%,randn,v4 sparse bwd,dV,1.642e-06,7.091e-07,1.940e-06,0
+bwd,128,4096,random 10%,randn,v4 sparse bwd,dQ,1.223e-06,6.254e-07,1.634e-06,0
+bwd,128,4096,random 10%,randn,v4 sparse bwd,dK,1.452e-06,7.382e-07,2.037e-06,0
+bwd,128,4096,random 10%,randn,v4 sparse bwd,dV,1.642e-06,7.252e-07,1.940e-06,0
+bwd,128,4096,random 10%,randn,bwd_cute sparse,dQ,1.197e-06,8.768e-07,1.599e-06,0
+bwd,128,4096,random 10%,randn,bwd_cute sparse,dK,1.181e-06,7.905e-07,1.656e-06,0
+bwd,128,4096,random 10%,randn,bwd_cute sparse,dV,1.040e-06,7.629e-07,1.229e-06,0
 bwd,128,4096,random 10%,randn,PyTorch SDPA + mask,dQ,1.319e-06,1.135e-06,1.762e-06,0
 bwd,128,4096,random 10%,randn,PyTorch SDPA + mask,dK,2.015e-06,1.140e-06,2.827e-06,0
 bwd,128,4096,random 10%,randn,PyTorch SDPA + mask,dV,2.173e-06,8.499e-07,2.568e-06,0
 bwd,128,4096,random 10%,randn,explicit masked autograd,dQ,7.106e-07,4.972e-07,9.490e-07,0
 bwd,128,4096,random 10%,randn,explicit masked autograd,dK,7.503e-07,4.653e-07,1.052e-06,0
 bwd,128,4096,random 10%,randn,explicit masked autograd,dV,6.163e-07,4.280e-07,7.284e-07,0
-e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.223e-06,6.122e-07,1.634e-06,0
-e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.286e-06,7.253e-07,1.804e-06,0
-e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.642e-06,7.091e-07,1.940e-06,0
+e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.223e-06,6.254e-07,1.634e-06,0
+e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.452e-06,7.382e-07,2.037e-06,0
+e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.642e-06,7.252e-07,1.940e-06,0
+e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.197e-06,8.767e-07,1.599e-06,0
+e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.181e-06,7.905e-07,1.656e-06,0
+e2e,128,4096,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.040e-06,7.629e-07,1.229e-06,0
 e2e,128,4096,random 10%,randn,v4 sparse fwd + bwd,dQ,4.774e-07,3.795e-07,6.376e-07,0
 e2e,128,4096,random 10%,randn,v4 sparse fwd + bwd,dK,9.042e-07,5.504e-07,1.268e-06,0
 e2e,128,4096,random 10%,randn,v4 sparse fwd + bwd,dV,1.106e-06,5.405e-07,1.307e-06,0
 e2e,128,4096,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.319e-06,1.135e-06,1.762e-06,0
 e2e,128,4096,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dK,2.015e-06,1.140e-06,2.827e-06,0
 e2e,128,4096,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dV,2.173e-06,8.499e-07,2.568e-06,0
-fwd,128,4096,causal,randn,sparse K5_CuTe,O,1.371e-06,7.448e-07,1.229e-06,0
+fwd,128,4096,causal,randn,sparse K5_CuTe,O,1.371e-06,7.072e-07,1.229e-06,0
 fwd,128,4096,causal,randn,v4 sparse,O,7.747e-07,5.783e-07,6.943e-07,0
 fwd,128,4096,causal,randn,PyTorch SDPA + mask,O,2.325e-06,8.528e-07,2.084e-06,0
-bwd,128,4096,causal,randn,v4 sparse bwd,dQ,1.281e-06,6.113e-07,1.130e-06,0
-bwd,128,4096,causal,randn,v4 sparse bwd,dK,2.895e-06,1.540e-06,2.124e-06,0
-bwd,128,4096,causal,randn,v4 sparse bwd,dV,4.508e-06,1.572e-06,3.225e-06,0
+bwd,128,4096,causal,randn,v4 sparse bwd,dQ,1.341e-06,6.228e-07,1.183e-06,0
+bwd,128,4096,causal,randn,v4 sparse bwd,dK,2.855e-06,1.546e-06,2.095e-06,0
+bwd,128,4096,causal,randn,v4 sparse bwd,dV,4.627e-06,1.571e-06,3.310e-06,0
+bwd,128,4096,causal,randn,bwd_cute sparse,dQ,1.594e-06,8.495e-07,1.406e-06,0
+bwd,128,4096,causal,randn,bwd_cute sparse,dK,1.651e-06,8.364e-07,1.211e-06,0
+bwd,128,4096,causal,randn,bwd_cute sparse,dV,1.452e-06,8.246e-07,1.039e-06,0
 bwd,128,4096,causal,randn,PyTorch SDPA + mask,dQ,1.751e-06,1.140e-06,1.544e-06,0
 bwd,128,4096,causal,randn,PyTorch SDPA + mask,dK,2.197e-06,1.155e-06,1.612e-06,0
 bwd,128,4096,causal,randn,PyTorch SDPA + mask,dV,2.184e-06,8.671e-07,1.562e-06,0
 bwd,128,4096,causal,randn,explicit masked autograd,dQ,5.960e-07,6.090e-07,5.257e-07,0
 bwd,128,4096,causal,randn,explicit masked autograd,dK,1.102e-06,5.404e-07,8.085e-07,0
 bwd,128,4096,causal,randn,explicit masked autograd,dV,1.453e-06,5.079e-07,1.039e-06,0
-e2e,128,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.281e-06,6.115e-07,1.130e-06,0
-e2e,128,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,2.895e-06,1.540e-06,2.124e-06,0
-e2e,128,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.508e-06,1.572e-06,3.225e-06,0
-e2e,128,4096,causal,randn,v4 sparse fwd + bwd,dQ,8.345e-07,4.155e-07,7.361e-07,0
+e2e,128,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.341e-06,6.224e-07,1.183e-06,0
+e2e,128,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,2.855e-06,1.546e-06,2.095e-06,0
+e2e,128,4096,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.627e-06,1.571e-06,3.310e-06,0
+e2e,128,4096,causal,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.594e-06,8.494e-07,1.406e-06,0
+e2e,128,4096,causal,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.651e-06,8.364e-07,1.211e-06,0
+e2e,128,4096,causal,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.452e-06,8.246e-07,1.039e-06,0
+e2e,128,4096,causal,randn,v4 sparse fwd + bwd,dQ,8.345e-07,4.156e-07,7.361e-07,0
 e2e,128,4096,causal,randn,v4 sparse fwd + bwd,dK,3.389e-06,1.477e-06,2.487e-06,0
 e2e,128,4096,causal,randn,v4 sparse fwd + bwd,dV,3.793e-06,1.500e-06,2.713e-06,0
 e2e,128,4096,causal,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.751e-06,1.140e-06,1.544e-06,0
 e2e,128,4096,causal,randn,PyTorch SDPA + mask fwd + bwd,dK,2.197e-06,1.155e-06,1.612e-06,0
 e2e,128,4096,causal,randn,PyTorch SDPA + mask fwd + bwd,dV,2.184e-06,8.671e-07,1.562e-06,0
-fwd,128,4096,sliding window 2,randn,sparse K5_CuTe,O,1.601e-06,7.079e-07,1.320e-06,0
+fwd,128,4096,sliding window 2,randn,sparse K5_CuTe,O,1.422e-06,6.705e-07,1.173e-06,0
 fwd,128,4096,sliding window 2,randn,v4 sparse,O,7.747e-07,3.234e-07,6.389e-07,0
 fwd,128,4096,sliding window 2,randn,PyTorch SDPA + mask,O,2.325e-06,7.963e-07,1.917e-06,0
-bwd,128,4096,sliding window 2,randn,v4 sparse bwd,dQ,1.580e-06,5.993e-07,1.394e-06,0
-bwd,128,4096,sliding window 2,randn,v4 sparse bwd,dK,2.242e-06,6.355e-07,1.668e-06,0
-bwd,128,4096,sliding window 2,randn,v4 sparse bwd,dV,1.888e-06,6.054e-07,1.390e-06,0
+bwd,128,4096,sliding window 2,randn,v4 sparse bwd,dQ,1.635e-06,6.125e-07,1.442e-06,0
+bwd,128,4096,sliding window 2,randn,v4 sparse bwd,dK,2.063e-06,6.490e-07,1.535e-06,0
+bwd,128,4096,sliding window 2,randn,v4 sparse bwd,dV,1.769e-06,6.208e-07,1.302e-06,0
+bwd,128,4096,sliding window 2,randn,bwd_cute sparse,dQ,1.594e-06,7.993e-07,1.406e-06,0
+bwd,128,4096,sliding window 2,randn,bwd_cute sparse,dK,1.209e-06,7.050e-07,8.992e-07,0
+bwd,128,4096,sliding window 2,randn,bwd_cute sparse,dV,1.817e-06,7.208e-07,1.337e-06,0
 bwd,128,4096,sliding window 2,randn,PyTorch SDPA + mask,dQ,1.967e-06,1.096e-06,1.735e-06,0
 bwd,128,4096,sliding window 2,randn,PyTorch SDPA + mask,dK,2.269e-06,1.097e-06,1.687e-06,0
 bwd,128,4096,sliding window 2,randn,PyTorch SDPA + mask,dV,2.019e-06,8.210e-07,1.487e-06,0
 bwd,128,4096,sliding window 2,randn,explicit masked autograd,dQ,9.132e-07,4.721e-07,8.056e-07,0
 bwd,128,4096,sliding window 2,randn,explicit masked autograd,dK,1.050e-06,4.675e-07,7.810e-07,0
 bwd,128,4096,sliding window 2,randn,explicit masked autograd,dV,1.541e-06,4.376e-07,1.135e-06,0
-e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.580e-06,5.993e-07,1.394e-06,0
-e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,2.242e-06,6.355e-07,1.668e-06,0
-e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.888e-06,6.054e-07,1.390e-06,0
-e2e,128,4096,sliding window 2,randn,v4 sparse fwd + bwd,dQ,8.345e-07,3.545e-07,7.361e-07,0
+e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.580e-06,6.125e-07,1.394e-06,0
+e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,2.063e-06,6.490e-07,1.535e-06,0
+e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.769e-06,6.208e-07,1.302e-06,0
+e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.594e-06,7.993e-07,1.406e-06,0
+e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.209e-06,7.050e-07,8.992e-07,0
+e2e,128,4096,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.817e-06,7.208e-07,1.337e-06,0
+e2e,128,4096,sliding window 2,randn,v4 sparse fwd + bwd,dQ,8.345e-07,3.544e-07,7.361e-07,0
 e2e,128,4096,sliding window 2,randn,v4 sparse fwd + bwd,dK,1.169e-06,4.167e-07,8.697e-07,0
 e2e,128,4096,sliding window 2,randn,v4 sparse fwd + bwd,dV,1.053e-06,3.967e-07,7.756e-07,0
 e2e,128,4096,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.967e-06,1.096e-06,1.735e-06,0
@@ -512,124 +656,160 @@ e2e,128,4096,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dV,2.019e-06,8
 fwd,128,8192,all blocks,randn,sparse K5_CuTe,O,1.773e-07,8.824e-07,1.693e-06,0
 fwd,128,8192,all blocks,randn,v4 sparse,O,4.825e-07,1.626e-06,4.608e-06,0
 fwd,128,8192,all blocks,randn,PyTorch SDPA + mask,O,1.472e-07,9.722e-07,1.406e-06,0
-bwd,128,8192,all blocks,randn,v4 sparse bwd,dQ,1.531e-07,7.959e-07,1.457e-06,0
+bwd,128,8192,all blocks,randn,v4 sparse bwd,dQ,1.478e-07,7.955e-07,1.406e-06,0
 bwd,128,8192,all blocks,randn,v4 sparse bwd,dK,5.301e-07,1.775e-06,3.985e-06,0
 bwd,128,8192,all blocks,randn,v4 sparse bwd,dV,3.560e-07,1.800e-06,3.367e-06,0
-bwd,128,8192,all blocks,randn,PyTorch SDPA + mask,dQ,3.100e-07,1.292e-06,2.950e-06,0
+bwd,128,8192,all blocks,randn,bwd_cute sparse,dQ,2.492e-07,1.006e-06,2.371e-06,0
+bwd,128,8192,all blocks,randn,bwd_cute sparse,dK,3.192e-07,9.976e-07,2.400e-06,0
+bwd,128,8192,all blocks,randn,bwd_cute sparse,dV,1.711e-07,9.846e-07,1.618e-06,0
+bwd,128,8192,all blocks,randn,PyTorch SDPA + mask,dQ,3.249e-07,1.292e-06,3.092e-06,0
 bwd,128,8192,all blocks,randn,PyTorch SDPA + mask,dK,3.318e-07,1.260e-06,2.494e-06,0
 bwd,128,8192,all blocks,randn,PyTorch SDPA + mask,dV,1.829e-07,9.913e-07,1.730e-06,0
 bwd,128,8192,all blocks,randn,explicit masked autograd,dQ,2.359e-07,9.401e-07,2.245e-06,0
 bwd,128,8192,all blocks,randn,explicit masked autograd,dK,1.627e-07,8.591e-07,1.223e-06,0
 bwd,128,8192,all blocks,randn,explicit masked autograd,dV,1.236e-07,8.537e-07,1.169e-06,0
-e2e,128,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.531e-07,7.959e-07,1.457e-06,0
+e2e,128,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.531e-07,7.960e-07,1.457e-06,0
 e2e,128,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,5.301e-07,1.775e-06,3.985e-06,0
 e2e,128,8192,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,3.560e-07,1.800e-06,3.367e-06,0
-e2e,128,8192,all blocks,randn,v4 sparse fwd + bwd,dQ,1.109e-07,6.154e-07,1.055e-06,0
+e2e,128,8192,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dQ,2.492e-07,1.006e-06,2.371e-06,0
+e2e,128,8192,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dK,3.192e-07,9.976e-07,2.400e-06,0
+e2e,128,8192,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.711e-07,9.846e-07,1.618e-06,0
+e2e,128,8192,all blocks,randn,v4 sparse fwd + bwd,dQ,1.033e-07,6.153e-07,9.826e-07,0
 e2e,128,8192,all blocks,randn,v4 sparse fwd + bwd,dK,5.450e-07,1.698e-06,4.097e-06,0
 e2e,128,8192,all blocks,randn,v4 sparse fwd + bwd,dV,3.480e-07,1.719e-06,3.292e-06,0
-e2e,128,8192,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,3.100e-07,1.292e-06,2.950e-06,0
+e2e,128,8192,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,3.026e-07,1.292e-06,2.879e-06,0
 e2e,128,8192,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dK,3.318e-07,1.260e-06,2.494e-06,0
 e2e,128,8192,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dV,1.829e-07,9.913e-07,1.730e-06,0
-fwd,128,8192,random 50%,randn,sparse K5_CuTe,O,3.645e-07,8.447e-07,2.170e-06,0
+fwd,128,8192,random 50%,randn,sparse K5_CuTe,O,3.347e-07,8.402e-07,1.993e-06,0
 fwd,128,8192,random 50%,randn,v4 sparse,O,3.444e-07,1.162e-06,2.050e-06,0
 fwd,128,8192,random 50%,randn,PyTorch SDPA + mask,O,2.528e-07,9.187e-07,1.505e-06,0
-bwd,128,8192,random 50%,randn,v4 sparse bwd,dQ,2.193e-07,7.260e-07,1.233e-06,0
-bwd,128,8192,random 50%,randn,v4 sparse bwd,dK,4.929e-07,1.331e-06,2.956e-06,0
-bwd,128,8192,random 50%,randn,v4 sparse bwd,dV,4.342e-07,1.339e-06,2.685e-06,0
+bwd,128,8192,random 50%,randn,v4 sparse bwd,dQ,2.193e-07,7.258e-07,1.233e-06,0
+bwd,128,8192,random 50%,randn,v4 sparse bwd,dK,4.780e-07,1.332e-06,2.867e-06,0
+bwd,128,8192,random 50%,randn,v4 sparse bwd,dV,4.268e-07,1.339e-06,2.639e-06,0
+bwd,128,8192,random 50%,randn,bwd_cute sparse,dQ,4.134e-07,9.790e-07,2.325e-06,0
+bwd,128,8192,random 50%,randn,bwd_cute sparse,dK,3.613e-07,9.379e-07,2.166e-06,0
+bwd,128,8192,random 50%,randn,bwd_cute sparse,dV,3.021e-07,9.197e-07,1.868e-06,0
 bwd,128,8192,random 50%,randn,PyTorch SDPA + mask,dQ,3.869e-07,1.243e-06,2.176e-06,0
 bwd,128,8192,random 50%,randn,PyTorch SDPA + mask,dK,3.928e-07,1.229e-06,2.356e-06,0
 bwd,128,8192,random 50%,randn,PyTorch SDPA + mask,dV,2.352e-07,9.512e-07,1.455e-06,0
 bwd,128,8192,random 50%,randn,explicit masked autograd,dQ,3.079e-07,7.463e-07,1.731e-06,0
 bwd,128,8192,random 50%,randn,explicit masked autograd,dK,2.143e-07,6.972e-07,1.285e-06,0
 bwd,128,8192,random 50%,randn,explicit masked autograd,dV,1.747e-07,6.712e-07,1.080e-06,0
-e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.193e-07,7.259e-07,1.233e-06,0
-e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,4.929e-07,1.331e-06,2.956e-06,0
-e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.342e-07,1.339e-06,2.685e-06,0
+e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.193e-07,7.261e-07,1.233e-06,0
+e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,4.780e-07,1.332e-06,2.867e-06,0
+e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.268e-07,1.339e-06,2.639e-06,0
+e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,4.134e-07,9.789e-07,2.325e-06,0
+e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dK,3.613e-07,9.379e-07,2.166e-06,0
+e2e,128,8192,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dV,3.021e-07,9.197e-07,1.868e-06,0
 e2e,128,8192,random 50%,randn,v4 sparse fwd + bwd,dQ,1.404e-07,5.546e-07,7.897e-07,0
 e2e,128,8192,random 50%,randn,v4 sparse fwd + bwd,dK,4.706e-07,1.245e-06,2.822e-06,0
 e2e,128,8192,random 50%,randn,v4 sparse fwd + bwd,dV,4.603e-07,1.252e-06,2.847e-06,0
 e2e,128,8192,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,3.869e-07,1.243e-06,2.176e-06,0
 e2e,128,8192,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dK,3.928e-07,1.229e-06,2.356e-06,0
 e2e,128,8192,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dV,2.352e-07,9.512e-07,1.455e-06,0
-fwd,128,8192,random 25%,randn,sparse K5_CuTe,O,3.694e-07,8.138e-07,1.503e-06,0
+fwd,128,8192,random 25%,randn,sparse K5_CuTe,O,3.768e-07,7.968e-07,1.533e-06,0
 fwd,128,8192,random 25%,randn,v4 sparse,O,3.919e-07,8.370e-07,1.595e-06,0
 fwd,128,8192,random 25%,randn,PyTorch SDPA + mask,O,3.674e-07,8.777e-07,1.495e-06,0
-bwd,128,8192,random 25%,randn,v4 sparse bwd,dQ,2.779e-07,6.851e-07,9.450e-07,0
+bwd,128,8192,random 25%,randn,v4 sparse bwd,dQ,2.635e-07,6.840e-07,8.961e-07,0
 bwd,128,8192,random 25%,randn,v4 sparse bwd,dK,6.024e-07,1.051e-06,1.633e-06,0
-bwd,128,8192,random 25%,randn,v4 sparse bwd,dV,5.166e-07,1.048e-06,2.015e-06,0
-bwd,128,8192,random 25%,randn,PyTorch SDPA + mask,dQ,6.430e-07,1.215e-06,2.187e-06,0
+bwd,128,8192,random 25%,randn,v4 sparse bwd,dV,4.868e-07,1.048e-06,1.899e-06,0
+bwd,128,8192,random 25%,randn,bwd_cute sparse,dQ,6.490e-07,9.536e-07,2.207e-06,0
+bwd,128,8192,random 25%,randn,bwd_cute sparse,dK,7.826e-07,8.934e-07,2.122e-06,0
+bwd,128,8192,random 25%,randn,bwd_cute sparse,dV,4.337e-07,8.672e-07,1.692e-06,0
+bwd,128,8192,random 25%,randn,PyTorch SDPA + mask,dQ,6.132e-07,1.215e-06,2.086e-06,0
 bwd,128,8192,random 25%,randn,PyTorch SDPA + mask,dK,7.148e-07,1.209e-06,1.938e-06,0
 bwd,128,8192,random 25%,randn,PyTorch SDPA + mask,dV,4.174e-07,9.179e-07,1.628e-06,0
 bwd,128,8192,random 25%,randn,explicit masked autograd,dQ,3.016e-07,6.205e-07,1.026e-06,0
 bwd,128,8192,random 25%,randn,explicit masked autograd,dK,2.962e-07,5.951e-07,8.029e-07,0
 bwd,128,8192,random 25%,randn,explicit masked autograd,dV,2.251e-07,5.588e-07,8.781e-07,0
-e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.779e-07,6.849e-07,9.450e-07,0
+e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.779e-07,6.839e-07,9.450e-07,0
 e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.024e-07,1.051e-06,1.633e-06,0
-e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,5.166e-07,1.048e-06,2.015e-06,0
-e2e,128,8192,random 25%,randn,v4 sparse fwd + bwd,dQ,2.337e-07,4.955e-07,7.947e-07,0
+e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.868e-07,1.048e-06,1.899e-06,0
+e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,6.490e-07,9.536e-07,2.207e-06,0
+e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dK,7.826e-07,8.934e-07,2.122e-06,0
+e2e,128,8192,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dV,4.337e-07,8.672e-07,1.692e-06,0
+e2e,128,8192,random 25%,randn,v4 sparse fwd + bwd,dQ,2.188e-07,4.957e-07,7.440e-07,0
 e2e,128,8192,random 25%,randn,v4 sparse fwd + bwd,dK,4.514e-07,9.395e-07,1.224e-06,0
 e2e,128,8192,random 25%,randn,v4 sparse fwd + bwd,dV,4.123e-07,9.330e-07,1.608e-06,0
 e2e,128,8192,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dQ,6.430e-07,1.215e-06,2.187e-06,0
 e2e,128,8192,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dK,7.148e-07,1.209e-06,1.938e-06,0
 e2e,128,8192,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dV,4.174e-07,9.179e-07,1.628e-06,0
-fwd,128,8192,random 10%,randn,sparse K5_CuTe,O,7.555e-07,7.887e-07,1.865e-06,0
+fwd,128,8192,random 10%,randn,sparse K5_CuTe,O,7.704e-07,7.642e-07,1.902e-06,0
 fwd,128,8192,random 10%,randn,v4 sparse,O,3.925e-07,5.680e-07,9.692e-07,0
 fwd,128,8192,random 10%,randn,PyTorch SDPA + mask,O,7.922e-07,8.452e-07,1.956e-06,0
-bwd,128,8192,random 10%,randn,v4 sparse bwd,dQ,4.883e-07,6.129e-07,8.611e-07,0
-bwd,128,8192,random 10%,randn,v4 sparse bwd,dK,8.152e-07,8.056e-07,1.009e-06,0
-bwd,128,8192,random 10%,randn,v4 sparse bwd,dV,6.400e-07,8.002e-07,1.468e-06,0
+bwd,128,8192,random 10%,randn,v4 sparse bwd,dQ,4.883e-07,6.140e-07,8.611e-07,0
+bwd,128,8192,random 10%,randn,v4 sparse bwd,dK,8.152e-07,8.069e-07,1.009e-06,0
+bwd,128,8192,random 10%,randn,v4 sparse bwd,dV,6.397e-07,8.022e-07,1.468e-06,0
+bwd,128,8192,random 10%,randn,bwd_cute sparse,dQ,1.211e-06,9.344e-07,2.136e-06,0
+bwd,128,8192,random 10%,randn,bwd_cute sparse,dK,1.140e-06,8.513e-07,1.411e-06,0
+bwd,128,8192,random 10%,randn,bwd_cute sparse,dV,7.127e-07,8.305e-07,1.635e-06,0
 bwd,128,8192,random 10%,randn,PyTorch SDPA + mask,dQ,1.105e-06,1.167e-06,1.949e-06,0
 bwd,128,8192,random 10%,randn,PyTorch SDPA + mask,dK,1.218e-06,1.165e-06,1.507e-06,0
 bwd,128,8192,random 10%,randn,PyTorch SDPA + mask,dV,7.078e-07,8.749e-07,1.624e-06,0
 bwd,128,8192,random 10%,randn,explicit masked autograd,dQ,5.748e-07,5.328e-07,1.014e-06,0
 bwd,128,8192,random 10%,randn,explicit masked autograd,dK,5.789e-07,5.287e-07,7.163e-07,0
 bwd,128,8192,random 10%,randn,explicit masked autograd,dV,4.109e-07,4.883e-07,9.429e-07,0
-e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,4.883e-07,6.128e-07,8.611e-07,0
-e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,8.152e-07,8.056e-07,1.009e-06,0
-e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.400e-07,8.002e-07,1.468e-06,0
+e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,4.883e-07,6.140e-07,8.611e-07,0
+e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,8.152e-07,8.069e-07,1.009e-06,0
+e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.397e-07,8.022e-07,1.468e-06,0
+e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.211e-06,9.343e-07,2.136e-06,0
+e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.140e-06,8.513e-07,1.411e-06,0
+e2e,128,8192,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dV,7.127e-07,8.305e-07,1.635e-06,0
 e2e,128,8192,random 10%,randn,v4 sparse fwd + bwd,dQ,3.392e-07,4.076e-07,5.983e-07,0
 e2e,128,8192,random 10%,randn,v4 sparse fwd + bwd,dK,6.378e-07,6.649e-07,7.892e-07,0
 e2e,128,8192,random 10%,randn,v4 sparse fwd + bwd,dV,4.980e-07,6.530e-07,1.143e-06,0
 e2e,128,8192,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.105e-06,1.167e-06,1.949e-06,0
 e2e,128,8192,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dK,1.218e-06,1.165e-06,1.507e-06,0
 e2e,128,8192,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dV,7.078e-07,8.749e-07,1.624e-06,0
-fwd,128,8192,causal,randn,sparse K5_CuTe,O,1.521e-06,7.692e-07,9.839e-07,0
+fwd,128,8192,causal,randn,sparse K5_CuTe,O,1.617e-06,7.510e-07,1.046e-06,0
 fwd,128,8192,causal,randn,v4 sparse,O,4.320e-07,7.253e-07,2.794e-07,0
 fwd,128,8192,causal,randn,PyTorch SDPA + mask,O,1.289e-06,8.407e-07,8.336e-07,0
-bwd,128,8192,causal,randn,v4 sparse bwd,dQ,1.166e-06,6.545e-07,1.379e-06,0
+bwd,128,8192,causal,randn,v4 sparse bwd,dQ,1.268e-06,6.563e-07,1.500e-06,0
 bwd,128,8192,causal,randn,v4 sparse bwd,dK,5.141e-06,2.158e-06,4.754e-06,0
-bwd,128,8192,causal,randn,v4 sparse bwd,dV,7.824e-06,2.168e-06,5.904e-06,0
+bwd,128,8192,causal,randn,v4 sparse bwd,dV,7.824e-06,2.167e-06,5.904e-06,0
+bwd,128,8192,causal,randn,bwd_cute sparse,dQ,1.254e-06,8.719e-07,1.482e-06,0
+bwd,128,8192,causal,randn,bwd_cute sparse,dK,1.602e-06,9.391e-07,1.481e-06,0
+bwd,128,8192,causal,randn,bwd_cute sparse,dV,2.257e-06,9.519e-07,1.703e-06,0
 bwd,128,8192,causal,randn,PyTorch SDPA + mask,dQ,1.248e-06,1.142e-06,1.476e-06,0
 bwd,128,8192,causal,randn,PyTorch SDPA + mask,dK,1.468e-06,1.157e-06,1.358e-06,0
 bwd,128,8192,causal,randn,PyTorch SDPA + mask,dV,2.534e-06,8.993e-07,1.912e-06,0
 bwd,128,8192,causal,randn,explicit masked autograd,dQ,8.082e-07,6.872e-07,9.556e-07,0
 bwd,128,8192,causal,randn,explicit masked autograd,dK,2.183e-06,9.485e-07,2.018e-06,0
 bwd,128,8192,causal,randn,explicit masked autograd,dV,3.329e-06,9.426e-07,2.513e-06,0
-e2e,128,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.166e-06,6.548e-07,1.379e-06,0
+e2e,128,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.268e-06,6.563e-07,1.500e-06,0
 e2e,128,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,5.141e-06,2.158e-06,4.754e-06,0
-e2e,128,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,7.824e-06,2.168e-06,5.904e-06,0
-e2e,128,8192,causal,randn,v4 sparse fwd + bwd,dQ,4.338e-07,4.371e-07,5.129e-07,0
+e2e,128,8192,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,7.824e-06,2.167e-06,5.904e-06,0
+e2e,128,8192,causal,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.254e-06,8.718e-07,1.482e-06,0
+e2e,128,8192,causal,randn,sparse K5_CuTe fwd + bwd_cute,dK,1.602e-06,9.391e-07,1.481e-06,0
+e2e,128,8192,causal,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.257e-06,9.519e-07,1.703e-06,0
+e2e,128,8192,causal,randn,v4 sparse fwd + bwd,dQ,4.338e-07,4.370e-07,5.129e-07,0
 e2e,128,8192,causal,randn,v4 sparse fwd + bwd,dK,5.018e-06,2.099e-06,4.640e-06,0
 e2e,128,8192,causal,randn,v4 sparse fwd + bwd,dV,7.466e-06,2.115e-06,5.634e-06,0
 e2e,128,8192,causal,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.248e-06,1.142e-06,1.476e-06,0
 e2e,128,8192,causal,randn,PyTorch SDPA + mask fwd + bwd,dK,1.468e-06,1.157e-06,1.358e-06,0
 e2e,128,8192,causal,randn,PyTorch SDPA + mask fwd + bwd,dV,2.534e-06,8.993e-07,1.912e-06,0
-fwd,128,8192,sliding window 2,randn,sparse K5_CuTe,O,2.338e-06,7.181e-07,1.512e-06,0
+fwd,128,8192,sliding window 2,randn,sparse K5_CuTe,O,2.338e-06,6.878e-07,1.512e-06,0
 fwd,128,8192,sliding window 2,randn,v4 sparse,O,6.417e-07,3.220e-07,4.150e-07,0
 fwd,128,8192,sliding window 2,randn,PyTorch SDPA + mask,O,1.938e-06,7.934e-07,1.253e-06,0
-bwd,128,8192,sliding window 2,randn,v4 sparse bwd,dQ,1.515e-06,5.922e-07,1.205e-06,0
-bwd,128,8192,sliding window 2,randn,v4 sparse bwd,dK,1.465e-06,6.287e-07,1.243e-06,0
-bwd,128,8192,sliding window 2,randn,v4 sparse bwd,dV,1.612e-06,6.085e-07,1.366e-06,0
+bwd,128,8192,sliding window 2,randn,v4 sparse bwd,dQ,1.396e-06,5.911e-07,1.111e-06,0
+bwd,128,8192,sliding window 2,randn,v4 sparse bwd,dK,1.502e-06,6.281e-07,1.274e-06,0
+bwd,128,8192,sliding window 2,randn,v4 sparse bwd,dV,1.612e-06,6.094e-07,1.366e-06,0
+bwd,128,8192,sliding window 2,randn,bwd_cute sparse,dQ,1.935e-06,8.295e-07,1.539e-06,0
+bwd,128,8192,sliding window 2,randn,bwd_cute sparse,dK,2.289e-06,7.367e-07,1.942e-06,0
+bwd,128,8192,sliding window 2,randn,bwd_cute sparse,dV,2.089e-06,7.430e-07,1.770e-06,0
 bwd,128,8192,sliding window 2,randn,PyTorch SDPA + mask,dQ,2.419e-06,1.096e-06,1.924e-06,0
 bwd,128,8192,sliding window 2,randn,PyTorch SDPA + mask,dK,2.360e-06,1.096e-06,2.003e-06,0
 bwd,128,8192,sliding window 2,randn,PyTorch SDPA + mask,dV,2.092e-06,8.190e-07,1.772e-06,0
 bwd,128,8192,sliding window 2,randn,explicit masked autograd,dQ,9.721e-07,4.736e-07,7.733e-07,0
 bwd,128,8192,sliding window 2,randn,explicit masked autograd,dK,1.227e-06,4.763e-07,1.041e-06,0
 bwd,128,8192,sliding window 2,randn,explicit masked autograd,dV,8.819e-07,4.440e-07,7.470e-07,0
-e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.396e-06,5.921e-07,1.111e-06,0
-e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.465e-06,6.287e-07,1.243e-06,0
-e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.612e-06,6.085e-07,1.366e-06,0
-e2e,128,8192,sliding window 2,randn,v4 sparse fwd + bwd,dQ,1.465e-06,3.625e-07,1.165e-06,0
+e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.306e-06,5.910e-07,1.039e-06,0
+e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,1.502e-06,6.281e-07,1.274e-06,0
+e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.612e-06,6.094e-07,1.366e-06,0
+e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.935e-06,8.294e-07,1.539e-06,0
+e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dK,2.289e-06,7.367e-07,1.942e-06,0
+e2e,128,8192,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.089e-06,7.430e-07,1.770e-06,0
+e2e,128,8192,sliding window 2,randn,v4 sparse fwd + bwd,dQ,1.465e-06,3.624e-07,1.165e-06,0
 e2e,128,8192,sliding window 2,randn,v4 sparse fwd + bwd,dK,1.034e-06,4.231e-07,8.769e-07,0
 e2e,128,8192,sliding window 2,randn,v4 sparse fwd + bwd,dV,1.106e-06,4.020e-07,9.372e-07,0
 e2e,128,8192,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.419e-06,1.096e-06,1.924e-06,0
@@ -638,124 +818,160 @@ e2e,128,8192,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dV,2.092e-06,8
 fwd,128,16384,all blocks,randn,sparse K5_CuTe,O,1.256e-07,9.584e-07,1.796e-06,0
 fwd,128,16384,all blocks,randn,v4 sparse,O,3.872e-07,2.300e-06,5.538e-06,0
 fwd,128,16384,all blocks,randn,PyTorch SDPA + mask,O,1.734e-07,1.061e-06,2.480e-06,0
-bwd,128,16384,all blocks,randn,v4 sparse bwd,dQ,1.308e-07,9.003e-07,1.834e-06,0
+bwd,128,16384,all blocks,randn,v4 sparse bwd,dQ,1.259e-07,9.004e-07,1.766e-06,0
 bwd,128,16384,all blocks,randn,v4 sparse bwd,dK,4.901e-07,2.420e-06,4.765e-06,0
 bwd,128,16384,all blocks,randn,v4 sparse bwd,dV,3.941e-07,2.355e-06,5.245e-06,0
+bwd,128,16384,all blocks,randn,bwd_cute sparse,dQ,2.349e-07,1.046e-06,3.293e-06,0
+bwd,128,16384,all blocks,randn,bwd_cute sparse,dK,2.093e-07,1.097e-06,2.036e-06,0
+bwd,128,16384,all blocks,randn,bwd_cute sparse,dV,1.465e-07,1.056e-06,1.950e-06,0
 bwd,128,16384,all blocks,randn,PyTorch SDPA + mask,dQ,2.534e-07,1.367e-06,3.553e-06,0
 bwd,128,16384,all blocks,randn,PyTorch SDPA + mask,dK,2.255e-07,1.303e-06,2.192e-06,0
 bwd,128,16384,all blocks,randn,PyTorch SDPA + mask,dV,1.322e-07,1.025e-06,1.760e-06,0
 bwd,128,16384,all blocks,randn,explicit masked autograd,dQ,1.156e-07,6.418e-07,1.622e-06,0
 bwd,128,16384,all blocks,randn,explicit masked autograd,dK,1.347e-07,1.123e-06,1.310e-06,0
 bwd,128,16384,all blocks,randn,explicit masked autograd,dV,1.234e-07,1.086e-06,1.642e-06,0
-e2e,128,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.271e-07,9.002e-07,1.782e-06,0
+e2e,128,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.429e-07,9.004e-07,2.004e-06,0
 e2e,128,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,4.901e-07,2.420e-06,4.765e-06,0
 e2e,128,16384,all blocks,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,3.941e-07,2.355e-06,5.245e-06,0
-e2e,128,16384,all blocks,randn,v4 sparse fwd + bwd,dQ,9.551e-08,7.152e-07,1.339e-06,0
+e2e,128,16384,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dQ,2.200e-07,1.046e-06,3.084e-06,0
+e2e,128,16384,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dK,2.093e-07,1.097e-06,2.036e-06,0
+e2e,128,16384,all blocks,randn,sparse K5_CuTe fwd + bwd_cute,dV,1.465e-07,1.056e-06,1.950e-06,0
+e2e,128,16384,all blocks,randn,v4 sparse fwd + bwd,dQ,9.628e-08,7.155e-07,1.350e-06,0
 e2e,128,16384,all blocks,randn,v4 sparse fwd + bwd,dK,4.677e-07,2.351e-06,4.548e-06,0
 e2e,128,16384,all blocks,randn,v4 sparse fwd + bwd,dV,3.994e-07,2.274e-06,5.315e-06,0
-e2e,128,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.497e-07,1.367e-06,3.501e-06,0
+e2e,128,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.534e-07,1.367e-06,3.553e-06,0
 e2e,128,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dK,2.255e-07,1.303e-06,2.192e-06,0
 e2e,128,16384,all blocks,randn,PyTorch SDPA + mask fwd + bwd,dV,1.322e-07,1.025e-06,1.760e-06,0
 fwd,128,16384,random 50%,randn,sparse K5_CuTe,O,1.828e-07,8.828e-07,1.773e-06,0
 fwd,128,16384,random 50%,randn,v4 sparse,O,3.644e-07,1.638e-06,3.534e-06,0
 fwd,128,16384,random 50%,randn,PyTorch SDPA + mask,O,2.510e-07,9.724e-07,2.435e-06,0
-bwd,128,16384,random 50%,randn,v4 sparse bwd,dQ,1.499e-07,7.983e-07,1.234e-06,0
+bwd,128,16384,random 50%,randn,v4 sparse bwd,dQ,1.628e-07,7.984e-07,1.340e-06,0
 bwd,128,16384,random 50%,randn,v4 sparse bwd,dK,4.372e-07,1.787e-06,3.265e-06,0
 bwd,128,16384,random 50%,randn,v4 sparse bwd,dV,5.346e-07,1.766e-06,4.902e-06,0
+bwd,128,16384,random 50%,randn,bwd_cute sparse,dQ,2.370e-07,9.996e-07,1.951e-06,0
+bwd,128,16384,random 50%,randn,bwd_cute sparse,dK,2.266e-07,9.941e-07,1.693e-06,0
+bwd,128,16384,random 50%,randn,bwd_cute sparse,dV,2.505e-07,9.597e-07,2.297e-06,0
 bwd,128,16384,random 50%,randn,PyTorch SDPA + mask,dQ,2.807e-07,1.287e-06,2.311e-06,0
 bwd,128,16384,random 50%,randn,PyTorch SDPA + mask,dK,2.826e-07,1.254e-06,2.111e-06,0
 bwd,128,16384,random 50%,randn,PyTorch SDPA + mask,dV,2.327e-07,9.664e-07,2.134e-06,0
 bwd,128,16384,random 50%,randn,explicit masked autograd,dQ,1.323e-07,5.708e-07,1.089e-06,0
 bwd,128,16384,random 50%,randn,explicit masked autograd,dK,1.852e-07,8.664e-07,1.383e-06,0
 bwd,128,16384,random 50%,randn,explicit masked autograd,dV,2.378e-07,8.349e-07,2.181e-06,0
-e2e,128,16384,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.628e-07,7.983e-07,1.340e-06,0
+e2e,128,16384,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,1.628e-07,7.981e-07,1.340e-06,0
 e2e,128,16384,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,4.372e-07,1.787e-06,3.265e-06,0
 e2e,128,16384,random 50%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,5.346e-07,1.766e-06,4.902e-06,0
-e2e,128,16384,random 50%,randn,v4 sparse fwd + bwd,dQ,1.239e-07,6.156e-07,1.020e-06,0
+e2e,128,16384,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,2.370e-07,9.996e-07,1.951e-06,0
+e2e,128,16384,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dK,2.266e-07,9.941e-07,1.693e-06,0
+e2e,128,16384,random 50%,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.505e-07,9.597e-07,2.297e-06,0
+e2e,128,16384,random 50%,randn,v4 sparse fwd + bwd,dQ,1.171e-07,6.154e-07,9.638e-07,0
 e2e,128,16384,random 50%,randn,v4 sparse fwd + bwd,dK,3.999e-07,1.709e-06,2.987e-06,0
 e2e,128,16384,random 50%,randn,v4 sparse fwd + bwd,dV,5.867e-07,1.681e-06,5.380e-06,0
-e2e,128,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.807e-07,1.286e-06,2.311e-06,0
+e2e,128,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dQ,2.807e-07,1.287e-06,2.311e-06,0
 e2e,128,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dK,2.826e-07,1.254e-06,2.111e-06,0
 e2e,128,16384,random 50%,randn,PyTorch SDPA + mask fwd + bwd,dV,2.327e-07,9.664e-07,2.134e-06,0
-fwd,128,16384,random 25%,randn,sparse K5_CuTe,O,2.525e-07,8.355e-07,1.633e-06,0
+fwd,128,16384,random 25%,randn,sparse K5_CuTe,O,2.404e-07,8.304e-07,1.555e-06,0
 fwd,128,16384,random 25%,randn,v4 sparse,O,4.375e-07,1.164e-06,2.830e-06,0
 fwd,128,16384,random 25%,randn,PyTorch SDPA + mask,O,4.488e-07,9.121e-07,2.903e-06,0
-bwd,128,16384,random 25%,randn,v4 sparse bwd,dQ,2.384e-07,7.312e-07,1.144e-06,0
-bwd,128,16384,random 25%,randn,v4 sparse bwd,dK,6.264e-07,1.342e-06,2.760e-06,0
-bwd,128,16384,random 25%,randn,v4 sparse bwd,dV,4.951e-07,1.333e-06,3.261e-06,0
-bwd,128,16384,random 25%,randn,PyTorch SDPA + mask,dQ,4.793e-07,1.240e-06,2.300e-06,0
+bwd,128,16384,random 25%,randn,v4 sparse bwd,dQ,2.425e-07,7.318e-07,1.164e-06,0
+bwd,128,16384,random 25%,randn,v4 sparse bwd,dK,6.115e-07,1.342e-06,2.694e-06,0
+bwd,128,16384,random 25%,randn,v4 sparse bwd,dV,5.175e-07,1.334e-06,3.408e-06,0
+bwd,128,16384,random 25%,randn,bwd_cute sparse,dQ,4.163e-07,9.639e-07,1.998e-06,0
+bwd,128,16384,random 25%,randn,bwd_cute sparse,dK,4.073e-07,9.265e-07,1.794e-06,0
+bwd,128,16384,random 25%,randn,bwd_cute sparse,dV,2.677e-07,8.945e-07,1.763e-06,0
+bwd,128,16384,random 25%,randn,PyTorch SDPA + mask,dQ,4.793e-07,1.241e-06,2.300e-06,0
 bwd,128,16384,random 25%,randn,PyTorch SDPA + mask,dK,4.738e-07,1.225e-06,2.087e-06,0
 bwd,128,16384,random 25%,randn,PyTorch SDPA + mask,dV,3.420e-07,9.363e-07,2.252e-06,0
 bwd,128,16384,random 25%,randn,explicit masked autograd,dQ,2.058e-07,5.290e-07,9.875e-07,0
 bwd,128,16384,random 25%,randn,explicit masked autograd,dK,2.546e-07,7.026e-07,1.122e-06,0
 bwd,128,16384,random 25%,randn,explicit masked autograd,dV,1.770e-07,6.671e-07,1.166e-06,0
-e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.425e-07,7.312e-07,1.164e-06,0
-e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.264e-07,1.342e-06,2.760e-06,0
-e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,4.951e-07,1.333e-06,3.261e-06,0
-e2e,128,16384,random 25%,randn,v4 sparse fwd + bwd,dQ,1.909e-07,5.515e-07,9.163e-07,0
+e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,2.384e-07,7.318e-07,1.144e-06,0
+e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.115e-07,1.342e-06,2.694e-06,0
+e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,5.175e-07,1.334e-06,3.408e-06,0
+e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,4.163e-07,9.638e-07,1.998e-06,0
+e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dK,4.073e-07,9.265e-07,1.794e-06,0
+e2e,128,16384,random 25%,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.677e-07,8.945e-07,1.763e-06,0
+e2e,128,16384,random 25%,randn,v4 sparse fwd + bwd,dQ,2.058e-07,5.517e-07,9.878e-07,0
 e2e,128,16384,random 25%,randn,v4 sparse fwd + bwd,dK,5.437e-07,1.252e-06,2.395e-06,0
 e2e,128,16384,random 25%,randn,v4 sparse fwd + bwd,dV,5.100e-07,1.240e-06,3.359e-06,0
 e2e,128,16384,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dQ,4.793e-07,1.240e-06,2.300e-06,0
 e2e,128,16384,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dK,4.738e-07,1.225e-06,2.087e-06,0
 e2e,128,16384,random 25%,randn,PyTorch SDPA + mask fwd + bwd,dV,3.420e-07,9.363e-07,2.252e-06,0
-fwd,128,16384,random 10%,randn,sparse K5_CuTe,O,5.022e-07,8.017e-07,1.868e-06,0
+fwd,128,16384,random 10%,randn,sparse K5_CuTe,O,4.669e-07,7.817e-07,1.736e-06,0
 fwd,128,16384,random 10%,randn,v4 sparse,O,3.897e-07,7.581e-07,1.449e-06,0
 fwd,128,16384,random 10%,randn,PyTorch SDPA + mask,O,4.233e-07,8.657e-07,1.574e-06,0
-bwd,128,16384,random 10%,randn,v4 sparse bwd,dQ,5.496e-07,6.546e-07,1.249e-06,0
-bwd,128,16384,random 10%,randn,v4 sparse bwd,dK,7.774e-07,9.766e-07,1.534e-06,0
-bwd,128,16384,random 10%,randn,v4 sparse bwd,dV,6.503e-07,9.698e-07,2.290e-06,0
-bwd,128,16384,random 10%,randn,PyTorch SDPA + mask,dQ,9.002e-07,1.192e-06,2.045e-06,0
+bwd,128,16384,random 10%,randn,v4 sparse bwd,dQ,5.496e-07,6.541e-07,1.249e-06,0
+bwd,128,16384,random 10%,randn,v4 sparse bwd,dK,7.774e-07,9.757e-07,1.534e-06,0
+bwd,128,16384,random 10%,randn,v4 sparse bwd,dV,6.503e-07,9.690e-07,2.290e-06,0
+bwd,128,16384,random 10%,randn,bwd_cute sparse,dQ,7.360e-07,9.422e-07,1.672e-06,0
+bwd,128,16384,random 10%,randn,bwd_cute sparse,dK,9.189e-07,8.724e-07,1.813e-06,0
+bwd,128,16384,random 10%,randn,bwd_cute sparse,dV,6.762e-07,8.411e-07,2.381e-06,0
+bwd,128,16384,random 10%,randn,PyTorch SDPA + mask,dQ,9.002e-07,1.193e-06,2.045e-06,0
 bwd,128,16384,random 10%,randn,PyTorch SDPA + mask,dK,9.714e-07,1.188e-06,1.917e-06,0
 bwd,128,16384,random 10%,randn,PyTorch SDPA + mask,dV,4.886e-07,8.890e-07,1.720e-06,0
 bwd,128,16384,random 10%,randn,explicit masked autograd,dQ,3.093e-07,4.968e-07,7.027e-07,0
 bwd,128,16384,random 10%,randn,explicit masked autograd,dK,5.145e-07,5.803e-07,1.015e-06,0
 bwd,128,16384,random 10%,randn,explicit masked autograd,dV,5.826e-07,5.429e-07,2.051e-06,0
-e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,5.496e-07,6.546e-07,1.249e-06,0
-e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,7.774e-07,9.766e-07,1.534e-06,0
-e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.503e-07,9.698e-07,2.290e-06,0
+e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,5.496e-07,6.541e-07,1.249e-06,0
+e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,7.774e-07,9.757e-07,1.534e-06,0
+e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,6.503e-07,9.690e-07,2.290e-06,0
+e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dQ,7.360e-07,9.422e-07,1.672e-06,0
+e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dK,9.189e-07,8.724e-07,1.813e-06,0
+e2e,128,16384,random 10%,randn,sparse K5_CuTe fwd + bwd_cute,dV,6.762e-07,8.411e-07,2.381e-06,0
 e2e,128,16384,random 10%,randn,v4 sparse fwd + bwd,dQ,3.785e-07,4.595e-07,8.601e-07,0
 e2e,128,16384,random 10%,randn,v4 sparse fwd + bwd,dK,7.401e-07,8.571e-07,1.460e-06,0
 e2e,128,16384,random 10%,randn,v4 sparse fwd + bwd,dV,8.210e-07,8.491e-07,2.890e-06,0
-e2e,128,16384,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dQ,9.002e-07,1.192e-06,2.045e-06,0
+e2e,128,16384,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dQ,9.002e-07,1.193e-06,2.045e-06,0
 e2e,128,16384,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dK,9.714e-07,1.188e-06,1.917e-06,0
 e2e,128,16384,random 10%,randn,PyTorch SDPA + mask fwd + bwd,dV,4.886e-07,8.890e-07,1.720e-06,0
 fwd,128,16384,causal,randn,sparse K5_CuTe,O,8.946e-07,7.804e-07,7.084e-07,0
 fwd,128,16384,causal,randn,v4 sparse,O,5.291e-07,9.599e-07,4.190e-07,0
 fwd,128,16384,causal,randn,PyTorch SDPA + mask,O,1.194e-06,8.744e-07,9.454e-07,0
-bwd,128,16384,causal,randn,v4 sparse bwd,dQ,8.634e-07,6.646e-07,7.461e-07,0
+bwd,128,16384,causal,randn,v4 sparse bwd,dQ,8.634e-07,6.645e-07,7.461e-07,0
 bwd,128,16384,causal,randn,v4 sparse bwd,dK,6.434e-06,3.004e-06,5.569e-06,0
 bwd,128,16384,causal,randn,v4 sparse bwd,dV,8.168e-06,3.021e-06,6.136e-06,0
+bwd,128,16384,causal,randn,bwd_cute sparse,dQ,1.766e-06,9.099e-07,1.526e-06,0
+bwd,128,16384,causal,randn,bwd_cute sparse,dK,2.650e-06,1.101e-06,2.294e-06,0
+bwd,128,16384,causal,randn,bwd_cute sparse,dV,2.195e-06,1.071e-06,1.649e-06,0
 bwd,128,16384,causal,randn,PyTorch SDPA + mask,dQ,1.692e-06,1.179e-06,1.462e-06,0
 bwd,128,16384,causal,randn,PyTorch SDPA + mask,dK,1.944e-06,1.215e-06,1.683e-06,0
 bwd,128,16384,causal,randn,PyTorch SDPA + mask,dV,1.587e-06,9.428e-07,1.192e-06,0
 bwd,128,16384,causal,randn,explicit masked autograd,dQ,8.722e-07,5.688e-07,7.537e-07,0
 bwd,128,16384,causal,randn,explicit masked autograd,dK,3.990e-06,1.300e-06,3.453e-06,0
 bwd,128,16384,causal,randn,explicit masked autograd,dV,4.329e-06,1.291e-06,3.252e-06,0
-e2e,128,16384,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,9.230e-07,6.647e-07,7.976e-07,0
+e2e,128,16384,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,9.230e-07,6.649e-07,7.976e-07,0
 e2e,128,16384,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,6.434e-06,3.004e-06,5.569e-06,0
 e2e,128,16384,causal,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,8.168e-06,3.021e-06,6.136e-06,0
+e2e,128,16384,causal,randn,sparse K5_CuTe fwd + bwd_cute,dQ,1.766e-06,9.098e-07,1.526e-06,0
+e2e,128,16384,causal,randn,sparse K5_CuTe fwd + bwd_cute,dK,2.650e-06,1.101e-06,2.294e-06,0
+e2e,128,16384,causal,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.195e-06,1.071e-06,1.649e-06,0
 e2e,128,16384,causal,randn,v4 sparse fwd + bwd,dQ,5.125e-07,4.698e-07,4.429e-07,0
 e2e,128,16384,causal,randn,v4 sparse fwd + bwd,dK,5.957e-06,2.972e-06,5.156e-06,0
 e2e,128,16384,causal,randn,v4 sparse fwd + bwd,dV,7.870e-06,2.978e-06,5.912e-06,0
 e2e,128,16384,causal,randn,PyTorch SDPA + mask fwd + bwd,dQ,1.692e-06,1.179e-06,1.462e-06,0
 e2e,128,16384,causal,randn,PyTorch SDPA + mask fwd + bwd,dK,1.944e-06,1.215e-06,1.683e-06,0
 e2e,128,16384,causal,randn,PyTorch SDPA + mask fwd + bwd,dV,1.587e-06,9.428e-07,1.192e-06,0
-fwd,128,16384,sliding window 2,randn,sparse K5_CuTe,O,1.673e-06,7.039e-07,1.325e-06,0
+fwd,128,16384,sliding window 2,randn,sparse K5_CuTe,O,1.619e-06,6.726e-07,1.282e-06,0
 fwd,128,16384,sliding window 2,randn,v4 sparse,O,9.286e-07,3.239e-07,7.353e-07,0
 fwd,128,16384,sliding window 2,randn,PyTorch SDPA + mask,O,1.858e-06,7.947e-07,1.471e-06,0
-bwd,128,16384,sliding window 2,randn,v4 sparse bwd,dQ,3.533e-06,6.018e-07,1.529e-06,0
-bwd,128,16384,sliding window 2,randn,v4 sparse bwd,dK,3.289e-06,6.362e-07,1.810e-06,0
-bwd,128,16384,sliding window 2,randn,v4 sparse bwd,dV,1.338e-06,6.018e-07,1.175e-06,0
+bwd,128,16384,sliding window 2,randn,v4 sparse bwd,dQ,3.772e-06,6.017e-07,1.633e-06,0
+bwd,128,16384,sliding window 2,randn,v4 sparse bwd,dK,3.289e-06,6.367e-07,1.810e-06,0
+bwd,128,16384,sliding window 2,randn,v4 sparse bwd,dV,1.380e-06,6.041e-07,1.212e-06,0
+bwd,128,16384,sliding window 2,randn,bwd_cute sparse,dQ,2.252e-06,8.246e-07,9.749e-07,0
+bwd,128,16384,sliding window 2,randn,bwd_cute sparse,dK,2.201e-06,7.303e-07,1.211e-06,0
+bwd,128,16384,sliding window 2,randn,bwd_cute sparse,dV,2.024e-06,7.323e-07,1.777e-06,0
 bwd,128,16384,sliding window 2,randn,PyTorch SDPA + mask,dQ,3.127e-06,1.097e-06,1.353e-06,0
 bwd,128,16384,sliding window 2,randn,PyTorch SDPA + mask,dK,2.975e-06,1.100e-06,1.637e-06,0
 bwd,128,16384,sliding window 2,randn,PyTorch SDPA + mask,dV,1.745e-06,8.193e-07,1.533e-06,0
 bwd,128,16384,sliding window 2,randn,explicit masked autograd,dQ,1.358e-06,4.690e-07,5.877e-07,0
 bwd,128,16384,sliding window 2,randn,explicit masked autograd,dK,1.245e-06,4.773e-07,6.848e-07,0
 bwd,128,16384,sliding window 2,randn,explicit masked autograd,dV,1.066e-06,4.464e-07,9.360e-07,0
-e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,3.772e-06,6.019e-07,1.633e-06,0
-e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,3.289e-06,6.362e-07,1.810e-06,0
-e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.338e-06,6.018e-07,1.175e-06,0
-e2e,128,16384,sliding window 2,randn,v4 sparse fwd + bwd,dQ,9.471e-07,3.585e-07,4.100e-07,0
+e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dQ,3.533e-06,6.018e-07,1.529e-06,0
+e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dK,3.289e-06,6.367e-07,1.810e-06,0
+e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + v4 sparse bwd (attention()),dV,1.380e-06,6.041e-07,1.212e-06,0
+e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dQ,2.252e-06,8.246e-07,9.749e-07,0
+e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dK,2.201e-06,7.303e-07,1.211e-06,0
+e2e,128,16384,sliding window 2,randn,sparse K5_CuTe fwd + bwd_cute,dV,2.024e-06,7.323e-07,1.777e-06,0
+e2e,128,16384,sliding window 2,randn,v4 sparse fwd + bwd,dQ,9.471e-07,3.584e-07,4.100e-07,0
 e2e,128,16384,sliding window 2,randn,v4 sparse fwd + bwd,dK,9.053e-07,4.187e-07,4.981e-07,0
 e2e,128,16384,sliding window 2,randn,v4 sparse fwd + bwd,dV,7.242e-07,3.984e-07,6.360e-07,0
 e2e,128,16384,sliding window 2,randn,PyTorch SDPA + mask fwd + bwd,dQ,3.127e-06,1.097e-06,1.353e-06,0

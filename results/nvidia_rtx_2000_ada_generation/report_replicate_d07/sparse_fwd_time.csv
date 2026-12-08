@@ -1,361 +1,361 @@
 round,d,N,mask,density,kernel,ms,iters
-0,64,4096,none (dense),1.0000,dense K5_CuTe,0.5448,20
-0,64,4096,none (dense),1.0000,dense v4,1.0158,20
-0,64,4096,all blocks,1.0000,sparse K5_CuTe,0.5571,20
-0,64,4096,all blocks,1.0000,v4 sparse,1.0476,20
-0,64,4096,all blocks,1.0000,PyTorch SDPA + mask,1.5739,20
+0,64,4096,none (dense),1.0000,dense K5_CuTe,0.5488,20
+0,64,4096,none (dense),1.0000,dense v4,1.0097,20
+0,64,4096,all blocks,1.0000,sparse K5_CuTe,0.5519,20
+0,64,4096,all blocks,1.0000,v4 sparse,0.9933,20
+0,64,4096,all blocks,1.0000,PyTorch SDPA + mask,1.5355,20
 0,64,4096,random 50%,0.5154,sparse K5_CuTe,0.3154,20
-0,64,4096,random 50%,0.5154,v4 sparse,0.5569,20
-0,64,4096,random 50%,0.5154,PyTorch SDPA + mask,1.5299,20
-0,64,4096,random 25%,0.2603,sparse K5_CuTe,0.1659,20
-0,64,4096,random 25%,0.2603,v4 sparse,0.2759,20
-0,64,4096,random 25%,0.2603,PyTorch SDPA + mask,1.5120,20
+0,64,4096,random 50%,0.5154,v4 sparse,0.5601,20
+0,64,4096,random 50%,0.5154,PyTorch SDPA + mask,1.5385,20
+0,64,4096,random 25%,0.2603,sparse K5_CuTe,0.1658,20
+0,64,4096,random 25%,0.2603,v4 sparse,0.2775,20
+0,64,4096,random 25%,0.2603,PyTorch SDPA + mask,1.5200,20
 0,64,4096,random 10%,0.1179,sparse K5_CuTe,0.0870,20
-0,64,4096,random 10%,0.1179,v4 sparse,0.1244,20
-0,64,4096,random 10%,0.1179,PyTorch SDPA + mask,1.5114,20
-0,64,4096,causal,0.5078,sparse K5_CuTe,0.2847,20
-0,64,4096,causal,0.5078,v4 sparse,0.6375,20
-0,64,4096,causal,0.5078,PyTorch SDPA + mask,1.5145,20
-0,64,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0410,20
-0,64,4096,sliding window 2,0.0461,v4 sparse,0.0552,20
-0,64,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.5114,20
-1,64,4096,none (dense),1.0000,dense K5_CuTe,0.5456,20
+0,64,4096,random 10%,0.1179,v4 sparse,0.1280,20
+0,64,4096,random 10%,0.1179,PyTorch SDPA + mask,1.5272,20
+0,64,4096,causal,0.5078,sparse K5_CuTe,0.2857,20
+0,64,4096,causal,0.5078,v4 sparse,0.6482,20
+0,64,4096,causal,0.5078,PyTorch SDPA + mask,1.5350,20
+0,64,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0399,20
+0,64,4096,sliding window 2,0.0461,v4 sparse,0.0553,20
+0,64,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.5165,20
+1,64,4096,none (dense),1.0000,dense K5_CuTe,0.5519,20
 1,64,4096,none (dense),1.0000,dense v4,1.0342,20
-1,64,4096,all blocks,1.0000,sparse K5_CuTe,0.5601,20
-1,64,4096,all blocks,1.0000,v4 sparse,1.0045,20
-1,64,4096,all blocks,1.0000,PyTorch SDPA + mask,1.5283,20
-1,64,4096,random 50%,0.5154,sparse K5_CuTe,0.3164,20
-1,64,4096,random 50%,0.5154,v4 sparse,0.5565,20
-1,64,4096,random 50%,0.5154,PyTorch SDPA + mask,1.5344,20
-1,64,4096,random 25%,0.2603,sparse K5_CuTe,0.1674,20
-1,64,4096,random 25%,0.2603,v4 sparse,0.2790,20
-1,64,4096,random 25%,0.2603,PyTorch SDPA + mask,1.5406,20
-1,64,4096,random 10%,0.1179,sparse K5_CuTe,0.0870,20
-1,64,4096,random 10%,0.1179,v4 sparse,0.1219,20
-1,64,4096,random 10%,0.1179,PyTorch SDPA + mask,1.5207,20
-1,64,4096,causal,0.5078,sparse K5_CuTe,0.2847,20
-1,64,4096,causal,0.5078,v4 sparse,0.6487,20
-1,64,4096,causal,0.5078,PyTorch SDPA + mask,1.5201,20
-1,64,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0400,20
+1,64,4096,all blocks,1.0000,sparse K5_CuTe,0.5651,20
+1,64,4096,all blocks,1.0000,v4 sparse,1.0168,20
+1,64,4096,all blocks,1.0000,PyTorch SDPA + mask,1.5493,20
+1,64,4096,random 50%,0.5154,sparse K5_CuTe,0.3149,20
+1,64,4096,random 50%,0.5154,v4 sparse,0.5571,20
+1,64,4096,random 50%,0.5154,PyTorch SDPA + mask,1.5324,20
+1,64,4096,random 25%,0.2603,sparse K5_CuTe,0.1664,20
+1,64,4096,random 25%,0.2603,v4 sparse,0.2795,20
+1,64,4096,random 25%,0.2603,PyTorch SDPA + mask,1.5252,20
+1,64,4096,random 10%,0.1179,sparse K5_CuTe,0.0876,20
+1,64,4096,random 10%,0.1179,v4 sparse,0.1270,20
+1,64,4096,random 10%,0.1179,PyTorch SDPA + mask,1.5180,20
+1,64,4096,causal,0.5078,sparse K5_CuTe,0.2857,20
+1,64,4096,causal,0.5078,v4 sparse,0.6492,20
+1,64,4096,causal,0.5078,PyTorch SDPA + mask,1.5237,20
+1,64,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0399,20
 1,64,4096,sliding window 2,0.0461,v4 sparse,0.0553,20
-1,64,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.5181,20
-2,64,4096,none (dense),1.0000,dense K5_CuTe,0.5458,20
-2,64,4096,none (dense),1.0000,dense v4,1.0404,20
-2,64,4096,all blocks,1.0000,sparse K5_CuTe,0.5601,20
-2,64,4096,all blocks,1.0000,v4 sparse,1.0547,20
+1,64,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.5176,20
+2,64,4096,none (dense),1.0000,dense K5_CuTe,0.5509,20
+2,64,4096,none (dense),1.0000,dense v4,1.0337,20
+2,64,4096,all blocks,1.0000,sparse K5_CuTe,0.5610,20
+2,64,4096,all blocks,1.0000,v4 sparse,1.0486,20
 2,64,4096,all blocks,1.0000,PyTorch SDPA + mask,1.5575,20
-2,64,4096,random 50%,0.5154,sparse K5_CuTe,0.3154,20
-2,64,4096,random 50%,0.5154,v4 sparse,0.5565,20
-2,64,4096,random 50%,0.5154,PyTorch SDPA + mask,1.5406,20
-2,64,4096,random 25%,0.2603,sparse K5_CuTe,0.1669,20
-2,64,4096,random 25%,0.2603,v4 sparse,0.2790,20
-2,64,4096,random 25%,0.2603,PyTorch SDPA + mask,1.5360,20
-2,64,4096,random 10%,0.1179,sparse K5_CuTe,0.0880,20
-2,64,4096,random 10%,0.1179,v4 sparse,0.1239,20
-2,64,4096,random 10%,0.1179,PyTorch SDPA + mask,1.5165,20
-2,64,4096,causal,0.5078,sparse K5_CuTe,0.2847,20
-2,64,4096,causal,0.5078,v4 sparse,0.6502,20
-2,64,4096,causal,0.5078,PyTorch SDPA + mask,1.5320,20
-2,64,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0409,20
+2,64,4096,random 50%,0.5154,sparse K5_CuTe,0.3149,20
+2,64,4096,random 50%,0.5154,v4 sparse,0.5607,20
+2,64,4096,random 50%,0.5154,PyTorch SDPA + mask,1.5391,20
+2,64,4096,random 25%,0.2603,sparse K5_CuTe,0.1679,20
+2,64,4096,random 25%,0.2603,v4 sparse,0.2780,20
+2,64,4096,random 25%,0.2603,PyTorch SDPA + mask,1.5196,20
+2,64,4096,random 10%,0.1179,sparse K5_CuTe,0.0881,20
+2,64,4096,random 10%,0.1179,v4 sparse,0.1280,20
+2,64,4096,random 10%,0.1179,PyTorch SDPA + mask,1.5201,20
+2,64,4096,causal,0.5078,sparse K5_CuTe,0.2857,20
+2,64,4096,causal,0.5078,v4 sparse,0.6482,20
+2,64,4096,causal,0.5078,PyTorch SDPA + mask,1.5293,20
+2,64,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0399,20
 2,64,4096,sliding window 2,0.0461,v4 sparse,0.0553,20
-2,64,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.5175,20
-0,64,8192,none (dense),1.0000,dense K5_CuTe,2.1361,8
-0,64,8192,none (dense),1.0000,dense v4,3.2098,8
-0,64,8192,all blocks,1.0000,sparse K5_CuTe,2.3019,8
-0,64,8192,all blocks,1.0000,v4 sparse,3.2082,8
-0,64,8192,all blocks,1.0000,PyTorch SDPA + mask,6.0579,8
-0,64,8192,random 50%,0.5009,sparse K5_CuTe,1.1689,8
-0,64,8192,random 50%,0.5009,v4 sparse,1.6450,8
-0,64,8192,random 50%,0.5009,PyTorch SDPA + mask,6.0242,8
-0,64,8192,random 25%,0.2524,sparse K5_CuTe,0.6124,8
-0,64,8192,random 25%,0.2524,v4 sparse,0.8212,8
-0,64,8192,random 25%,0.2524,PyTorch SDPA + mask,5.9647,8
-0,64,8192,random 10%,0.1098,sparse K5_CuTe,0.2775,8
-0,64,8192,random 10%,0.1098,v4 sparse,0.3819,8
-0,64,8192,random 10%,0.1098,PyTorch SDPA + mask,5.8691,8
-0,64,8192,causal,0.5039,sparse K5_CuTe,1.0491,8
-0,64,8192,causal,0.5039,v4 sparse,2.0827,8
-0,64,8192,causal,0.5039,PyTorch SDPA + mask,6.0099,8
-0,64,8192,sliding window 2,0.0233,sparse K5_CuTe,0.0599,8
-0,64,8192,sliding window 2,0.0233,v4 sparse,0.0809,8
-0,64,8192,sliding window 2,0.0233,PyTorch SDPA + mask,5.8209,8
-1,64,8192,none (dense),1.0000,dense K5_CuTe,2.1472,8
-1,64,8192,none (dense),1.0000,dense v4,3.2306,8
-1,64,8192,all blocks,1.0000,sparse K5_CuTe,2.3158,8
-1,64,8192,all blocks,1.0000,v4 sparse,3.2675,8
-1,64,8192,all blocks,1.0000,PyTorch SDPA + mask,6.0564,8
-1,64,8192,random 50%,0.5009,sparse K5_CuTe,1.1628,8
-1,64,8192,random 50%,0.5009,v4 sparse,1.6482,8
-1,64,8192,random 50%,0.5009,PyTorch SDPA + mask,6.0354,8
-1,64,8192,random 25%,0.2524,sparse K5_CuTe,0.6176,8
-1,64,8192,random 25%,0.2524,v4 sparse,0.8412,8
-1,64,8192,random 25%,0.2524,PyTorch SDPA + mask,5.9800,8
-1,64,8192,random 10%,0.1098,sparse K5_CuTe,0.2765,8
-1,64,8192,random 10%,0.1098,v4 sparse,0.3825,8
-1,64,8192,random 10%,0.1098,PyTorch SDPA + mask,5.9684,8
-1,64,8192,causal,0.5039,sparse K5_CuTe,1.0551,8
-1,64,8192,causal,0.5039,v4 sparse,1.9794,8
-1,64,8192,causal,0.5039,PyTorch SDPA + mask,5.9822,8
-1,64,8192,sliding window 2,0.0233,sparse K5_CuTe,0.0598,8
-1,64,8192,sliding window 2,0.0233,v4 sparse,0.0818,8
-1,64,8192,sliding window 2,0.0233,PyTorch SDPA + mask,5.9023,8
-2,64,8192,none (dense),1.0000,dense K5_CuTe,2.1621,8
-2,64,8192,none (dense),1.0000,dense v4,3.2122,8
-2,64,8192,all blocks,1.0000,sparse K5_CuTe,2.2897,8
-2,64,8192,all blocks,1.0000,v4 sparse,3.2712,8
-2,64,8192,all blocks,1.0000,PyTorch SDPA + mask,6.1010,8
-2,64,8192,random 50%,0.5009,sparse K5_CuTe,1.1878,8
-2,64,8192,random 50%,0.5009,v4 sparse,1.6307,8
-2,64,8192,random 50%,0.5009,PyTorch SDPA + mask,6.0487,8
-2,64,8192,random 25%,0.2524,sparse K5_CuTe,0.6042,8
-2,64,8192,random 25%,0.2524,v4 sparse,0.8356,8
-2,64,8192,random 25%,0.2524,PyTorch SDPA + mask,5.9279,8
-2,64,8192,random 10%,0.1098,sparse K5_CuTe,0.2780,8
-2,64,8192,random 10%,0.1098,v4 sparse,0.3942,8
-2,64,8192,random 10%,0.1098,PyTorch SDPA + mask,5.9100,8
-2,64,8192,causal,0.5039,sparse K5_CuTe,1.0490,8
-2,64,8192,causal,0.5039,v4 sparse,2.0598,8
-2,64,8192,causal,0.5039,PyTorch SDPA + mask,5.9719,8
-2,64,8192,sliding window 2,0.0233,sparse K5_CuTe,0.0604,8
-2,64,8192,sliding window 2,0.0233,v4 sparse,0.0829,8
-2,64,8192,sliding window 2,0.0233,PyTorch SDPA + mask,5.9018,8
-0,64,16384,none (dense),1.0000,dense K5_CuTe,9.9026,8
-0,64,16384,none (dense),1.0000,dense v4,12.9695,8
-0,64,16384,all blocks,1.0000,sparse K5_CuTe,9.4402,8
-0,64,16384,all blocks,1.0000,v4 sparse,12.9976,8
-0,64,16384,all blocks,1.0000,PyTorch SDPA + mask,24.2586,8
-0,64,16384,random 50%,0.5024,sparse K5_CuTe,4.4938,8
-0,64,16384,random 50%,0.5024,v4 sparse,7.3083,8
-0,64,16384,random 50%,0.5024,PyTorch SDPA + mask,24.1730,8
-0,64,16384,random 25%,0.2500,sparse K5_CuTe,2.1924,8
-0,64,16384,random 25%,0.2500,v4 sparse,3.6741,8
-0,64,16384,random 25%,0.2500,PyTorch SDPA + mask,24.0236,8
-0,64,16384,random 10%,0.1031,sparse K5_CuTe,0.9564,8
-0,64,16384,random 10%,0.1031,v4 sparse,1.3184,8
-0,64,16384,random 10%,0.1031,PyTorch SDPA + mask,24.0123,8
-0,64,16384,causal,0.5020,sparse K5_CuTe,4.1738,8
-0,64,16384,causal,0.5020,v4 sparse,7.8684,8
-0,64,16384,causal,0.5020,PyTorch SDPA + mask,24.2610,8
-0,64,16384,sliding window 2,0.0117,sparse K5_CuTe,0.1097,8
-0,64,16384,sliding window 2,0.0117,v4 sparse,0.1546,8
-0,64,16384,sliding window 2,0.0117,PyTorch SDPA + mask,23.7512,8
-1,64,16384,none (dense),1.0000,dense K5_CuTe,8.6021,8
-1,64,16384,none (dense),1.0000,dense v4,13.1113,8
-1,64,16384,all blocks,1.0000,sparse K5_CuTe,9.5037,8
-1,64,16384,all blocks,1.0000,v4 sparse,13.0785,8
-1,64,16384,all blocks,1.0000,PyTorch SDPA + mask,24.3906,8
-1,64,16384,random 50%,0.5024,sparse K5_CuTe,4.8189,8
-1,64,16384,random 50%,0.5024,v4 sparse,7.2617,8
-1,64,16384,random 50%,0.5024,PyTorch SDPA + mask,24.2714,8
-1,64,16384,random 25%,0.2500,sparse K5_CuTe,2.1949,8
-1,64,16384,random 25%,0.2500,v4 sparse,3.6409,8
-1,64,16384,random 25%,0.2500,PyTorch SDPA + mask,24.0957,8
-1,64,16384,random 10%,0.1031,sparse K5_CuTe,0.9256,8
-1,64,16384,random 10%,0.1031,v4 sparse,1.2872,8
-1,64,16384,random 10%,0.1031,PyTorch SDPA + mask,24.1219,8
-1,64,16384,causal,0.5020,sparse K5_CuTe,4.7718,8
-1,64,16384,causal,0.5020,v4 sparse,8.2145,8
-1,64,16384,causal,0.5020,PyTorch SDPA + mask,24.1823,8
-1,64,16384,sliding window 2,0.0117,sparse K5_CuTe,0.1116,8
-1,64,16384,sliding window 2,0.0117,v4 sparse,0.1567,8
-1,64,16384,sliding window 2,0.0117,PyTorch SDPA + mask,23.8392,8
-2,64,16384,none (dense),1.0000,dense K5_CuTe,9.9108,8
-2,64,16384,none (dense),1.0000,dense v4,13.1363,8
-2,64,16384,all blocks,1.0000,sparse K5_CuTe,9.5058,8
-2,64,16384,all blocks,1.0000,v4 sparse,13.1676,8
-2,64,16384,all blocks,1.0000,PyTorch SDPA + mask,24.3763,8
-2,64,16384,random 50%,0.5024,sparse K5_CuTe,5.1210,8
-2,64,16384,random 50%,0.5024,v4 sparse,7.2294,8
-2,64,16384,random 50%,0.5024,PyTorch SDPA + mask,24.2493,8
-2,64,16384,random 25%,0.2500,sparse K5_CuTe,2.2190,8
-2,64,16384,random 25%,0.2500,v4 sparse,3.6521,8
-2,64,16384,random 25%,0.2500,PyTorch SDPA + mask,24.2631,8
-2,64,16384,random 10%,0.1031,sparse K5_CuTe,0.9375,8
-2,64,16384,random 10%,0.1031,v4 sparse,1.2964,8
-2,64,16384,random 10%,0.1031,PyTorch SDPA + mask,24.0609,8
-2,64,16384,causal,0.5020,sparse K5_CuTe,4.4370,8
-2,64,16384,causal,0.5020,v4 sparse,7.9754,8
-2,64,16384,causal,0.5020,PyTorch SDPA + mask,24.2493,8
-2,64,16384,sliding window 2,0.0117,sparse K5_CuTe,0.1126,8
-2,64,16384,sliding window 2,0.0117,v4 sparse,0.1587,8
-2,64,16384,sliding window 2,0.0117,PyTorch SDPA + mask,23.7947,8
-0,128,4096,none (dense),1.0000,dense K5_CuTe,1.1213,20
-0,128,4096,none (dense),1.0000,dense v4,2.3403,20
-0,128,4096,all blocks,1.0000,sparse K5_CuTe,1.3384,20
-0,128,4096,all blocks,1.0000,v4 sparse,2.1662,20
-0,128,4096,all blocks,1.0000,PyTorch SDPA + mask,2.0383,20
-0,128,4096,random 50%,0.5154,sparse K5_CuTe,0.7424,20
-0,128,4096,random 50%,0.5154,v4 sparse,1.1954,20
-0,128,4096,random 50%,0.5154,PyTorch SDPA + mask,1.9948,20
-0,128,4096,random 25%,0.2603,sparse K5_CuTe,0.4096,20
-0,128,4096,random 25%,0.2603,v4 sparse,0.6328,20
-0,128,4096,random 25%,0.2603,PyTorch SDPA + mask,1.9742,20
-0,128,4096,random 10%,0.1179,sparse K5_CuTe,0.2079,20
-0,128,4096,random 10%,0.1179,v4 sparse,0.2827,20
-0,128,4096,random 10%,0.1179,PyTorch SDPA + mask,1.9737,20
-0,128,4096,causal,0.5078,sparse K5_CuTe,0.7188,20
-0,128,4096,causal,0.5078,v4 sparse,1.3705,20
-0,128,4096,causal,0.5078,PyTorch SDPA + mask,1.9773,20
-0,128,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0737,20
-0,128,4096,sliding window 2,0.0461,v4 sparse,0.1065,20
-0,128,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.9686,20
-1,128,4096,none (dense),1.0000,dense K5_CuTe,1.1090,20
-1,128,4096,none (dense),1.0000,dense v4,2.4431,20
-1,128,4096,all blocks,1.0000,sparse K5_CuTe,1.3696,20
-1,128,4096,all blocks,1.0000,v4 sparse,2.1632,20
-1,128,4096,all blocks,1.0000,PyTorch SDPA + mask,2.0367,20
-1,128,4096,random 50%,0.5154,sparse K5_CuTe,0.7425,20
-1,128,4096,random 50%,0.5154,v4 sparse,1.1909,20
-1,128,4096,random 50%,0.5154,PyTorch SDPA + mask,2.0018,20
-1,128,4096,random 25%,0.2603,sparse K5_CuTe,0.4096,20
-1,128,4096,random 25%,0.2603,v4 sparse,0.6328,20
-1,128,4096,random 25%,0.2603,PyTorch SDPA + mask,1.9702,20
-1,128,4096,random 10%,0.1179,sparse K5_CuTe,0.2079,20
-1,128,4096,random 10%,0.1179,v4 sparse,0.2827,20
-1,128,4096,random 10%,0.1179,PyTorch SDPA + mask,1.9671,20
-1,128,4096,causal,0.5078,sparse K5_CuTe,0.7188,20
-1,128,4096,causal,0.5078,v4 sparse,1.3650,20
-1,128,4096,causal,0.5078,PyTorch SDPA + mask,1.9743,20
-1,128,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0737,20
-1,128,4096,sliding window 2,0.0461,v4 sparse,0.1065,20
-1,128,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.9690,20
-2,128,4096,none (dense),1.0000,dense K5_CuTe,1.1090,20
-2,128,4096,none (dense),1.0000,dense v4,2.3398,20
-2,128,4096,all blocks,1.0000,sparse K5_CuTe,1.3384,20
-2,128,4096,all blocks,1.0000,v4 sparse,2.1688,20
-2,128,4096,all blocks,1.0000,PyTorch SDPA + mask,2.0362,20
-2,128,4096,random 50%,0.5154,sparse K5_CuTe,0.7424,20
-2,128,4096,random 50%,0.5154,v4 sparse,1.1971,20
-2,128,4096,random 50%,0.5154,PyTorch SDPA + mask,2.0024,20
-2,128,4096,random 25%,0.2603,sparse K5_CuTe,0.4096,20
-2,128,4096,random 25%,0.2603,v4 sparse,0.6328,20
-2,128,4096,random 25%,0.2603,PyTorch SDPA + mask,1.9784,20
-2,128,4096,random 10%,0.1179,sparse K5_CuTe,0.2079,20
+2,64,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.5176,20
+0,64,8192,none (dense),1.0000,dense K5_CuTe,2.1192,8
+0,64,8192,none (dense),1.0000,dense v4,3.2108,8
+0,64,8192,all blocks,1.0000,sparse K5_CuTe,2.3204,8
+0,64,8192,all blocks,1.0000,v4 sparse,3.2072,8
+0,64,8192,all blocks,1.0000,PyTorch SDPA + mask,6.0810,8
+0,64,8192,random 50%,0.5009,sparse K5_CuTe,1.1668,8
+0,64,8192,random 50%,0.5009,v4 sparse,1.6645,8
+0,64,8192,random 50%,0.5009,PyTorch SDPA + mask,6.0425,8
+0,64,8192,random 25%,0.2524,sparse K5_CuTe,0.6041,8
+0,64,8192,random 25%,0.2524,v4 sparse,0.8090,8
+0,64,8192,random 25%,0.2524,PyTorch SDPA + mask,6.0012,8
+0,64,8192,random 10%,0.1098,sparse K5_CuTe,0.2738,8
+0,64,8192,random 10%,0.1098,v4 sparse,0.3830,8
+0,64,8192,random 10%,0.1098,PyTorch SDPA + mask,5.9105,8
+0,64,8192,causal,0.5039,sparse K5_CuTe,1.0454,8
+0,64,8192,causal,0.5039,v4 sparse,2.0689,8
+0,64,8192,causal,0.5039,PyTorch SDPA + mask,5.9320,8
+0,64,8192,sliding window 2,0.0233,sparse K5_CuTe,0.0614,8
+0,64,8192,sliding window 2,0.0233,v4 sparse,0.0830,8
+0,64,8192,sliding window 2,0.0233,PyTorch SDPA + mask,5.8752,8
+1,64,8192,none (dense),1.0000,dense K5_CuTe,2.1125,8
+1,64,8192,none (dense),1.0000,dense v4,3.2492,8
+1,64,8192,all blocks,1.0000,sparse K5_CuTe,2.3347,8
+1,64,8192,all blocks,1.0000,v4 sparse,3.2271,8
+1,64,8192,all blocks,1.0000,PyTorch SDPA + mask,6.0508,8
+1,64,8192,random 50%,0.5009,sparse K5_CuTe,1.1571,8
+1,64,8192,random 50%,0.5009,v4 sparse,1.6717,8
+1,64,8192,random 50%,0.5009,PyTorch SDPA + mask,6.0379,8
+1,64,8192,random 25%,0.2524,sparse K5_CuTe,0.6124,8
+1,64,8192,random 25%,0.2524,v4 sparse,0.8340,8
+1,64,8192,random 25%,0.2524,PyTorch SDPA + mask,5.9878,8
+1,64,8192,random 10%,0.1098,sparse K5_CuTe,0.2694,8
+1,64,8192,random 10%,0.1098,v4 sparse,0.3773,8
+1,64,8192,random 10%,0.1098,PyTorch SDPA + mask,5.9054,8
+1,64,8192,causal,0.5039,sparse K5_CuTe,1.0449,8
+1,64,8192,causal,0.5039,v4 sparse,2.1166,8
+1,64,8192,causal,0.5039,PyTorch SDPA + mask,6.0052,8
+1,64,8192,sliding window 2,0.0233,sparse K5_CuTe,0.0614,8
+1,64,8192,sliding window 2,0.0233,v4 sparse,0.0829,8
+1,64,8192,sliding window 2,0.0233,PyTorch SDPA + mask,5.8429,8
+2,64,8192,none (dense),1.0000,dense K5_CuTe,2.1115,8
+2,64,8192,none (dense),1.0000,dense v4,3.0207,8
+2,64,8192,all blocks,1.0000,sparse K5_CuTe,2.3209,8
+2,64,8192,all blocks,1.0000,v4 sparse,3.2717,8
+2,64,8192,all blocks,1.0000,PyTorch SDPA + mask,6.0524,8
+2,64,8192,random 50%,0.5009,sparse K5_CuTe,1.1679,8
+2,64,8192,random 50%,0.5009,v4 sparse,1.6655,8
+2,64,8192,random 50%,0.5009,PyTorch SDPA + mask,6.0416,8
+2,64,8192,random 25%,0.2524,sparse K5_CuTe,0.6098,8
+2,64,8192,random 25%,0.2524,v4 sparse,0.8448,8
+2,64,8192,random 25%,0.2524,PyTorch SDPA + mask,5.9771,8
+2,64,8192,random 10%,0.1098,sparse K5_CuTe,0.2744,8
+2,64,8192,random 10%,0.1098,v4 sparse,0.3840,8
+2,64,8192,random 10%,0.1098,PyTorch SDPA + mask,5.9397,8
+2,64,8192,causal,0.5039,sparse K5_CuTe,1.0511,8
+2,64,8192,causal,0.5039,v4 sparse,2.0198,8
+2,64,8192,causal,0.5039,PyTorch SDPA + mask,5.9877,8
+2,64,8192,sliding window 2,0.0233,sparse K5_CuTe,0.0614,8
+2,64,8192,sliding window 2,0.0233,v4 sparse,0.0834,8
+2,64,8192,sliding window 2,0.0233,PyTorch SDPA + mask,5.8701,8
+0,64,16384,none (dense),1.0000,dense K5_CuTe,9.4019,8
+0,64,16384,none (dense),1.0000,dense v4,13.0268,8
+0,64,16384,all blocks,1.0000,sparse K5_CuTe,9.4602,8
+0,64,16384,all blocks,1.0000,v4 sparse,12.9782,8
+0,64,16384,all blocks,1.0000,PyTorch SDPA + mask,24.3568,8
+0,64,16384,random 50%,0.5024,sparse K5_CuTe,4.6162,8
+0,64,16384,random 50%,0.5024,v4 sparse,7.2765,8
+0,64,16384,random 50%,0.5024,PyTorch SDPA + mask,24.3277,8
+0,64,16384,random 25%,0.2500,sparse K5_CuTe,2.2112,8
+0,64,16384,random 25%,0.2500,v4 sparse,3.6648,8
+0,64,16384,random 25%,0.2500,PyTorch SDPA + mask,24.0737,8
+0,64,16384,random 10%,0.1031,sparse K5_CuTe,0.9210,8
+0,64,16384,random 10%,0.1031,v4 sparse,1.3507,8
+0,64,16384,random 10%,0.1031,PyTorch SDPA + mask,24.1439,8
+0,64,16384,causal,0.5020,sparse K5_CuTe,4.1902,8
+0,64,16384,causal,0.5020,v4 sparse,7.9985,8
+0,64,16384,causal,0.5020,PyTorch SDPA + mask,24.1372,8
+0,64,16384,sliding window 2,0.0117,sparse K5_CuTe,0.1116,8
+0,64,16384,sliding window 2,0.0117,v4 sparse,0.1566,8
+0,64,16384,sliding window 2,0.0117,PyTorch SDPA + mask,23.7404,8
+1,64,16384,none (dense),1.0000,dense K5_CuTe,9.2810,8
+1,64,16384,none (dense),1.0000,dense v4,13.1466,8
+1,64,16384,all blocks,1.0000,sparse K5_CuTe,9.5212,8
+1,64,16384,all blocks,1.0000,v4 sparse,13.0632,8
+1,64,16384,all blocks,1.0000,PyTorch SDPA + mask,24.4925,8
+1,64,16384,random 50%,0.5024,sparse K5_CuTe,5.1231,8
+1,64,16384,random 50%,0.5024,v4 sparse,7.2218,8
+1,64,16384,random 50%,0.5024,PyTorch SDPA + mask,24.2534,8
+1,64,16384,random 25%,0.2500,sparse K5_CuTe,2.2021,8
+1,64,16384,random 25%,0.2500,v4 sparse,3.1094,8
+1,64,16384,random 25%,0.2500,PyTorch SDPA + mask,24.1997,8
+1,64,16384,random 10%,0.1031,sparse K5_CuTe,0.9262,8
+1,64,16384,random 10%,0.1031,v4 sparse,1.2887,8
+1,64,16384,random 10%,0.1031,PyTorch SDPA + mask,23.9396,8
+1,64,16384,causal,0.5020,sparse K5_CuTe,4.9132,8
+1,64,16384,causal,0.5020,v4 sparse,7.8791,8
+1,64,16384,causal,0.5020,PyTorch SDPA + mask,24.2115,8
+1,64,16384,sliding window 2,0.0117,sparse K5_CuTe,0.1126,8
+1,64,16384,sliding window 2,0.0117,v4 sparse,0.1556,8
+1,64,16384,sliding window 2,0.0117,PyTorch SDPA + mask,23.8449,8
+2,64,16384,none (dense),1.0000,dense K5_CuTe,9.4249,8
+2,64,16384,none (dense),1.0000,dense v4,13.1645,8
+2,64,16384,all blocks,1.0000,sparse K5_CuTe,9.4612,8
+2,64,16384,all blocks,1.0000,v4 sparse,13.1021,8
+2,64,16384,all blocks,1.0000,PyTorch SDPA + mask,24.5181,8
+2,64,16384,random 50%,0.5024,sparse K5_CuTe,4.8870,8
+2,64,16384,random 50%,0.5024,v4 sparse,7.2893,8
+2,64,16384,random 50%,0.5024,PyTorch SDPA + mask,24.3041,8
+2,64,16384,random 25%,0.2500,sparse K5_CuTe,2.1996,8
+2,64,16384,random 25%,0.2500,v4 sparse,3.6972,8
+2,64,16384,random 25%,0.2500,PyTorch SDPA + mask,24.2228,8
+2,64,16384,random 10%,0.1031,sparse K5_CuTe,0.9236,8
+2,64,16384,random 10%,0.1031,v4 sparse,1.2888,8
+2,64,16384,random 10%,0.1031,PyTorch SDPA + mask,23.9933,8
+2,64,16384,causal,0.5020,sparse K5_CuTe,4.8886,8
+2,64,16384,causal,0.5020,v4 sparse,8.0219,8
+2,64,16384,causal,0.5020,PyTorch SDPA + mask,24.3337,8
+2,64,16384,sliding window 2,0.0117,sparse K5_CuTe,0.1128,8
+2,64,16384,sliding window 2,0.0117,v4 sparse,0.1556,8
+2,64,16384,sliding window 2,0.0117,PyTorch SDPA + mask,23.8490,8
+0,128,4096,none (dense),1.0000,dense K5_CuTe,1.0925,20
+0,128,4096,none (dense),1.0000,dense v4,2.4115,20
+0,128,4096,all blocks,1.0000,sparse K5_CuTe,1.3348,20
+0,128,4096,all blocks,1.0000,v4 sparse,2.3219,20
+0,128,4096,all blocks,1.0000,PyTorch SDPA + mask,2.0639,20
+0,128,4096,random 50%,0.5154,sparse K5_CuTe,0.7286,20
+0,128,4096,random 50%,0.5154,v4 sparse,1.3343,20
+0,128,4096,random 50%,0.5154,PyTorch SDPA + mask,2.0465,20
+0,128,4096,random 25%,0.2603,sparse K5_CuTe,0.3829,20
+0,128,4096,random 25%,0.2603,v4 sparse,0.6441,20
+0,128,4096,random 25%,0.2603,PyTorch SDPA + mask,2.0076,20
+0,128,4096,random 10%,0.1179,sparse K5_CuTe,0.1935,20
+0,128,4096,random 10%,0.1179,v4 sparse,0.2831,20
+0,128,4096,random 10%,0.1179,PyTorch SDPA + mask,1.9891,20
+0,128,4096,causal,0.5078,sparse K5_CuTe,0.6707,20
+0,128,4096,causal,0.5078,v4 sparse,1.3639,20
+0,128,4096,causal,0.5078,PyTorch SDPA + mask,1.9890,20
+0,128,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0793,20
+0,128,4096,sliding window 2,0.0461,v4 sparse,0.1070,20
+0,128,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.9671,20
+1,128,4096,none (dense),1.0000,dense K5_CuTe,1.0926,20
+1,128,4096,none (dense),1.0000,dense v4,2.4115,20
+1,128,4096,all blocks,1.0000,sparse K5_CuTe,1.3920,20
+1,128,4096,all blocks,1.0000,v4 sparse,2.3039,20
+1,128,4096,all blocks,1.0000,PyTorch SDPA + mask,2.0735,20
+1,128,4096,random 50%,0.5154,sparse K5_CuTe,0.7259,20
+1,128,4096,random 50%,0.5154,v4 sparse,1.3348,20
+1,128,4096,random 50%,0.5154,PyTorch SDPA + mask,2.0480,20
+1,128,4096,random 25%,0.2603,sparse K5_CuTe,0.3855,20
+1,128,4096,random 25%,0.2603,v4 sparse,0.6554,20
+1,128,4096,random 25%,0.2603,PyTorch SDPA + mask,2.0086,20
+1,128,4096,random 10%,0.1179,sparse K5_CuTe,0.1954,20
+1,128,4096,random 10%,0.1179,v4 sparse,0.2826,20
+1,128,4096,random 10%,0.1179,PyTorch SDPA + mask,1.9926,20
+1,128,4096,causal,0.5078,sparse K5_CuTe,0.6707,20
+1,128,4096,causal,0.5078,v4 sparse,1.4474,20
+1,128,4096,causal,0.5078,PyTorch SDPA + mask,2.0085,20
+1,128,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0788,20
+1,128,4096,sliding window 2,0.0461,v4 sparse,0.1074,20
+1,128,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.9681,20
+2,128,4096,none (dense),1.0000,dense K5_CuTe,1.0982,20
+2,128,4096,none (dense),1.0000,dense v4,2.4131,20
+2,128,4096,all blocks,1.0000,sparse K5_CuTe,1.3660,20
+2,128,4096,all blocks,1.0000,v4 sparse,2.1929,20
+2,128,4096,all blocks,1.0000,PyTorch SDPA + mask,2.0628,20
+2,128,4096,random 50%,0.5154,sparse K5_CuTe,0.7450,20
+2,128,4096,random 50%,0.5154,v4 sparse,1.2739,20
+2,128,4096,random 50%,0.5154,PyTorch SDPA + mask,2.0332,20
+2,128,4096,random 25%,0.2603,sparse K5_CuTe,0.3861,20
+2,128,4096,random 25%,0.2603,v4 sparse,0.6323,20
+2,128,4096,random 25%,0.2603,PyTorch SDPA + mask,2.0296,20
+2,128,4096,random 10%,0.1179,sparse K5_CuTe,0.1935,20
 2,128,4096,random 10%,0.1179,v4 sparse,0.2826,20
-2,128,4096,random 10%,0.1179,PyTorch SDPA + mask,1.9711,20
-2,128,4096,causal,0.5078,sparse K5_CuTe,0.7188,20
-2,128,4096,causal,0.5078,v4 sparse,1.3628,20
-2,128,4096,causal,0.5078,PyTorch SDPA + mask,1.9743,20
-2,128,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0737,20
+2,128,4096,random 10%,0.1179,PyTorch SDPA + mask,1.9876,20
+2,128,4096,causal,0.5078,sparse K5_CuTe,0.6728,20
+2,128,4096,causal,0.5078,v4 sparse,1.4956,20
+2,128,4096,causal,0.5078,PyTorch SDPA + mask,2.0060,20
+2,128,4096,sliding window 2,0.0461,sparse K5_CuTe,0.0788,20
 2,128,4096,sliding window 2,0.0461,v4 sparse,0.1065,20
-2,128,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.9686,20
-0,128,8192,none (dense),1.0000,dense K5_CuTe,4.6177,8
-0,128,8192,none (dense),1.0000,dense v4,9.4275,8
-0,128,8192,all blocks,1.0000,sparse K5_CuTe,5.4518,8
-0,128,8192,all blocks,1.0000,v4 sparse,8.6892,8
-0,128,8192,all blocks,1.0000,PyTorch SDPA + mask,8.0845,8
-0,128,8192,random 50%,0.5009,sparse K5_CuTe,2.7479,8
-0,128,8192,random 50%,0.5009,v4 sparse,4.4718,8
-0,128,8192,random 50%,0.5009,PyTorch SDPA + mask,7.9948,8
-0,128,8192,random 25%,0.2524,sparse K5_CuTe,1.4007,8
-0,128,8192,random 25%,0.2524,v4 sparse,2.2926,8
-0,128,8192,random 25%,0.2524,PyTorch SDPA + mask,7.9273,8
-0,128,8192,random 10%,0.1098,sparse K5_CuTe,0.6189,8
-0,128,8192,random 10%,0.1098,v4 sparse,0.9799,8
-0,128,8192,random 10%,0.1098,PyTorch SDPA + mask,7.9053,8
-0,128,8192,causal,0.5039,sparse K5_CuTe,2.5610,8
-0,128,8192,causal,0.5039,v4 sparse,4.9407,8
-0,128,8192,causal,0.5039,PyTorch SDPA + mask,7.9268,8
-0,128,8192,sliding window 2,0.0233,sparse K5_CuTe,0.1423,8
-0,128,8192,sliding window 2,0.0233,v4 sparse,0.2068,8
-0,128,8192,sliding window 2,0.0233,PyTorch SDPA + mask,7.8546,8
-1,128,8192,none (dense),1.0000,dense K5_CuTe,4.4662,8
-1,128,8192,none (dense),1.0000,dense v4,9.5299,8
-1,128,8192,all blocks,1.0000,sparse K5_CuTe,5.4298,8
-1,128,8192,all blocks,1.0000,v4 sparse,8.7280,8
-1,128,8192,all blocks,1.0000,PyTorch SDPA + mask,8.1039,8
-1,128,8192,random 50%,0.5009,sparse K5_CuTe,2.7075,8
-1,128,8192,random 50%,0.5009,v4 sparse,4.4954,8
-1,128,8192,random 50%,0.5009,PyTorch SDPA + mask,8.0056,8
-1,128,8192,random 25%,0.2524,sparse K5_CuTe,1.4003,8
-1,128,8192,random 25%,0.2524,v4 sparse,2.3373,8
-1,128,8192,random 25%,0.2524,PyTorch SDPA + mask,7.9514,8
-1,128,8192,random 10%,0.1098,sparse K5_CuTe,0.6195,8
-1,128,8192,random 10%,0.1098,v4 sparse,0.9718,8
-1,128,8192,random 10%,0.1098,PyTorch SDPA + mask,7.9764,8
-1,128,8192,causal,0.5039,sparse K5_CuTe,2.5610,8
-1,128,8192,causal,0.5039,v4 sparse,5.0043,8
-1,128,8192,causal,0.5039,PyTorch SDPA + mask,7.9790,8
-1,128,8192,sliding window 2,0.0233,sparse K5_CuTe,0.1434,8
+2,128,4096,sliding window 2,0.0461,PyTorch SDPA + mask,1.9748,20
+0,128,8192,none (dense),1.0000,dense K5_CuTe,4.3428,8
+0,128,8192,none (dense),1.0000,dense v4,9.5145,8
+0,128,8192,all blocks,1.0000,sparse K5_CuTe,4.9608,8
+0,128,8192,all blocks,1.0000,v4 sparse,8.8110,8
+0,128,8192,all blocks,1.0000,PyTorch SDPA + mask,8.0456,8
+0,128,8192,random 50%,0.5009,sparse K5_CuTe,2.7816,8
+0,128,8192,random 50%,0.5009,v4 sparse,4.8215,8
+0,128,8192,random 50%,0.5009,PyTorch SDPA + mask,8.1009,8
+0,128,8192,random 25%,0.2524,sparse K5_CuTe,1.3844,8
+0,128,8192,random 25%,0.2524,v4 sparse,2.4003,8
+0,128,8192,random 25%,0.2524,PyTorch SDPA + mask,7.9703,8
+0,128,8192,random 10%,0.1098,sparse K5_CuTe,0.6400,8
+0,128,8192,random 10%,0.1098,v4 sparse,0.9891,8
+0,128,8192,random 10%,0.1098,PyTorch SDPA + mask,7.9135,8
+0,128,8192,causal,0.5039,sparse K5_CuTe,2.6097,8
+0,128,8192,causal,0.5039,v4 sparse,5.2736,8
+0,128,8192,causal,0.5039,PyTorch SDPA + mask,7.9876,8
+0,128,8192,sliding window 2,0.0233,sparse K5_CuTe,0.1321,8
+0,128,8192,sliding window 2,0.0233,v4 sparse,0.2058,8
+0,128,8192,sliding window 2,0.0233,PyTorch SDPA + mask,7.8444,8
+1,128,8192,none (dense),1.0000,dense K5_CuTe,4.4089,8
+1,128,8192,none (dense),1.0000,dense v4,9.5217,8
+1,128,8192,all blocks,1.0000,sparse K5_CuTe,4.9873,8
+1,128,8192,all blocks,1.0000,v4 sparse,8.8899,8
+1,128,8192,all blocks,1.0000,PyTorch SDPA + mask,8.0773,8
+1,128,8192,random 50%,0.5009,sparse K5_CuTe,2.6543,8
+1,128,8192,random 50%,0.5009,v4 sparse,4.9500,8
+1,128,8192,random 50%,0.5009,PyTorch SDPA + mask,8.0645,8
+1,128,8192,random 25%,0.2524,sparse K5_CuTe,1.4060,8
+1,128,8192,random 25%,0.2524,v4 sparse,2.5810,8
+1,128,8192,random 25%,0.2524,PyTorch SDPA + mask,8.0640,8
+1,128,8192,random 10%,0.1098,sparse K5_CuTe,0.6482,8
+1,128,8192,random 10%,0.1098,v4 sparse,0.9887,8
+1,128,8192,random 10%,0.1098,PyTorch SDPA + mask,7.9462,8
+1,128,8192,causal,0.5039,sparse K5_CuTe,2.5124,8
+1,128,8192,causal,0.5039,v4 sparse,5.1420,8
+1,128,8192,causal,0.5039,PyTorch SDPA + mask,7.9253,8
+1,128,8192,sliding window 2,0.0233,sparse K5_CuTe,0.1321,8
 1,128,8192,sliding window 2,0.0233,v4 sparse,0.2079,8
-1,128,8192,sliding window 2,0.0233,PyTorch SDPA + mask,7.8725,8
-2,128,8192,none (dense),1.0000,dense K5_CuTe,4.3448,8
-2,128,8192,none (dense),1.0000,dense v4,9.4821,8
-2,128,8192,all blocks,1.0000,sparse K5_CuTe,5.4241,8
-2,128,8192,all blocks,1.0000,v4 sparse,8.6866,8
-2,128,8192,all blocks,1.0000,PyTorch SDPA + mask,8.1509,8
-2,128,8192,random 50%,0.5009,sparse K5_CuTe,2.7453,8
-2,128,8192,random 50%,0.5009,v4 sparse,4.4605,8
-2,128,8192,random 50%,0.5009,PyTorch SDPA + mask,8.0102,8
-2,128,8192,random 25%,0.2524,sparse K5_CuTe,1.4003,8
-2,128,8192,random 25%,0.2524,v4 sparse,2.2661,8
-2,128,8192,random 25%,0.2524,PyTorch SDPA + mask,7.9769,8
-2,128,8192,random 10%,0.1098,sparse K5_CuTe,0.6195,8
-2,128,8192,random 10%,0.1098,v4 sparse,0.9876,8
-2,128,8192,random 10%,0.1098,PyTorch SDPA + mask,7.9386,8
-2,128,8192,causal,0.5039,sparse K5_CuTe,2.5631,8
-2,128,8192,causal,0.5039,v4 sparse,4.8891,8
-2,128,8192,causal,0.5039,PyTorch SDPA + mask,7.9447,8
-2,128,8192,sliding window 2,0.0233,sparse K5_CuTe,0.1429,8
+1,128,8192,sliding window 2,0.0233,PyTorch SDPA + mask,7.8664,8
+2,128,8192,none (dense),1.0000,dense K5_CuTe,4.5175,8
+2,128,8192,none (dense),1.0000,dense v4,9.5681,8
+2,128,8192,all blocks,1.0000,sparse K5_CuTe,5.0565,8
+2,128,8192,all blocks,1.0000,v4 sparse,8.8847,8
+2,128,8192,all blocks,1.0000,PyTorch SDPA + mask,8.1095,8
+2,128,8192,random 50%,0.5009,sparse K5_CuTe,2.6977,8
+2,128,8192,random 50%,0.5009,v4 sparse,4.9879,8
+2,128,8192,random 50%,0.5009,PyTorch SDPA + mask,8.0671,8
+2,128,8192,random 25%,0.2524,sparse K5_CuTe,1.3808,8
+2,128,8192,random 25%,0.2524,v4 sparse,2.5958,8
+2,128,8192,random 25%,0.2524,PyTorch SDPA + mask,8.0987,8
+2,128,8192,random 10%,0.1098,sparse K5_CuTe,0.6323,8
+2,128,8192,random 10%,0.1098,v4 sparse,0.9836,8
+2,128,8192,random 10%,0.1098,PyTorch SDPA + mask,7.9303,8
+2,128,8192,causal,0.5039,sparse K5_CuTe,2.4990,8
+2,128,8192,causal,0.5039,v4 sparse,4.7145,8
+2,128,8192,causal,0.5039,PyTorch SDPA + mask,8.0573,8
+2,128,8192,sliding window 2,0.0233,sparse K5_CuTe,0.1321,8
 2,128,8192,sliding window 2,0.0233,v4 sparse,0.2068,8
-2,128,8192,sliding window 2,0.0233,PyTorch SDPA + mask,7.8536,8
-0,128,16384,none (dense),1.0000,dense K5_CuTe,18.8447,8
-0,128,16384,none (dense),1.0000,dense v4,37.5675,8
-0,128,16384,all blocks,1.0000,sparse K5_CuTe,21.8348,8
-0,128,16384,all blocks,1.0000,v4 sparse,35.0111,8
-0,128,16384,all blocks,1.0000,PyTorch SDPA + mask,32.0768,8
-0,128,16384,random 50%,0.5024,sparse K5_CuTe,12.0156,8
-0,128,16384,random 50%,0.5024,v4 sparse,17.5652,8
-0,128,16384,random 50%,0.5024,PyTorch SDPA + mask,31.8121,8
-0,128,16384,random 25%,0.2500,sparse K5_CuTe,6.0175,8
-0,128,16384,random 25%,0.2500,v4 sparse,9.1556,8
-0,128,16384,random 25%,0.2500,PyTorch SDPA + mask,31.6037,8
-0,128,16384,random 10%,0.1031,sparse K5_CuTe,2.2211,8
-0,128,16384,random 10%,0.1031,v4 sparse,3.9158,8
-0,128,16384,random 10%,0.1031,PyTorch SDPA + mask,31.5392,8
-0,128,16384,causal,0.5020,sparse K5_CuTe,11.7714,8
-0,128,16384,causal,0.5020,v4 sparse,18.2030,8
-0,128,16384,causal,0.5020,PyTorch SDPA + mask,31.8704,8
-0,128,16384,sliding window 2,0.0117,sparse K5_CuTe,0.3072,8
-0,128,16384,sliding window 2,0.0117,v4 sparse,0.4613,8
-0,128,16384,sliding window 2,0.0117,PyTorch SDPA + mask,31.4747,8
-1,128,16384,none (dense),1.0000,dense K5_CuTe,19.1416,8
-1,128,16384,none (dense),1.0000,dense v4,37.7928,8
-1,128,16384,all blocks,1.0000,sparse K5_CuTe,22.1076,8
-1,128,16384,all blocks,1.0000,v4 sparse,35.1575,8
-1,128,16384,all blocks,1.0000,PyTorch SDPA + mask,32.2304,8
-1,128,16384,random 50%,0.5024,sparse K5_CuTe,12.0166,8
-1,128,16384,random 50%,0.5024,v4 sparse,17.8033,8
-1,128,16384,random 50%,0.5024,PyTorch SDPA + mask,31.9068,8
-1,128,16384,random 25%,0.2500,sparse K5_CuTe,6.0161,8
-1,128,16384,random 25%,0.2500,v4 sparse,9.1571,8
-1,128,16384,random 25%,0.2500,PyTorch SDPA + mask,31.6820,8
-1,128,16384,random 10%,0.1031,sparse K5_CuTe,2.2211,8
-1,128,16384,random 10%,0.1031,v4 sparse,3.9972,8
-1,128,16384,random 10%,0.1031,PyTorch SDPA + mask,31.4853,8
-1,128,16384,causal,0.5020,sparse K5_CuTe,10.7730,8
-1,128,16384,causal,0.5020,v4 sparse,18.3291,8
-1,128,16384,causal,0.5020,PyTorch SDPA + mask,31.9053,8
-1,128,16384,sliding window 2,0.0117,sparse K5_CuTe,0.3077,8
-1,128,16384,sliding window 2,0.0117,v4 sparse,0.4639,8
-1,128,16384,sliding window 2,0.0117,PyTorch SDPA + mask,31.4998,8
-2,128,16384,none (dense),1.0000,dense K5_CuTe,19.5599,8
-2,128,16384,none (dense),1.0000,dense v4,37.8839,8
-2,128,16384,all blocks,1.0000,sparse K5_CuTe,22.0324,8
-2,128,16384,all blocks,1.0000,v4 sparse,35.3347,8
-2,128,16384,all blocks,1.0000,PyTorch SDPA + mask,32.3553,8
-2,128,16384,random 50%,0.5024,sparse K5_CuTe,12.0376,8
-2,128,16384,random 50%,0.5024,v4 sparse,17.7797,8
-2,128,16384,random 50%,0.5024,PyTorch SDPA + mask,32.0379,8
-2,128,16384,random 25%,0.2500,sparse K5_CuTe,5.8399,8
-2,128,16384,random 25%,0.2500,v4 sparse,9.1720,8
-2,128,16384,random 25%,0.2500,PyTorch SDPA + mask,31.6636,8
-2,128,16384,random 10%,0.1031,sparse K5_CuTe,2.2211,8
-2,128,16384,random 10%,0.1031,v4 sparse,3.9382,8
-2,128,16384,random 10%,0.1031,PyTorch SDPA + mask,31.5643,8
-2,128,16384,causal,0.5020,sparse K5_CuTe,11.7648,8
-2,128,16384,causal,0.5020,v4 sparse,18.2808,8
-2,128,16384,causal,0.5020,PyTorch SDPA + mask,32.0174,8
-2,128,16384,sliding window 2,0.0117,sparse K5_CuTe,0.3080,8
-2,128,16384,sliding window 2,0.0117,v4 sparse,0.4597,8
-2,128,16384,sliding window 2,0.0117,PyTorch SDPA + mask,31.5344,8
+2,128,8192,sliding window 2,0.0233,PyTorch SDPA + mask,7.9048,8
+0,128,16384,none (dense),1.0000,dense K5_CuTe,18.6829,8
+0,128,16384,none (dense),1.0000,dense v4,37.4497,8
+0,128,16384,all blocks,1.0000,sparse K5_CuTe,20.7585,8
+0,128,16384,all blocks,1.0000,v4 sparse,35.0561,8
+0,128,16384,all blocks,1.0000,PyTorch SDPA + mask,32.0322,8
+0,128,16384,random 50%,0.5024,sparse K5_CuTe,11.8774,8
+0,128,16384,random 50%,0.5024,v4 sparse,17.7224,8
+0,128,16384,random 50%,0.5024,PyTorch SDPA + mask,31.7834,8
+0,128,16384,random 25%,0.2500,sparse K5_CuTe,6.4486,8
+0,128,16384,random 25%,0.2500,v4 sparse,10.6414,8
+0,128,16384,random 25%,0.2500,PyTorch SDPA + mask,31.5264,8
+0,128,16384,random 10%,0.1031,sparse K5_CuTe,2.2902,8
+0,128,16384,random 10%,0.1031,v4 sparse,4.3279,8
+0,128,16384,random 10%,0.1031,PyTorch SDPA + mask,31.5156,8
+0,128,16384,causal,0.5020,sparse K5_CuTe,11.6690,8
+0,128,16384,causal,0.5020,v4 sparse,18.3889,8
+0,128,16384,causal,0.5020,PyTorch SDPA + mask,31.7962,8
+0,128,16384,sliding window 2,0.0117,sparse K5_CuTe,0.2995,8
+0,128,16384,sliding window 2,0.0117,v4 sparse,0.4531,8
+0,128,16384,sliding window 2,0.0117,PyTorch SDPA + mask,31.4383,8
+1,128,16384,none (dense),1.0000,dense K5_CuTe,19.4509,8
+1,128,16384,none (dense),1.0000,dense v4,37.8173,8
+1,128,16384,all blocks,1.0000,sparse K5_CuTe,20.9024,8
+1,128,16384,all blocks,1.0000,v4 sparse,35.2711,8
+1,128,16384,all blocks,1.0000,PyTorch SDPA + mask,32.2586,8
+1,128,16384,random 50%,0.5024,sparse K5_CuTe,12.0940,8
+1,128,16384,random 50%,0.5024,v4 sparse,17.7930,8
+1,128,16384,random 50%,0.5024,PyTorch SDPA + mask,31.9734,8
+1,128,16384,random 25%,0.2500,sparse K5_CuTe,6.4036,8
+1,128,16384,random 25%,0.2500,v4 sparse,9.5565,8
+1,128,16384,random 25%,0.2500,PyTorch SDPA + mask,31.6620,8
+1,128,16384,random 10%,0.1031,sparse K5_CuTe,2.2897,8
+1,128,16384,random 10%,0.1031,v4 sparse,4.3658,8
+1,128,16384,random 10%,0.1031,PyTorch SDPA + mask,31.5715,8
+1,128,16384,causal,0.5020,sparse K5_CuTe,11.6664,8
+1,128,16384,causal,0.5020,v4 sparse,18.4110,8
+1,128,16384,causal,0.5020,PyTorch SDPA + mask,31.9180,8
+1,128,16384,sliding window 2,0.0117,sparse K5_CuTe,0.3011,8
+1,128,16384,sliding window 2,0.0117,v4 sparse,0.4556,8
+1,128,16384,sliding window 2,0.0117,PyTorch SDPA + mask,31.4686,8
+2,128,16384,none (dense),1.0000,dense K5_CuTe,19.5282,8
+2,128,16384,none (dense),1.0000,dense v4,37.9156,8
+2,128,16384,all blocks,1.0000,sparse K5_CuTe,20.9009,8
+2,128,16384,all blocks,1.0000,v4 sparse,35.3163,8
+2,128,16384,all blocks,1.0000,PyTorch SDPA + mask,32.2539,8
+2,128,16384,random 50%,0.5024,sparse K5_CuTe,12.0223,8
+2,128,16384,random 50%,0.5024,v4 sparse,17.7940,8
+2,128,16384,random 50%,0.5024,PyTorch SDPA + mask,31.9857,8
+2,128,16384,random 25%,0.2500,sparse K5_CuTe,6.4619,8
+2,128,16384,random 25%,0.2500,v4 sparse,9.6148,8
+2,128,16384,random 25%,0.2500,PyTorch SDPA + mask,31.6785,8
+2,128,16384,random 10%,0.1031,sparse K5_CuTe,2.3034,8
+2,128,16384,random 10%,0.1031,v4 sparse,4.3474,8
+2,128,16384,random 10%,0.1031,PyTorch SDPA + mask,31.6196,8
+2,128,16384,causal,0.5020,sparse K5_CuTe,11.6690,8
+2,128,16384,causal,0.5020,v4 sparse,18.4136,8
+2,128,16384,causal,0.5020,PyTorch SDPA + mask,31.8694,8
+2,128,16384,sliding window 2,0.0117,sparse K5_CuTe,0.3007,8
+2,128,16384,sliding window 2,0.0117,v4 sparse,0.4547,8
+2,128,16384,sliding window 2,0.0117,PyTorch SDPA + mask,31.5049,8

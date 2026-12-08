@@ -30,13 +30,16 @@ element masks are built outside the timed region (their cost is in `sparse_list_
 | order | sparse K5_CuTe, `heavy_first=True` (default) vs `False` |
 | Bc sweep | sparse K5_CuTe, `Bc` argument of `fwd_cute` |
 
-## Runs in this repo (Dec 7)
+## Runs in this repo (Dec 7, 21:18, code at the commit that added these results)
 
 - `results/nvidia_rtx_2000_ada_generation/report/`: the report's numbers (secb1013-d10, GPU idle, no other users):
   CSVs, `SUMMARY.md`, `plots/`, `run.log`, `env_start.txt` / `env_end.txt`.
 - `results/nvidia_rtx_2000_ada_generation/report_replicate_d07/`: the same script at the same time on a second
-  RTX 2000 Ada (secb1013-d07). Every time at N = 16384 is 0.96–1.09× the d10 value (median 0.987), and every ratio
-  in the tables (× SDPA, ablation steps, heaviest-first gain) agrees to within about 1%.
+  RTX 2000 Ada (secb1013-d07). Times agree with d10 to within about 1–2% (d07 is slightly faster), and the ratios in
+  the tables (× SDPA, ablation steps, heaviest-first gain) agree to within about 1%.
+- Noise: the dense sections' rounds agree to about 1%. Short calls in the sparse sections (a few ms, run right after
+  the masked-SDPA calls) drift by up to about 10% between rounds, e.g. sparse K5 at d = 128, random 25%, reads
+  5.5 / 6.7 / 6.7 ms; compare variants measured in the same round (`bc_sweep`, `order`) rather than across sections.
 
 ## Appendix: what "PyTorch SDPA in FP32" runs
 

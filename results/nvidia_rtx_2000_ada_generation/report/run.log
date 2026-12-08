@@ -1,46 +1,46 @@
-19:35:44 GPU: NVIDIA RTX 2000 Ada Generation  torch 2.14.1+cu130
-19:35:49 built fwd/bwd v1-v3 and naive
-19:35:52 built K4 ablation builds
-19:35:52 d=64 K5 ablation full build == library fwd_cute bitwise: True
-19:35:58 dense fwd d=64 round 0 done
-19:36:02 dense fwd d=64 round 1 done
-19:36:06 dense fwd d=64 round 2 done
-19:36:06 d=128 K5 ablation full build == library fwd_cute bitwise: True
-19:36:18 dense fwd d=128 round 0 done
-19:36:27 dense fwd d=128 round 1 done
-19:36:35 dense fwd d=128 round 2 done
-19:36:51 dense bwd/e2e d=64 round 0 done
-19:37:01 dense bwd/e2e d=64 round 1 done
-19:37:11 dense bwd/e2e d=64 round 2 done
-19:37:43 dense bwd/e2e d=128 round 0 done
-19:38:08 dense bwd/e2e d=128 round 1 done
-19:38:33 dense bwd/e2e d=128 round 2 done
-19:38:37 sparse d=64 N=4096 round 0 done
-19:38:40 sparse d=64 N=4096 round 1 done
-19:38:43 sparse d=64 N=4096 round 2 done
-19:38:52 sparse d=64 N=8192 round 0 done
-19:38:57 sparse d=64 N=8192 round 1 done
-19:39:02 sparse d=64 N=8192 round 2 done
-19:39:38 sparse d=64 N=16384 round 0 done
-19:39:59 sparse d=64 N=16384 round 1 done
-19:40:20 sparse d=64 N=16384 round 2 done
-19:40:27 sparse d=128 N=4096 round 0 done
-19:40:31 sparse d=128 N=4096 round 1 done
-19:40:36 sparse d=128 N=4096 round 2 done
-19:40:52 sparse d=128 N=8192 round 0 done
-19:41:01 sparse d=128 N=8192 round 1 done
-19:41:10 sparse d=128 N=8192 round 2 done
-19:42:13 sparse d=128 N=16384 round 0 done
-19:42:50 sparse d=128 N=16384 round 1 done
-19:43:27 sparse d=128 N=16384 round 2 done
-19:43:27 order d=64 N=4096 done
-19:43:28 order d=64 N=8192 done
-19:43:28 order d=64 N=16384 done
-19:43:29 order d=128 N=4096 done
-19:43:29 order d=128 N=8192 done
-19:43:31 order d=128 N=16384 done
-19:43:31 Bc sweep d=64 N=4096 done
-19:43:33 Bc sweep d=64 N=16384 done
-19:43:33 Bc sweep d=128 N=4096 done
-19:43:37 Bc sweep d=128 N=16384 done
-19:43:37 ALL DONE
+21:18:11 GPU: NVIDIA RTX 2000 Ada Generation  torch 2.14.1+cu130
+21:18:15 built fwd/bwd v1-v3 and naive
+21:18:15 built K4 ablation builds
+21:18:15 d=64 K5 ablation full build == library fwd_cute bitwise: True
+21:18:21 dense fwd d=64 round 0 done
+21:18:25 dense fwd d=64 round 1 done
+21:18:30 dense fwd d=64 round 2 done
+21:18:30 d=128 K5 ablation full build == library fwd_cute bitwise: True
+21:18:41 dense fwd d=128 round 0 done
+21:18:50 dense fwd d=128 round 1 done
+21:18:59 dense fwd d=128 round 2 done
+21:19:16 dense bwd/e2e d=64 round 0 done
+21:19:27 dense bwd/e2e d=64 round 1 done
+21:19:38 dense bwd/e2e d=64 round 2 done
+21:20:12 dense bwd/e2e d=128 round 0 done
+21:20:40 dense bwd/e2e d=128 round 1 done
+21:21:07 dense bwd/e2e d=128 round 2 done
+21:21:11 sparse d=64 N=4096 round 0 done
+21:21:14 sparse d=64 N=4096 round 1 done
+21:21:17 sparse d=64 N=4096 round 2 done
+21:21:27 sparse d=64 N=8192 round 0 done
+21:21:33 sparse d=64 N=8192 round 1 done
+21:21:38 sparse d=64 N=8192 round 2 done
+21:22:16 sparse d=64 N=16384 round 0 done
+21:22:39 sparse d=64 N=16384 round 1 done
+21:23:01 sparse d=64 N=16384 round 2 done
+21:23:09 sparse d=128 N=4096 round 0 done
+21:23:14 sparse d=128 N=4096 round 1 done
+21:23:20 sparse d=128 N=4096 round 2 done
+21:23:36 sparse d=128 N=8192 round 0 done
+21:23:47 sparse d=128 N=8192 round 1 done
+21:23:57 sparse d=128 N=8192 round 2 done
+21:25:05 sparse d=128 N=16384 round 0 done
+21:25:46 sparse d=128 N=16384 round 1 done
+21:26:27 sparse d=128 N=16384 round 2 done
+21:26:27 order d=64 N=4096 done
+21:26:27 order d=64 N=8192 done
+21:26:28 order d=64 N=16384 done
+21:26:28 order d=128 N=4096 done
+21:26:29 order d=128 N=8192 done
+21:26:31 order d=128 N=16384 done
+21:26:31 Bc sweep d=64 N=4096 done
+21:26:32 Bc sweep d=64 N=16384 done
+21:26:33 Bc sweep d=128 N=4096 done
+21:26:37 Bc sweep d=128 N=16384 done
+21:26:37 ALL DONE

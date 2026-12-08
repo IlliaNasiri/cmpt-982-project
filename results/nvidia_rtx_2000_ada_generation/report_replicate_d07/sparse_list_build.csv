@@ -1,13 +1,13 @@
 N,mask,what,ms
-4096,all blocks,block_lists,0.169
-4096,random 10%,block_lists,0.114
-8192,all blocks,block_lists,0.118
-8192,random 10%,block_lists,0.115
-16384,all blocks,block_lists,0.124
-16384,random 10%,block_lists,0.120
+4096,all blocks,block_lists,0.103
+4096,random 10%,block_lists,0.097
+8192,all blocks,block_lists,0.119
+8192,random 10%,block_lists,0.108
+16384,all blocks,block_lists,0.120
+16384,random 10%,block_lists,0.118
 4096,all blocks,block_lists,0.100
 4096,random 10%,block_lists,0.097
 8192,all blocks,block_lists,0.117
-8192,random 10%,block_lists,0.112
-16384,all blocks,block_lists,0.125
-16384,random 10%,block_lists,0.121
+8192,random 10%,block_lists,0.114
+16384,all blocks,block_lists,0.121
+16384,random 10%,block_lists,0.117

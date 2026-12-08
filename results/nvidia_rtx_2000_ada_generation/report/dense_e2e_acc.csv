@@ -1,37 +1,49 @@
 d,N,kernel,grad,max_abs,rel_l2,max_rel,nonfinite
-64,4096,K5_CuTe fwd + bwd v4 (attention()),dQ,2.219e-07,6.558e-07,1.232e-06,0
+64,4096,K5_CuTe fwd + bwd v4 (attention()),dQ,2.070e-07,6.554e-07,1.149e-06,0
 64,4096,K5_CuTe fwd + bwd v4 (attention()),dK,5.363e-07,1.304e-06,3.005e-06,0
 64,4096,K5_CuTe fwd + bwd v4 (attention()),dV,4.229e-07,1.334e-06,2.058e-06,0
-64,4096,v4 fwd + bwd v4,dQ,1.921e-07,5.373e-07,1.066e-06,0
+64,4096,K5_CuTe fwd + bwd_cute,dQ,3.185e-07,7.265e-07,1.767e-06,0
+64,4096,K5_CuTe fwd + bwd_cute,dK,1.921e-07,6.983e-07,1.076e-06,0
+64,4096,K5_CuTe fwd + bwd_cute,dV,2.033e-07,7.112e-07,9.892e-07,0
+64,4096,v4 fwd + bwd v4,dQ,1.921e-07,5.372e-07,1.066e-06,0
 64,4096,v4 fwd + bwd v4,dK,5.959e-07,1.245e-06,3.339e-06,0
 64,4096,v4 fwd + bwd v4,dV,3.186e-07,1.259e-06,1.550e-06,0
 64,4096,PyTorch SDPA fwd + bwd,dQ,4.039e-07,1.201e-06,2.241e-06,0
 64,4096,PyTorch SDPA fwd + bwd,dK,4.413e-07,1.185e-06,2.473e-06,0
 64,4096,PyTorch SDPA fwd + bwd,dV,4.781e-07,9.735e-07,2.326e-06,0
-64,16384,K5_CuTe fwd + bwd v4 (attention()),dQ,1.348e-07,8.008e-07,1.132e-06,0
+64,16384,K5_CuTe fwd + bwd v4 (attention()),dQ,1.497e-07,8.007e-07,1.257e-06,0
 64,16384,K5_CuTe fwd + bwd v4 (attention()),dK,7.858e-07,2.395e-06,4.904e-06,0
 64,16384,K5_CuTe fwd + bwd v4 (attention()),dV,4.059e-07,2.415e-06,4.452e-06,0
-64,16384,v4 fwd + bwd v4,dQ,1.168e-07,6.855e-07,9.815e-07,0
+64,16384,K5_CuTe fwd + bwd_cute,dQ,3.872e-07,8.566e-07,3.253e-06,0
+64,16384,K5_CuTe fwd + bwd_cute,dK,4.404e-07,8.620e-07,2.748e-06,0
+64,16384,K5_CuTe fwd + bwd_cute,dV,1.655e-07,8.487e-07,1.815e-06,0
+64,16384,v4 fwd + bwd v4,dQ,1.168e-07,6.856e-07,9.815e-07,0
 64,16384,v4 fwd + bwd v4,dK,8.901e-07,2.342e-06,5.555e-06,0
 64,16384,v4 fwd + bwd v4,dV,4.133e-07,2.357e-06,4.534e-06,0
 64,16384,PyTorch SDPA fwd + bwd,dQ,3.868e-07,1.318e-06,3.250e-06,0
 64,16384,PyTorch SDPA fwd + bwd,dK,3.984e-07,1.259e-06,2.486e-06,0
 64,16384,PyTorch SDPA fwd + bwd,dV,1.428e-07,1.063e-06,1.567e-06,0
-128,4096,K5_CuTe fwd + bwd v4 (attention()),dQ,2.014e-07,7.307e-07,1.178e-06,0
+128,4096,K5_CuTe fwd + bwd v4 (attention()),dQ,2.014e-07,7.305e-07,1.178e-06,0
 128,4096,K5_CuTe fwd + bwd v4 (attention()),dK,4.140e-07,1.338e-06,2.418e-06,0
 128,4096,K5_CuTe fwd + bwd v4 (attention()),dV,3.727e-07,1.359e-06,2.540e-06,0
-128,4096,v4 fwd + bwd v4,dQ,1.435e-07,5.551e-07,8.390e-07,0
+128,4096,K5_CuTe fwd + bwd_cute,dQ,3.079e-07,9.498e-07,1.801e-06,0
+128,4096,K5_CuTe fwd + bwd_cute,dK,3.058e-07,9.115e-07,1.786e-06,0
+128,4096,K5_CuTe fwd + bwd_cute,dV,2.369e-07,8.845e-07,1.615e-06,0
+128,4096,v4 fwd + bwd v4,dQ,1.468e-07,5.551e-07,8.586e-07,0
 128,4096,v4 fwd + bwd v4,dK,3.742e-07,1.246e-06,2.186e-06,0
 128,4096,v4 fwd + bwd v4,dV,3.504e-07,1.258e-06,2.388e-06,0
 128,4096,PyTorch SDPA fwd + bwd,dQ,4.267e-07,1.239e-06,2.496e-06,0
 128,4096,PyTorch SDPA fwd + bwd,dK,3.388e-07,1.223e-06,1.979e-06,0
 128,4096,PyTorch SDPA fwd + bwd,dV,2.780e-07,9.465e-07,1.895e-06,0
-128,16384,K5_CuTe fwd + bwd v4 (attention()),dQ,1.355e-07,9.004e-07,1.899e-06,0
+128,16384,K5_CuTe fwd + bwd v4 (attention()),dQ,1.236e-07,9.005e-07,1.733e-06,0
 128,16384,K5_CuTe fwd + bwd v4 (attention()),dK,4.901e-07,2.420e-06,4.765e-06,0
 128,16384,K5_CuTe fwd + bwd v4 (attention()),dV,3.941e-07,2.355e-06,5.245e-06,0
-128,16384,v4 fwd + bwd v4,dQ,9.754e-08,7.150e-07,1.368e-06,0
+128,16384,K5_CuTe fwd + bwd_cute,dQ,2.609e-07,1.046e-06,3.659e-06,0
+128,16384,K5_CuTe fwd + bwd_cute,dK,2.093e-07,1.097e-06,2.036e-06,0
+128,16384,K5_CuTe fwd + bwd_cute,dV,1.465e-07,1.056e-06,1.950e-06,0
+128,16384,v4 fwd + bwd v4,dQ,9.381e-08,7.154e-07,1.315e-06,0
 128,16384,v4 fwd + bwd v4,dK,4.677e-07,2.351e-06,4.548e-06,0
 128,16384,v4 fwd + bwd v4,dV,3.994e-07,2.274e-06,5.315e-06,0
-128,16384,PyTorch SDPA fwd + bwd,dQ,2.609e-07,1.367e-06,3.658e-06,0
+128,16384,PyTorch SDPA fwd + bwd,dQ,2.648e-07,1.367e-06,3.713e-06,0
 128,16384,PyTorch SDPA fwd + bwd,dK,2.255e-07,1.303e-06,2.192e-06,0
 128,16384,PyTorch SDPA fwd + bwd,dV,1.322e-07,1.025e-06,1.760e-06,0

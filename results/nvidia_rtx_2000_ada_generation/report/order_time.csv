@@ -1,109 +1,109 @@
 round,d,N,mask,density,order,ms,iters
-0,64,4096,causal,0.5078,heaviest first,0.2888,20
-0,64,4096,causal,0.5078,natural,0.3471,20
-0,64,4096,random 10%,0.1179,heaviest first,0.0881,20
-0,64,4096,random 10%,0.1179,natural,0.0870,20
-0,64,4096,random 50%,0.5154,heaviest first,0.3159,20
-0,64,4096,random 50%,0.5154,natural,0.3482,20
-1,64,4096,causal,0.5078,heaviest first,0.3215,20
-1,64,4096,causal,0.5078,natural,0.3835,20
-1,64,4096,random 10%,0.1179,heaviest first,0.0963,20
-1,64,4096,random 10%,0.1179,natural,0.0983,20
-1,64,4096,random 50%,0.5154,heaviest first,0.3502,20
-1,64,4096,random 50%,0.5154,natural,0.3497,20
-2,64,4096,causal,0.5078,heaviest first,0.3215,20
-2,64,4096,causal,0.5078,natural,0.4014,20
-2,64,4096,random 10%,0.1179,heaviest first,0.1024,20
-2,64,4096,random 10%,0.1179,natural,0.1013,20
-2,64,4096,random 50%,0.5154,heaviest first,0.3681,20
-2,64,4096,random 50%,0.5154,natural,0.3501,20
-0,64,8192,causal,0.5039,heaviest first,1.1823,8
-0,64,8192,causal,0.5039,natural,1.4090,8
-0,64,8192,random 10%,0.1098,heaviest first,0.3062,8
-0,64,8192,random 10%,0.1098,natural,0.2923,8
-0,64,8192,random 50%,0.5009,heaviest first,1.2533,8
-0,64,8192,random 50%,0.5009,natural,1.2498,8
-1,64,8192,causal,0.5039,heaviest first,1.1592,8
-1,64,8192,causal,0.5039,natural,1.4110,8
-1,64,8192,random 10%,0.1098,heaviest first,0.3113,8
-1,64,8192,random 10%,0.1098,natural,0.2994,8
-1,64,8192,random 50%,0.5009,heaviest first,1.2533,8
-1,64,8192,random 50%,0.5009,natural,1.2513,8
-2,64,8192,causal,0.5039,heaviest first,1.1592,8
-2,64,8192,causal,0.5039,natural,1.4367,8
-2,64,8192,random 10%,0.1098,heaviest first,0.3118,8
-2,64,8192,random 10%,0.1098,natural,0.3015,8
-2,64,8192,random 50%,0.5009,heaviest first,1.2518,8
-2,64,8192,random 50%,0.5009,natural,1.2749,8
-0,64,16384,causal,0.5020,heaviest first,4.7073,8
-0,64,16384,causal,0.5020,natural,5.1630,8
-0,64,16384,random 10%,0.1031,heaviest first,1.0235,8
-0,64,16384,random 10%,0.1031,natural,1.0209,8
-0,64,16384,random 50%,0.5024,heaviest first,4.8881,8
-0,64,16384,random 50%,0.5024,natural,4.9004,8
-1,64,16384,causal,0.5020,heaviest first,4.7555,8
-1,64,16384,causal,0.5020,natural,5.1523,8
-1,64,16384,random 10%,0.1031,heaviest first,1.0240,8
-1,64,16384,random 10%,0.1031,natural,1.0317,8
-1,64,16384,random 50%,0.5024,heaviest first,4.9003,8
-1,64,16384,random 50%,0.5024,natural,4.8942,8
-2,64,16384,causal,0.5020,heaviest first,4.7375,8
-2,64,16384,causal,0.5020,natural,5.1753,8
-2,64,16384,random 10%,0.1031,heaviest first,1.0224,8
-2,64,16384,random 10%,0.1031,natural,1.0281,8
-2,64,16384,random 50%,0.5024,heaviest first,4.8783,8
-2,64,16384,random 50%,0.5024,natural,4.8962,8
-0,128,4096,causal,0.5078,heaviest first,0.8054,20
-0,128,4096,causal,0.5078,natural,0.9390,20
-0,128,4096,random 10%,0.1179,heaviest first,0.2186,20
-0,128,4096,random 10%,0.1179,natural,0.2038,20
-0,128,4096,random 50%,0.5154,heaviest first,0.7700,20
-0,128,4096,random 50%,0.5154,natural,0.7742,20
-1,128,4096,causal,0.5078,heaviest first,0.7455,20
-1,128,4096,causal,0.5078,natural,0.8934,20
-1,128,4096,random 10%,0.1179,heaviest first,0.2140,20
-1,128,4096,random 10%,0.1179,natural,0.1997,20
-1,128,4096,random 50%,0.5154,heaviest first,0.7480,20
-1,128,4096,random 50%,0.5154,natural,0.7618,20
-2,128,4096,causal,0.5078,heaviest first,0.7470,20
-2,128,4096,causal,0.5078,natural,0.8990,20
-2,128,4096,random 10%,0.1179,heaviest first,0.2150,20
-2,128,4096,random 10%,0.1179,natural,0.2007,20
-2,128,4096,random 50%,0.5154,heaviest first,0.7516,20
-2,128,4096,random 50%,0.5154,natural,0.7762,20
-0,128,8192,causal,0.5039,heaviest first,2.7228,8
-0,128,8192,causal,0.5039,natural,3.1770,8
-0,128,8192,random 10%,0.1098,heaviest first,0.6533,8
-0,128,8192,random 10%,0.1098,natural,0.6665,8
-0,128,8192,random 50%,0.5009,heaviest first,2.8431,8
-0,128,8192,random 50%,0.5009,natural,2.8836,8
-1,128,8192,causal,0.5039,heaviest first,2.7228,8
-1,128,8192,causal,0.5039,natural,3.1769,8
-1,128,8192,random 10%,0.1098,heaviest first,0.6584,8
-1,128,8192,random 10%,0.1098,natural,0.6656,8
-1,128,8192,random 50%,0.5009,heaviest first,2.8253,8
-1,128,8192,random 50%,0.5009,natural,2.8836,8
-2,128,8192,causal,0.5039,heaviest first,2.7228,8
-2,128,8192,causal,0.5039,natural,3.1626,8
-2,128,8192,random 10%,0.1098,heaviest first,0.6584,8
-2,128,8192,random 10%,0.1098,natural,0.6656,8
-2,128,8192,random 50%,0.5009,heaviest first,2.8436,8
-2,128,8192,random 50%,0.5009,natural,2.8835,8
-0,128,16384,causal,0.5020,heaviest first,11.0223,8
-0,128,16384,causal,0.5020,natural,11.7478,8
-0,128,16384,random 10%,0.1031,heaviest first,2.3603,8
-0,128,16384,random 10%,0.1031,natural,2.3813,8
-0,128,16384,random 50%,0.5024,heaviest first,11.3582,8
-0,128,16384,random 50%,0.5024,natural,11.3567,8
-1,128,16384,causal,0.5020,heaviest first,11.0223,8
-1,128,16384,causal,0.5020,natural,11.7094,8
-1,128,16384,random 10%,0.1031,heaviest first,2.3602,8
-1,128,16384,random 10%,0.1031,natural,2.3797,8
-1,128,16384,random 50%,0.5024,heaviest first,11.2870,8
-1,128,16384,random 50%,0.5024,natural,11.3582,8
-2,128,16384,causal,0.5020,heaviest first,11.0224,8
-2,128,16384,causal,0.5020,natural,11.7489,8
-2,128,16384,random 10%,0.1031,heaviest first,2.3602,8
-2,128,16384,random 10%,0.1031,natural,2.3797,8
-2,128,16384,random 50%,0.5024,heaviest first,11.2854,8
-2,128,16384,random 50%,0.5024,natural,11.3075,8
+0,64,4096,causal,0.5078,heaviest first,0.2898,20
+0,64,4096,causal,0.5078,natural,0.3461,20
+0,64,4096,random 10%,0.1179,heaviest first,0.0875,20
+0,64,4096,random 10%,0.1179,natural,0.0901,20
+0,64,4096,random 50%,0.5154,heaviest first,0.3369,20
+0,64,4096,random 50%,0.5154,natural,0.3374,20
+1,64,4096,causal,0.5078,heaviest first,0.3092,20
+1,64,4096,causal,0.5078,natural,0.3820,20
+1,64,4096,random 10%,0.1179,heaviest first,0.0947,20
+1,64,4096,random 10%,0.1179,natural,0.0942,20
+1,64,4096,random 50%,0.5154,heaviest first,0.3353,20
+1,64,4096,random 50%,0.5154,natural,0.3400,20
+2,64,4096,causal,0.5078,heaviest first,0.3348,20
+2,64,4096,causal,0.5078,natural,0.3973,20
+2,64,4096,random 10%,0.1179,heaviest first,0.1004,20
+2,64,4096,random 10%,0.1179,natural,0.1014,20
+2,64,4096,random 50%,0.5154,heaviest first,0.3579,20
+2,64,4096,random 50%,0.5154,natural,0.3532,20
+0,64,8192,causal,0.5039,heaviest first,1.1848,8
+0,64,8192,causal,0.5039,natural,1.4361,8
+0,64,8192,random 10%,0.1098,heaviest first,0.3010,8
+0,64,8192,random 10%,0.1098,natural,0.3035,8
+0,64,8192,random 50%,0.5009,heaviest first,1.2421,8
+0,64,8192,random 50%,0.5009,natural,1.2456,8
+1,64,8192,causal,0.5039,heaviest first,1.1530,8
+1,64,8192,causal,0.5039,natural,1.4182,8
+1,64,8192,random 10%,0.1098,heaviest first,0.3020,8
+1,64,8192,random 10%,0.1098,natural,0.2959,8
+1,64,8192,random 50%,0.5009,heaviest first,1.2518,8
+1,64,8192,random 50%,0.5009,natural,1.2662,8
+2,64,8192,causal,0.5039,heaviest first,1.1612,8
+2,64,8192,causal,0.5039,natural,1.4090,8
+2,64,8192,random 10%,0.1098,heaviest first,0.3041,8
+2,64,8192,random 10%,0.1098,natural,0.2970,8
+2,64,8192,random 50%,0.5009,heaviest first,1.2508,8
+2,64,8192,random 50%,0.5009,natural,1.2590,8
+0,64,16384,causal,0.5020,heaviest first,4.7165,8
+0,64,16384,causal,0.5020,natural,5.1461,8
+0,64,16384,random 10%,0.1031,heaviest first,1.0271,8
+0,64,16384,random 10%,0.1031,natural,1.0189,8
+0,64,16384,random 50%,0.5024,heaviest first,4.8573,8
+0,64,16384,random 50%,0.5024,natural,4.8952,8
+1,64,16384,causal,0.5020,heaviest first,4.7473,8
+1,64,16384,causal,0.5020,natural,5.1656,8
+1,64,16384,random 10%,0.1031,heaviest first,1.0322,8
+1,64,16384,random 10%,0.1031,natural,1.0225,8
+1,64,16384,random 50%,0.5024,heaviest first,4.8931,8
+1,64,16384,random 50%,0.5024,natural,4.9070,8
+2,64,16384,causal,0.5020,heaviest first,4.7150,8
+2,64,16384,causal,0.5020,natural,5.2045,8
+2,64,16384,random 10%,0.1031,heaviest first,1.0399,8
+2,64,16384,random 10%,0.1031,natural,1.0332,8
+2,64,16384,random 50%,0.5024,heaviest first,4.8859,8
+2,64,16384,random 50%,0.5024,natural,4.8973,8
+0,128,4096,causal,0.5078,heaviest first,0.7485,20
+0,128,4096,causal,0.5078,natural,0.9283,20
+0,128,4096,random 10%,0.1179,heaviest first,0.2243,20
+0,128,4096,random 10%,0.1179,natural,0.2171,20
+0,128,4096,random 50%,0.5154,heaviest first,0.8335,20
+0,128,4096,random 50%,0.5154,natural,0.8458,20
+1,128,4096,causal,0.5078,heaviest first,0.7879,20
+1,128,4096,causal,0.5078,natural,0.9201,20
+1,128,4096,random 10%,0.1179,heaviest first,0.2283,20
+1,128,4096,random 10%,0.1179,natural,0.2207,20
+1,128,4096,random 50%,0.5154,heaviest first,0.8294,20
+1,128,4096,random 50%,0.5154,natural,0.8360,20
+2,128,4096,causal,0.5078,heaviest first,0.7880,20
+2,128,4096,causal,0.5078,natural,0.9313,20
+2,128,4096,random 10%,0.1179,heaviest first,0.2273,20
+2,128,4096,random 10%,0.1179,natural,0.2176,20
+2,128,4096,random 50%,0.5154,heaviest first,0.8335,20
+2,128,4096,random 50%,0.5154,natural,0.8483,20
+0,128,8192,causal,0.5039,heaviest first,2.9051,8
+0,128,8192,causal,0.5039,natural,3.6562,8
+0,128,8192,random 10%,0.1098,heaviest first,0.7377,8
+0,128,8192,random 10%,0.1098,natural,0.7240,8
+0,128,8192,random 50%,0.5009,heaviest first,3.0294,8
+0,128,8192,random 50%,0.5009,natural,3.1525,8
+1,128,8192,causal,0.5039,heaviest first,2.9450,8
+1,128,8192,causal,0.5039,natural,3.6920,8
+1,128,8192,random 10%,0.1098,heaviest first,0.7409,8
+1,128,8192,random 10%,0.1098,natural,0.7481,8
+1,128,8192,random 50%,0.5009,heaviest first,3.0341,8
+1,128,8192,random 50%,0.5009,natural,3.1395,8
+2,128,8192,causal,0.5039,heaviest first,2.9511,8
+2,128,8192,causal,0.5039,natural,3.7161,8
+2,128,8192,random 10%,0.1098,heaviest first,0.7188,8
+2,128,8192,random 10%,0.1098,natural,0.7384,8
+2,128,8192,random 50%,0.5009,heaviest first,3.0152,8
+2,128,8192,random 50%,0.5009,natural,3.1647,8
+0,128,16384,causal,0.5020,heaviest first,11.0531,8
+0,128,16384,causal,0.5020,natural,11.7074,8
+0,128,16384,random 10%,0.1031,heaviest first,2.3557,8
+0,128,16384,random 10%,0.1031,natural,2.6066,8
+0,128,16384,random 50%,0.5024,heaviest first,11.5193,8
+0,128,16384,random 50%,0.5024,natural,11.2471,8
+1,128,16384,causal,0.5020,heaviest first,10.9824,8
+1,128,16384,causal,0.5020,natural,11.6337,8
+1,128,16384,random 10%,0.1031,heaviest first,2.3363,8
+1,128,16384,random 10%,0.1031,natural,2.5718,8
+1,128,16384,random 50%,0.5024,heaviest first,11.4637,8
+1,128,16384,random 50%,0.5024,natural,11.2481,8
+2,128,16384,causal,0.5020,heaviest first,10.9798,8
+2,128,16384,causal,0.5020,natural,11.6910,8
+2,128,16384,random 10%,0.1031,heaviest first,2.2687,8
+2,128,16384,random 10%,0.1031,natural,2.6035,8
+2,128,16384,random 50%,0.5024,heaviest first,11.5482,8
+2,128,16384,random 50%,0.5024,natural,11.2481,8
